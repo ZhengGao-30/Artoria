@@ -1,0 +1,88 @@
+/* 星轨树 Star-trail rows (WP2) on top of the shared .art-trail-row / .art-node. Scoped to the sky shell. */
+
+[data-sky-shell] [data-sky-starmap] .art-trail-row {
+  --art-trail-x: 19px;
+}
+
+/* Lineage (nested) rows draw their own guides; the trail stays on the project's top level only. */
+[data-sky-shell] [data-sky-starmap] .art-trail-row[data-worktree-lineage-row]::before {
+  display: none;
+}
+
+/* 28px row pitch; the virtualizer measures rows, so the padding sets the pitch. */
+[data-sky-shell] [data-sky-starmap] [data-worktree-card-surface][data-worktree-card-v2] {
+  padding-block: 2px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+[data-sky-shell]
+  [data-sky-starmap]
+  .worktree-sidebar-card-hover[data-worktree-card-v2]:not([data-worktree-card-selected]):not(
+    [data-worktree-card-active]
+  ):hover {
+  background: var(--art-raise);
+}
+
+/* The card's inline padding carries nesting depth, so the node's room is added on the content instead. */
+[data-sky-shell] [data-sky-starmap] [data-worktree-card-surface] > :has(> .sky-trail-node) {
+  position: relative;
+  padding-left: 18px;
+}
+
+[data-sky-shell] [data-sky-starmap] .sky-trail-node {
+  position: absolute;
+  top: 50%;
+  left: -3px;
+  translate: 0 -50%;
+}
+
+/* The selected row: the .art-selected look (raise fill, 2px accent line on the left) on the sliding pill. Restated
+   here because the pill's Tailwind fill sits in a later layer than .art-selected. The line is its own straight bar,
+   since an inset shadow would bend with the 8px corners. */
+[data-sky-shell] [data-sky-starmap] [data-worktree-card-surface] [data-selection-pill] {
+  border-radius: 8px;
+  background: var(--art-raise);
+}
+
+[data-sky-shell] [data-sky-starmap] [data-worktree-card-surface] [data-selection-pill]::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--mc-text);
+}
+
+[data-sky-shell] [data-sky-starmap] [data-worktree-card-active='primary'] {
+  color: var(--art-tx-1);
+  font-weight: 600;
+}
+
+/* Project header: folder glyph, name, and the trail count (the only place it shows). */
+[data-sky-shell] [data-sky-starmap] .sky-trail-count {
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--art-tx-3);
+}
+
+[data-sky-shell] [data-sky-starmap] .sky-project-glyph {
+  color: var(--art-tx-3);
+}
+
+/* 未分舱: a project bound to neither bay, still listed in both. */
+[data-sky-shell] [data-sky-starmap] .sky-unbound-chip {
+  margin-left: 6px;
+  padding: 0 6px;
+  height: 18px;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--art-tx-3);
+}

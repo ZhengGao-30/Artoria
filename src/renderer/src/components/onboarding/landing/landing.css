@@ -1,0 +1,389 @@
+@import '../../native-chat/appearance/astral-chat-tokens.css';
+
+/* Landing / new conversation (Astral Lab): the question, the console, quick actions, the two bays and
+   recent star trails on the left; the main character in her dome on the right, the screen's one
+   character. Flat surfaces: one tone step or a 1px line, no shadows, no gradients but the dome's own. */
+
+.landing-astral {
+  container-type: inline-size;
+  color: var(--astral-tx-1);
+  background: var(--astral-read);
+}
+
+.landing-astral-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(260px, 300px);
+  justify-content: center;
+  align-items: center;
+  gap: 56px;
+  min-height: 100%;
+  padding: 32px 40px 56px;
+}
+
+.landing-astral-main {
+  min-width: 0;
+}
+
+.landing-astral-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.landing-headline {
+  font-size: 32px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--astral-tx-1);
+  text-wrap: balance;
+}
+
+.landing-help {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--astral-tx-2);
+}
+
+.landing-section-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--astral-tx-3);
+}
+
+/* The console-shaped entry, with its name tab: the screen's largest block. */
+.landing-console-wrap {
+  margin-top: 24px;
+}
+
+.landing-console-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  margin: 0 0 -1px 14px;
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--astral-line-2);
+  border-top-color: var(--astral-agent-artoria);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--astral-raise);
+  font-size: 12px;
+  color: var(--astral-tx-2);
+}
+
+.landing-console-tab-avatar {
+  position: absolute;
+  left: 7px;
+  bottom: 1px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--astral-agent-artoria);
+}
+
+.landing-console {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid var(--astral-line-2);
+  border-radius: 12px;
+  background: var(--glass-solid-dock, var(--astral-read));
+  transition: border-color 120ms ease-out;
+}
+
+.landing-console:hover {
+  border-color: color-mix(in srgb, var(--ring) 60%, transparent);
+}
+
+.landing-console:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.landing-console-field {
+  min-height: 136px;
+  padding: 16px 16px 8px;
+  font-size: 14px;
+  color: var(--astral-tx-3);
+}
+
+.landing-console-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px 8px 9px;
+  border-top: 1px solid var(--astral-line);
+  border-radius: 0 0 11px 11px;
+  background: color-mix(in srgb, var(--astral-sunk) 40%, transparent);
+}
+
+.landing-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--astral-tx-2);
+  background: var(--astral-raise);
+}
+
+.landing-console-send {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--mc-on);
+  background: var(--mc-fill);
+}
+
+/* Quick actions: ghost text buttons with a grey icon. */
+.landing-ghost {
+  color: var(--astral-tx-2);
+}
+
+.landing-ghost:hover {
+  color: var(--astral-tx-1);
+  background: var(--astral-raise);
+}
+
+.landing-ghost svg {
+  color: var(--astral-tx-3);
+}
+
+/* Bays: two flat tiles on a hairline; the current one carries the left accent selection line. */
+.landing-bay {
+  --art-sel: var(--mc-text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid var(--astral-line);
+  transition: background-color 120ms ease-out;
+}
+
+.landing-bay:hover {
+  background: var(--astral-raise);
+}
+
+.landing-bay:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.landing-bay-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.landing-bay-head b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--astral-tx-1);
+}
+
+.landing-bay-gem {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--astral-tx-2);
+  background: var(--astral-raise);
+}
+
+.landing-bay-blurb {
+  font-size: 12px;
+  color: var(--astral-tx-2);
+}
+
+.landing-bay-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--astral-tx-3);
+}
+
+.landing-bay-foot em {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--astral-tx-1);
+}
+
+/* Recent star trails: 32px rows, times right-aligned in tabular figures. */
+.landing-trail {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--astral-line);
+  text-align: left;
+  font-size: 13px;
+  color: var(--astral-tx-2);
+  cursor: pointer;
+}
+
+.landing-trail:hover {
+  background: var(--astral-raise);
+}
+
+.landing-trail:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.landing-trail b {
+  font-weight: 600;
+  color: var(--astral-tx-1);
+}
+
+.landing-trail-node {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.landing-trail-node::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--astral-tx-3);
+}
+
+.landing-trail-node.is-busy::before {
+  display: none;
+}
+
+.landing-trail-node.is-busy {
+  color: var(--astral-accent);
+}
+
+.landing-trail-repo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--astral-tx-3);
+}
+
+.landing-trail-time {
+  margin-left: auto;
+  flex: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--astral-tx-3);
+}
+
+.landing-trail-empty {
+  padding: 8px 6px;
+  font-size: 13px;
+  color: var(--astral-tx-3);
+}
+
+/* Hero: the main character's dome. */
+.landing-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.landing-hero-depth {
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.landing-plate-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--astral-plate-ink);
+}
+
+.landing-plate-sub {
+  display: block;
+  font-size: 11px;
+  /* Breaks only at spaces, so a narrow dome never splits 在工作 mid-word. */
+  word-break: keep-all;
+  text-wrap: balance;
+  color: color-mix(in srgb, var(--astral-plate-ink) 78%, transparent);
+}
+
+.landing-plate-state {
+  margin-left: auto;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--astral-plate-ink) 78%, transparent);
+}
+
+/* The on-watch dot: the plate's one accent mark, in the light step because the plate is night in both themes. */
+.landing-plate-state i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--mc-400);
+}
+
+/* Sized by the pane, not the window: both sidebars open leave a 1440px window ~750px here. */
+@container (width < 980px) {
+  .landing-astral-grid {
+    grid-template-columns: minmax(0, 560px);
+    gap: 28px;
+  }
+
+  .landing-hero {
+    order: -1;
+  }
+
+  .landing-plate-state {
+    display: none;
+  }
+
+  .landing-dome {
+    --astral-dome-art-width: 220px !important;
+    width: 180px !important;
+    height: 220px !important;
+  }
+}
+
+/* Motion: the column rises in on open (staggered). */
+:is([data-anime-motion='lively'], [data-anime-motion='subtle']) .landing-rise {
+  animation: landing-rise 420ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+:root[data-reduce-effects] :is(.landing-rise, .landing-hero-depth, .landing-console) {
+  animation: none;
+  transition: none;
+}

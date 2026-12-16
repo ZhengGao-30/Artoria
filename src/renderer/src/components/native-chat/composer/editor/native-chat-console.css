@@ -1,0 +1,172 @@
+/* Console composer (Astral Lab): a flat panel with a 1px hairline (a 60% ring while focused), a name
+   tab rising from its top-left corner, and a strip of chips underneath. Opaque: it sits below the
+   transcript, never over it, so glass would refract nothing. Colours come from astral-chat-tokens.css.
+   Type sizes follow Settings › Chat › Text size through --text-sm / --text-xs. */
+
+.native-chat-console {
+  border: 1px solid var(--astral-line-2);
+  border-radius: 12px;
+  background: var(--glass-solid-dock, var(--astral-read));
+  box-shadow: none;
+}
+
+.native-chat-console:focus-within {
+  border-color: color-mix(in srgb, var(--astral-accent) 60%, transparent);
+}
+
+.native-chat-console [data-native-chat-prompt-editor] {
+  min-height: 58px;
+  font-size: calc(var(--text-sm) * 14.5 / 14);
+  caret-color: var(--astral-accent);
+}
+
+/* The chip strip: one tone down, under a hairline, flush with the frame. */
+.native-chat-console [data-console-strip] {
+  margin: 6px -6px -6px;
+  padding: 7px 8px 8px 9px;
+  border-top: 1px solid var(--astral-line);
+  border-radius: 0 0 11px 11px;
+  background: color-mix(in srgb, var(--astral-sunk) 40%, transparent);
+}
+
+/* Chips: the bay tag (.art-chip), the agent + model picker and the permission picker share one 6px tag shape. */
+.astral-chip,
+.native-chat-console [data-composer-control='model'] button,
+.native-chat-console [data-composer-control='permissions'] button {
+  height: 28px;
+  border-radius: 6px;
+  font-size: var(--text-xs);
+  color: var(--astral-tx-2);
+  background: var(--astral-raise);
+  box-shadow: none;
+}
+
+.native-chat-console [data-composer-control='model'] button:hover,
+.native-chat-console [data-composer-control='permissions'] button:hover {
+  background: var(--astral-raise-2);
+}
+
+.astral-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px 0 6px;
+  white-space: nowrap;
+}
+
+.astral-chip b {
+  font-weight: 600;
+  color: var(--astral-tx-1);
+}
+
+/* Send: a flat accent circle with the on-fill star; the stop square keeps the plain secondary button. */
+.native-chat-console [data-composer-primary]:not(:disabled) {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--astral-accent-ink);
+  background: var(--astral-accent-fill);
+  box-shadow: none;
+}
+
+.native-chat-console [data-composer-primary]:not(:disabled):hover {
+  background: color-mix(in srgb, var(--astral-accent-fill) 88%, var(--astral-tx-1));
+}
+
+.native-chat-console [data-composer-primary]:disabled {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+}
+
+/* The name tab: 28px in the flow, the raised tone, with a 1px top edge in the agent's colour. */
+.native-chat-console-tab-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  height: 28px;
+  margin-bottom: -1px;
+  padding-left: 14px;
+  pointer-events: none;
+}
+
+.native-chat-console-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: calc(100% - 28px);
+  height: 28px;
+  padding: 0 12px 1px 36px;
+  border: 1px solid var(--astral-line-2);
+  border-top-color: var(--astral-agent);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--astral-raise);
+  font-size: var(--text-xs);
+  color: var(--astral-tx-2);
+}
+
+.native-chat-console-tab-avatar,
+.native-chat-console-tab-dot {
+  position: absolute;
+  left: 7px;
+  bottom: 1px;
+}
+
+.native-chat-console-tab-dot {
+  width: 8px;
+  height: 8px;
+  bottom: 9px;
+  left: 14px;
+  border-radius: 999px;
+  background: var(--astral-agent);
+}
+
+.native-chat-console-tab-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.native-chat-console-tab-text b {
+  margin: 0 3px;
+  font-weight: 600;
+  color: var(--astral-agent);
+}
+
+.native-chat-console-tab-state {
+  color: var(--astral-tx-3);
+}
+
+[data-astral-mood='working'] .native-chat-console-tab-state {
+  color: var(--astral-accent);
+}
+
+/* The send squish, set for one beat by the star burst. */
+.native-chat-composer-card [data-composer-primary][data-anime-squish] {
+  animation: native-chat-send-squish 320ms cubic-bezier(0.3, 1.6, 0.5, 1) 1;
+}
+
+@keyframes native-chat-send-squish {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.82, 0.78);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+:root[data-reduce-effects] [data-composer-primary] {
+  animation: none;
+}
+
+/* Outside the console (queued edits, launch prompts): Send stays the plain round button. */
+.native-chat-composer-card:not(.native-chat-console) [data-composer-primary]:not(:disabled) {
+  background-color: var(--chat-foreground-strong);
+  color: var(--chat-canvas);
+}

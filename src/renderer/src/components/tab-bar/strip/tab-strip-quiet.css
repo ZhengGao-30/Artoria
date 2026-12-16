@@ -1,0 +1,57 @@
+/* Antigravity tabs are quiet text pills: no rules between them, only the selected pill is filled. */
+[data-tab-group-strip-id] {
+  --tab-strip-divider: transparent;
+}
+
+/* The shared selection pill under the tabs; the active tab drops its own fill while it shows. */
+.tab-strip-active-pill {
+  position: absolute;
+  z-index: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-pill-active-bg);
+  pointer-events: none;
+}
+
+[data-unfocused-split-group] .tab-strip-active-pill {
+  background-color: var(--color-pill-active-bg-unfocused-group);
+}
+
+/* Artoria deck: the active pill is the neutral raise step, the same hover/selected tone as the sidebar rows. An
+   unfocused group keeps a softer pill (STYLEGUIDE: pill tabs and strip). */
+[data-sky-shell] .tab-strip-active-pill,
+[data-sky-shell] [data-tab-group-strip-id] .bg-pill-active-bg {
+  background-color: var(--art-raise);
+}
+
+[data-sky-shell] [data-unfocused-split-group] .tab-strip-active-pill,
+[data-sky-shell] [data-unfocused-split-group] [data-tab-group-strip-id] .bg-pill-active-bg {
+  background-color: color-mix(
+    in srgb,
+    var(--art-raise) var(--pill-active-unfocused-mix),
+    transparent
+  );
+}
+
+/* The pill measures and sits in the scroller's content box. */
+[data-tab-strip-scroller] {
+  position: relative;
+}
+
+[data-anime-tab-pill] [data-active-tab-dock] > .bg-pill-active-bg {
+  background-color: transparent;
+}
+
+[data-anime-tab-new] {
+  animation: tab-strip-tab-pop 260ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+
+@keyframes tab-strip-tab-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+:root[data-reduce-effects] [data-anime-tab-new] {
+  animation: none;
+}

@@ -1,0 +1,128 @@
+/* Artoria · Astral Lab tokens for the chat side, the landing and the duty desk (colour v2).
+   In the app palette every --astral-* token is an alias of an app token, so the main character's accent
+   (--mc-*), the theme and the agent table (--agent-<id>) reach the chat. Literal per-scheme values remain
+   only for chats painted in the terminal's scheme when it differs from the app theme, because the app tokens
+   there resolve to the other theme; they are the neutral scales of SPEC-v2 §2. */
+
+:root,
+.dark {
+  --astral-read: var(--art-read);
+  --astral-raise: var(--art-raise);
+  --astral-raise-2: var(--art-raise-2);
+  --astral-sunk: var(--art-sunk);
+  --astral-line: var(--art-line);
+  --astral-line-2: var(--art-line-2);
+  --astral-tx-1: var(--art-tx-1);
+  --astral-tx-2: var(--art-tx-2);
+  --astral-tx-3: var(--art-tx-3);
+  --astral-tx-4: var(--art-tx-4);
+  /* Text- and ring-grade accent: caret, links, the working star. */
+  --astral-accent: var(--mc-text);
+  --astral-accent-fill: var(--mc-fill);
+  --astral-accent-ink: var(--mc-on);
+  --astral-ok: var(--art-ok);
+  --astral-err: var(--art-err);
+  --astral-agent-artoria: var(--agent-artoria);
+  --astral-agent-claude: var(--agent-claude);
+  --astral-agent-gpt: var(--agent-gpt);
+  --astral-agent-gemini: var(--agent-gemini);
+  --astral-agent-grok: var(--agent-grok);
+  --astral-agent-deepseek: var(--agent-deepseek);
+  --astral-agent-kimi: var(--agent-kimi);
+  --astral-agent-default: var(--mc-text);
+  /* The dome stays night-coloured in both themes, like .art-dome. */
+  --astral-dome-sky: /* taste-skill-ignore: the dome's own neutral night sky */ linear-gradient(
+    180deg,
+    var(--art-dome-0),
+    var(--art-dome-1) 70%,
+    var(--art-dome-2)
+  );
+  --astral-plate-ink: #f2f2f2;
+}
+
+/* A Dawn-coloured chat inside a Night app (terminal colours): the Dawn neutral scale. */
+html.dark [data-native-chat-scheme='light'] {
+  --astral-read: #ffffff;
+  --astral-raise: #efefef;
+  --astral-raise-2: #e5e5e5;
+  --astral-sunk: #f6f6f6;
+  --astral-line: rgb(0 0 0 / 0.08);
+  --astral-line-2: rgb(0 0 0 / 0.14);
+  --astral-tx-1: #141414;
+  --astral-tx-2: #3d3d3d;
+  --astral-tx-3: #616161;
+  --astral-tx-4: #a3a3a3;
+  --astral-accent: var(--mc-700);
+  --astral-accent-fill: var(--mc-600);
+  --astral-accent-ink: #ffffff;
+  --astral-ok: #1b7a48;
+  --astral-err: #c22a45;
+  --astral-agent-artoria: var(--char-artoria-700);
+  --astral-agent-claude: var(--char-claude-700);
+  --astral-agent-gpt: var(--char-gpt-700);
+  --astral-agent-gemini: var(--char-gemini-700);
+  --astral-agent-grok: var(--char-grok-700);
+  --astral-agent-kimi: var(--char-kimi-700);
+  --astral-agent-deepseek: var(--char-deepseek-700);
+  --astral-agent-default: var(--mc-700);
+}
+
+/* A Night-coloured chat inside a Dawn app (terminal colours): the Night neutral scale. */
+html:not(.dark) [data-native-chat-scheme='dark'] {
+  --astral-read: #0a0a0a;
+  --astral-raise: #1f1f1f;
+  --astral-raise-2: #2a2a2a;
+  --astral-sunk: #060606;
+  --astral-line: rgb(255 255 255 / 0.08);
+  --astral-line-2: rgb(255 255 255 / 0.14);
+  --astral-tx-1: #f2f2f2;
+  --astral-tx-2: #c4c4c4;
+  --astral-tx-3: #929292;
+  --astral-tx-4: #5c5c5c;
+  --astral-accent: var(--mc-400);
+  --astral-accent-fill: var(--mc-400);
+  --astral-accent-ink: #0a0a0a;
+  --astral-ok: #8fd6a4;
+  --astral-err: #ff8a9a;
+  --astral-agent-artoria: var(--char-artoria-400);
+  --astral-agent-claude: var(--char-claude-400);
+  --astral-agent-gpt: var(--char-gpt-400);
+  --astral-agent-gemini: var(--char-gemini-400);
+  --astral-agent-grok: var(--char-grok-400);
+  --astral-agent-kimi: var(--char-kimi-400);
+  --astral-agent-deepseek: var(--char-deepseek-400);
+  --astral-agent-default: var(--mc-400);
+}
+
+/* The agent a surface speaks with; `data-astral-agent` carries the avatar key. */
+[data-astral-agent] {
+  --astral-agent: var(--astral-agent-default);
+}
+
+[data-astral-agent='artoria'] {
+  --astral-agent: var(--astral-agent-artoria);
+}
+
+[data-astral-agent='claude'] {
+  --astral-agent: var(--astral-agent-claude);
+}
+
+[data-astral-agent='gpt'] {
+  --astral-agent: var(--astral-agent-gpt);
+}
+
+[data-astral-agent='gemini'] {
+  --astral-agent: var(--astral-agent-gemini);
+}
+
+[data-astral-agent='grok'] {
+  --astral-agent: var(--astral-agent-grok);
+}
+
+[data-astral-agent='deepseek'] {
+  --astral-agent: var(--astral-agent-deepseek);
+}
+
+[data-astral-agent='kimi'] {
+  --astral-agent: var(--astral-agent-kimi);
+}

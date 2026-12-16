@@ -1,0 +1,107 @@
+/*
+ * Main character accents (设置 › 外观 › 主角色). Artoria is the main.css default and writes no attribute; each
+ * other character swaps only the --mc-* ramp, and main.css maps the roles per base (Night text / fill / ring 400,
+ * Dawn text 700, fill and ring 600). Plugin app themes keep their own --primary / --ring. The accent never
+ * tints a surface, glass, hairline or the host-owned --orca-security-* trust chrome.
+ */
+
+html[data-main-character='claude']:not([data-plugin-app-theme]) {
+  --mc-50: var(--char-claude-50);
+  --mc-100: var(--char-claude-100);
+  --mc-200: var(--char-claude-200);
+  --mc-300: var(--char-claude-300);
+  --mc-400: var(--char-claude-400);
+  --mc-500: var(--char-claude-500);
+  --mc-600: var(--char-claude-600);
+  --mc-700: var(--char-claude-700);
+  --mc-800: var(--char-claude-800);
+  --mc-900: var(--char-claude-900);
+}
+
+html[data-main-character='gpt']:not([data-plugin-app-theme]) {
+  --mc-50: var(--char-gpt-50);
+  --mc-100: var(--char-gpt-100);
+  --mc-200: var(--char-gpt-200);
+  --mc-300: var(--char-gpt-300);
+  --mc-400: var(--char-gpt-400);
+  --mc-500: var(--char-gpt-500);
+  --mc-600: var(--char-gpt-600);
+  --mc-700: var(--char-gpt-700);
+  --mc-800: var(--char-gpt-800);
+  --mc-900: var(--char-gpt-900);
+}
+
+html[data-main-character='gemini']:not([data-plugin-app-theme]) {
+  --mc-50: var(--char-gemini-50);
+  --mc-100: var(--char-gemini-100);
+  --mc-200: var(--char-gemini-200);
+  --mc-300: var(--char-gemini-300);
+  --mc-400: var(--char-gemini-400);
+  --mc-500: var(--char-gemini-500);
+  --mc-600: var(--char-gemini-600);
+  --mc-700: var(--char-gemini-700);
+  --mc-800: var(--char-gemini-800);
+  --mc-900: var(--char-gemini-900);
+}
+
+html[data-main-character='grok']:not([data-plugin-app-theme]) {
+  --mc-50: var(--char-grok-50);
+  --mc-100: var(--char-grok-100);
+  --mc-200: var(--char-grok-200);
+  --mc-300: var(--char-grok-300);
+  --mc-400: var(--char-grok-400);
+  --mc-500: var(--char-grok-500);
+  --mc-600: var(--char-grok-600);
+  --mc-700: var(--char-grok-700);
+  --mc-800: var(--char-grok-800);
+  --mc-900: var(--char-grok-900);
+}
+
+html[data-main-character='kimi']:not([data-plugin-app-theme]) {
+  --mc-50: var(--char-kimi-50);
+  --mc-100: var(--char-kimi-100);
+  --mc-200: var(--char-kimi-200);
+  --mc-300: var(--char-kimi-300);
+  --mc-400: var(--char-kimi-400);
+  --mc-500: var(--char-kimi-500);
+  --mc-600: var(--char-kimi-600);
+  --mc-700: var(--char-kimi-700);
+  --mc-800: var(--char-kimi-800);
+  --mc-900: var(--char-kimi-900);
+}
+
+html[data-main-character='deepseek']:not([data-plugin-app-theme]) {
+  --mc-50: var(--char-deepseek-50);
+  --mc-100: var(--char-deepseek-100);
+  --mc-200: var(--char-deepseek-200);
+  --mc-300: var(--char-deepseek-300);
+  --mc-400: var(--char-deepseek-400);
+  --mc-500: var(--char-deepseek-500);
+  --mc-600: var(--char-deepseek-600);
+  --mc-700: var(--char-deepseek-700);
+  --mc-800: var(--char-deepseek-800);
+  --mc-900: var(--char-deepseek-900);
+}
+
+/* DeepSeek's blue (her own art) is the one blue in the UI, and only while she is the main character:
+   her identity colour follows the accent then, and stays neutral otherwise. */
+html[data-main-character='deepseek']:not([data-plugin-app-theme]) {
+  --agent-deepseek: var(--mc-text);
+}
+
+/* Prose links under DeepSeek keep an underline so they never rely on hue alone. */
+html[data-main-character='deepseek'] a:not([class]) {
+  text-decoration: underline;
+}
+
+/* Grok's crimson is the destructive red, so Delete renders as an outline and never reads as the primary. */
+html[data-main-character='grok']:not([data-plugin-app-theme])
+  [data-slot='button'][data-variant='destructive'] {
+  color: var(--destructive);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--destructive);
+}
+html[data-main-character='grok']:not([data-plugin-app-theme])
+  [data-slot='button'][data-variant='destructive']:hover {
+  background: color-mix(in srgb, var(--destructive) 10%, transparent);
+}

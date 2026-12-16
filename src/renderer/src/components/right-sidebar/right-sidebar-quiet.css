@@ -1,0 +1,37 @@
+/* Antigravity rows: inset rounded pills on the shell tone, selection by fill alone (no ring). */
+[data-right-sidebar-panel-card] [data-file-explorer-row] {
+  width: calc(100% - 12px);
+  margin-inline: 6px;
+  border-radius: 8px;
+}
+
+[data-right-sidebar-panel-card] [data-file-explorer-row][data-selected='true'] {
+  box-shadow: none;
+}
+
+/* Switching panels crossfades the column in place (it never remounts). */
+:is([data-anime-motion='lively'], [data-anime-motion='subtle'])[data-panel-fade='0'] {
+  animation: right-sidebar-panel-in-a 180ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+:is([data-anime-motion='lively'], [data-anime-motion='subtle'])[data-panel-fade='1'] {
+  animation: right-sidebar-panel-in-b 180ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@keyframes right-sidebar-panel-in-a {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes right-sidebar-panel-in-b {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+:root[data-reduce-effects] [data-panel-fade] {
+  animation: none;
+}

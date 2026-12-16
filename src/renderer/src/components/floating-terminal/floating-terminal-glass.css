@@ -1,0 +1,27 @@
+/* Floating workspace: the header strip is float-tier glass, the terminal body under it stays opaque. The frame and
+   body are clear only behind the header row, so the glass samples the app behind the panel. */
+[data-floating-terminal-frame] > [data-slot='glass-surface'] {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--app-header-height);
+}
+
+[data-floating-terminal-frame] {
+  background: /* taste-skill-ignore: hard stop */ linear-gradient(
+    transparent var(--app-header-height),
+    var(--card) 0
+  );
+}
+
+/* Only a workspace body starts at the panel's top; the empty state's body sits below its own header row. */
+[data-floating-terminal-body='workspace'] {
+  background: /* taste-skill-ignore: hard stop */ linear-gradient(
+    transparent var(--app-header-height),
+    var(--app-canvas) 0
+  );
+}
+
+/* The top tab strip sits on the glass. */
+[data-floating-terminal-body] [data-tab-group-strip-id] {
+  background: transparent;
+}

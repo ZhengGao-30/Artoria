@@ -1,0 +1,238 @@
+/* The Artoria deck (WP2): sky bar on the canvas, then three panes on the --art-gutter (8px). Every selector starts
+   at [data-sky-shell] so the old [data-shell-card] frame rules in main.css stop mattering here. Bays carry no tint. */
+
+.app-shell-frame[data-sky-shell] {
+  flex-direction: column;
+  padding: 0;
+  background: var(--art-canvas);
+}
+
+:root:is([data-window-material], [data-theme-background]) .app-shell-frame[data-sky-shell] {
+  background: transparent;
+}
+
+[data-sky-shell] [data-sky-deck] {
+  /* The stage head and the right pane's header share one row height. */
+  --app-header-height: 46px;
+  /* Window controls sit in the sky bar now, so nothing inside the deck reserves room for them. Portaled sheets and
+     dialogs live outside the deck and keep the root values. */
+  --stage-window-controls-width: 0px;
+  --window-controls-width: 0px;
+  --window-controls-height: 0px;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: var(--art-gutter, 8px);
+  padding: 0 var(--art-gutter, 8px) var(--art-gutter, 8px);
+}
+
+/* Left pane: the star map. Collapsed, it takes no room and draws nothing. */
+[data-sky-shell] [data-sky-starmap] {
+  display: flex;
+  flex: none;
+  min-height: 0;
+}
+
+[data-sky-shell] [data-sky-starmap][data-collapsed] {
+  /* Zero wide: give back the deck gap so the stage sits on the deck's inset (mock-settings). */
+  margin-right: calc(-1 * var(--art-gutter, 8px));
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  backdrop-filter: none; /* taste-skill-ignore: clears blur, adds none */
+}
+
+[data-sky-shell] [data-sky-starmap] [data-sidebar-content-shell]:not([data-sidebar-tinted]) {
+  background: transparent;
+}
+
+/* The stage: the reading pane. Settings and landing float on the canvas without one. */
+[data-sky-shell] [data-workspace-shell-content] {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border-radius: var(--art-radius-pane, 12px);
+  overflow: hidden;
+}
+
+/* Unlayered, so main.css's old frame rules (flat --background, no border) do not win over .art-read. */
+[data-sky-shell] [data-workspace-shell-content][data-sky-stage='pane'] {
+  border: 1px solid var(--art-line);
+  background: var(--art-read);
+  box-shadow: var(--art-shadow-pane);
+}
+
+[data-sky-shell] [data-workspace-shell-content][data-sky-stage='floating'] {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+}
+
+/* The right pane (duty desk) is the third deck pane: an opaque content pane under the sky bar, not a titlebar column. */
+[data-sky-shell] [data-right-sidebar-open] {
+  margin-right: 0;
+}
+
+/* Closed it is zero wide: give back the deck gap, as the collapsed star map does. */
+[data-sky-shell] [data-right-sidebar-container]:not([data-right-sidebar-open]) {
+  margin-left: calc(-1 * var(--art-gutter, 8px));
+}
+
+[data-sky-shell] [data-right-sidebar-container] [data-right-sidebar-panel-column] {
+  border: 1px solid var(--art-line);
+  border-radius: var(--art-radius-pane, 12px);
+  background: var(--art-panel-solid);
+  box-shadow: var(--art-shadow-pane);
+}
+
+/* The old 1px seam and the flat card fill would double the pane's own edge and fill. */
+[data-sky-shell] [data-right-sidebar-open] > [data-right-sidebar-panel-column]:first-child {
+  border-left: 1px solid var(--art-line);
+}
+
+[data-sky-shell] [data-right-sidebar-container] [data-right-sidebar-panel-card] {
+  background: transparent;
+}
+
+[data-sky-shell] [data-right-sidebar-container] .side-activity-bar-windows-inset {
+  background: transparent;
+}
+
+/* Nothing in the deck is a titlebar any more, so its old header strips must not drag the window. */
+[data-sky-shell] [data-sky-deck] .right-sidebar-header-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Stage head: a 46px row on pages, or the lead floating over the tab strip's reserved start. */
+[data-sky-shell] .sky-stage-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 12px 0 10px;
+  border-bottom: 1px solid var(--art-line);
+}
+
+[data-sky-shell] .sky-stage-lead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 100%;
+}
+
+[data-sky-shell] .sky-stage-lead-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  height: var(--app-header-height);
+  /* The lead never takes more than this, so the tab strip behind it always keeps most of the row. */
+  max-width: min(56%, 520px);
+  padding-left: 10px;
+}
+
+[data-sky-shell] .sky-stage-lead-overlay .sky-stage-lead {
+  width: max-content;
+  max-width: 100%;
+}
+
+[data-sky-shell] .sky-stage-crumb {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  margin-left: 4px;
+}
+
+[data-sky-shell] .sky-stage-crumb [data-titlebar-breadcrumb] {
+  max-width: 100%;
+  padding-left: 0;
+  font-size: 13px;
+}
+
+[data-sky-shell] .sky-head-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: var(--art-tx-3);
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+[data-sky-shell] .sky-head-btn:hover:not(:disabled) {
+  color: var(--art-tx-1);
+  background: var(--art-raise);
+}
+
+[data-sky-shell] .sky-head-btn:disabled {
+  opacity: 0.4;
+}
+
+[data-sky-shell] .sky-head-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* The right-pane toggle at the stage head's right end. */
+[data-sky-shell] .sky-stage-trail {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  height: var(--app-header-height);
+}
+
+/* Tab strips in the stage head: a quiet row on the reading surface with a hairline under it. */
+[data-sky-shell] [data-workspace-shell-content] [data-tab-group-strip-id][data-shell-top-strip] {
+  border-bottom-color: var(--art-line);
+  background: transparent;
+}
+
+[data-sky-shell] [data-workspace-shell-content] .tab-group-canvas {
+  background: transparent;
+}
+
+/* Settings floats on the deck, which already insets it; its own frame padding would double that (mock-settings). */
+/* The floating stage's clip box is the panes' own box; let their edge use the deck's inset. */
+[data-sky-shell] [data-sky-stage='floating'] [data-sky-stage-clip] {
+  overflow-clip-margin: var(--art-gutter, 8px);
+}
+
+[data-sky-shell] [data-sky-stage='floating'] [data-art-settings] {
+  padding: 0;
+  /* Still clipped for layout, but the panes' edge may paint past it into the deck inset. */
+  overflow: clip;
+  overflow-clip-margin: var(--art-gutter, 8px);
+}
+
+/* The floating workspace sits over the sky bar's drag region; Electron hit-tests drag regions in DOM order. */
+[data-floating-terminal-panel],
+[data-floating-terminal-toggle] {
+  -webkit-app-region: no-drag;
+}
+
+/* Status bar: an opaque strip on the sky's foot with one hairline above; no fills on its controls. */
+.app-layout[data-sky-layout] > [data-orca-status-bar] {
+  border-top: 1px solid var(--art-line);
+  background: var(--art-sky-1);
+  font-size: 12px;
+}
+
+/* The attention dot's ring matches the bar's fill, so the dot reads as cut out of it. */
+.app-layout[data-sky-layout] > [data-orca-status-bar] [data-floating-terminal-attention] {
+  --tw-ring-color: var(--art-sky-1);
+}

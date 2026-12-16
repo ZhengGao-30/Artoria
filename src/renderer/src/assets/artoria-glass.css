@@ -1,0 +1,120 @@
+/*
+ * Liquid Glass: the one material for floating layers (sky bar, menus, popovers, palette, dialogs, toasts,
+ * composer dock). Never on content, lists or anything that scrolls. Tokens live in main.css (--glass-*).
+ * html[data-glass] is the single gate (use-document-appearance.ts):
+ *   full = blur + saturate + rim + noise, refraction where asked; blur = no refraction, no noise;
+ *   off  = solid --glass-solid-* + rim (Reduce Visual Effects, reduced transparency, plugin themes).
+ * Use through components/ui/glass-surface.tsx. Budget: at most three glass layers on screen, one refracting.
+ */
+
+@layer components {
+  .art-glass-surface {
+    --glass-tint: var(--glass-tint-float);
+    --glass-solid: var(--glass-solid-float);
+    --glass-drop: var(--glass-shadow);
+    --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    position: relative;
+    isolation: isolate;
+    background: var(--glass-tint);
+    backdrop-filter: var(--glass-filter); /* taste-skill-ignore */
+    box-shadow: var(--glass-rim), var(--glass-drop);
+  }
+  .art-glass-surface:is([data-glass-tier='bar'], .art-glass-surface--bar) {
+    --glass-tint: var(--glass-tint-bar);
+    --glass-solid: var(--glass-solid-bar);
+    --glass-drop: 0 0 0 0 transparent;
+  }
+  .art-glass-surface:is([data-glass-tier='dock'], .art-glass-surface--dock) {
+    --glass-tint: var(--glass-tint-dock);
+    --glass-solid: var(--glass-solid-dock);
+    --glass-drop: 0 0 0 0 transparent;
+  }
+  /* Fine grain so the tint reads as a material, not a wash. */
+  .art-glass-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--glass-noise-opacity);
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Nested floating layers (a submenu, a select inside a dialog) stay solid: one blur per stack. */
+  .art-glass-surface[data-glass-nested] {
+    background: var(--glass-solid);
+    backdrop-filter: none; /* taste-skill-ignore */
+  }
+  .art-glass-surface[data-glass-nested]::before {
+    display: none;
+  }
+
+  /* Refraction: Chromium's url() backdrop filter only. */
+  @supports (backdrop-filter: url(#a)) /* taste-skill-ignore */ {
+    html[data-glass='full']
+      .art-glass-surface:is([data-glass-refract], .art-glass-surface--refract):not(
+        [data-glass-tier='dock'],
+        .art-glass-surface--dock
+      ) {
+      --glass-filter: url(#art-glass-refract) blur(var(--glass-blur))
+        saturate(var(--glass-saturate));
+    }
+  }
+
+  /* One refracting layer at a time: an open dialog or palette takes it from the sky bar. */
+  html
+    body[data-modal-overlay-open]
+    .art-glass-surface.art-glass-surface:is([data-glass-tier='bar'], .art-glass-surface--bar) {
+    --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  }
+
+  /* A popover, menu or Select opened inside a dialog stays solid: one blur per stack. */
+  html body[data-modal-overlay-open] [data-radix-popper-content-wrapper] .art-glass-surface {
+    background: var(--glass-solid);
+    backdrop-filter: none; /* taste-skill-ignore */
+  }
+  html
+    body[data-modal-overlay-open]
+    [data-radix-popper-content-wrapper]
+    .art-glass-surface::before {
+    display: none;
+  }
+
+  html[data-glass='blur'] .art-glass-surface::before {
+    display: none;
+  }
+
+  html[data-glass='off'] .art-glass-surface,
+  html[data-plugin-app-theme] .art-glass-surface {
+    background: var(--glass-solid);
+    backdrop-filter: none; /* taste-skill-ignore */
+  }
+  html[data-glass='off'] .art-glass-surface::before,
+  html[data-plugin-app-theme] .art-glass-surface::before {
+    display: none;
+  }
+  /* A plugin theme's own outline token keeps its menus edged on its own surfaces. */
+  html[data-plugin-app-theme] .art-glass-surface {
+    box-shadow:
+      inset 0 0 0 1px var(--floating-border, var(--floating-border-default)),
+      var(--glass-drop);
+  }
+  /* Trust and consent chrome stays host-owned and opaque. */
+  .art-glass-surface.plugin-security-chrome {
+    background: var(--popover);
+    backdrop-filter: none; /* taste-skill-ignore */
+  }
+
+  @media (forced-colors: active) {
+    .art-glass-surface {
+      background: Canvas;
+      backdrop-filter: none; /* taste-skill-ignore */
+      box-shadow: none;
+      border: 1px solid CanvasText;
+    }
+    .art-glass-surface::before {
+      display: none;
+    }
+  }
+}

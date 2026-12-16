@@ -1,0 +1,80 @@
+[data-agent-surface-scroll] {
+  overflow-y: auto;
+  scrollbar-width: none;
+  margin-inline: -4px;
+  padding: 4px;
+}
+
+[data-agent-surface-treatment] footer > button:first-child {
+  margin-left: -0.75rem;
+}
+
+[data-agent-surface-treatment] :is([data-agent-surface-card], footer button):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+[data-agent-surface-card][aria-checked='true'] {
+  border-color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  box-shadow: none;
+}
+
+.dark [data-agent-surface-card] {
+  background: color-mix(in srgb, var(--card) 75%, var(--accent));
+  border-color: rgb(255 255 255 / 15%);
+}
+
+.dark [data-agent-surface-card][aria-checked='true'] {
+  border-color: rgb(255 255 255 / 70%);
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 70%);
+}
+
+/* A flat sunk ground behind the agent surface preview. */
+[data-agent-surface-preview] {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+  background: var(--art-sunk, var(--muted));
+}
+
+[data-agent-surface-shot] {
+  position: absolute;
+  inset: 1.375rem 1rem -7px;
+  border: 1px solid rgb(0 0 0 / 14%);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background-size: 100% auto;
+  background-position: top center;
+  background-repeat: no-repeat;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 22%);
+}
+
+[data-agent-surface-shot='chat'] {
+  background-color: #151515;
+  background-image: url('./assets/agent-surface-chat-dark.webp');
+}
+
+[data-agent-surface-shot='terminal'] {
+  background-color: #0a0a0a;
+  background-image: url('./assets/agent-surface-term-dark.webp');
+}
+
+.dark [data-agent-surface-shot] {
+  border-color: rgb(255 255 255 / 12%);
+  box-shadow: 0 22px 30px -14px rgb(0 0 0 / 60%);
+}
+
+[data-agent-surface-card][aria-checked='true'] [data-agent-surface-shot] {
+  transform: translateY(-6px);
+}
+
+@media (min-width: 720px) {
+  [data-agent-surface-preview] {
+    height: 240px;
+  }
+}
+
+@media (max-height: 519px) {
+  [data-agent-surface-preview] {
+    display: none;
+  }
+}

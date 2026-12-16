@@ -1,0 +1,968 @@
+/* Dome window: an arch (round top, squared sill) holding the art. Style 1 "星穹灵动 · Astral Lively":
+   twinkling stars, a champagne pulse along the constellation, a breathing sill light, portrait reactions and
+   (interactive domes) a pointer tilt under a glass spotlight, all while motion is on (subtle or lively); the
+   lively level adds stardust while working. Atmosphere domes (the duty desk) move as a whole image: the
+   portrait floats and breathes, a silk aurora drifts, an orbit ring turns, a sheen sweeps the glass, and
+   sparkles and stardust never stop. Every animation pauses while the window is idle or the user types, and
+   is off at motion off, under Reduce visual effects and under reduced motion. */
+.astral-dome {
+  /* Warm champagne gold: the constellation's pulse, stardust and the waiting beacon (never blue). */
+  --astral-champagne: #e4be6a;
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 50% 50% 18px 18px / 36% 36% 18px 18px;
+  background:
+    /* taste-skill-ignore: the dome's sill light, its one allowed gradient */
+    radial-gradient(
+      120% 70% at 50% 108%,
+      color-mix(in srgb, var(--astral-agent, var(--astral-accent)) 24%, transparent),
+      transparent 62%
+    ),
+    var(--astral-dome-sky);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--astral-agent, var(--astral-accent)) 45%, transparent);
+}
+
+.astral-dome-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: rgb(255 255 255 / 0.7);
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 0.35;
+  pointer-events: none;
+}
+
+.astral-dome-art {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-1 * var(--astral-dome-art-offset, 0px));
+  width: var(--astral-dome-art-width);
+  max-width: none;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.astral-dome-plate {
+  position: absolute;
+  z-index: 2;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgb(8 8 8 / 0.74);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  color: var(--astral-plate-ink);
+}
+
+/* A small round avatar with a 1px ring in the agent's colour. */
+.astral-mood-avatar {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--astral-raise);
+  box-shadow: 0 0 0 1px var(--astral-agent, var(--astral-line-2));
+}
+
+.astral-mood-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Portrait reactions (motion on): idle breathing, working bob, a hop on done, a shake on oops.
+   Paused while the window is idle or the user types; a dozing portrait holds still. */
+:is([data-anime-motion='subtle'], [data-anime-motion='lively'])[data-anime-reaction='neutral']
+  .astral-dome-art {
+  animation: astral-breathe 6.5s ease-in-out infinite;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively'])[data-anime-reaction='working']
+  .astral-dome-art {
+  animation: astral-bob 2.6s ease-in-out infinite;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively'])[data-anime-reaction='happy']
+  .astral-dome-art {
+  animation: astral-hop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 1;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively'])[data-anime-reaction='oops']
+  .astral-dome-art {
+  animation: astral-shake 0.5s ease-in-out 2;
+}
+
+:is(
+    [data-anime-motion='subtle'],
+    [data-anime-motion='lively']
+  )[data-anime-window-idle][data-anime-reaction]
+  .astral-dome-art,
+[data-anime-typing]
+  :is([data-anime-motion='subtle'], [data-anime-motion='lively'])[data-anime-reaction]
+  .astral-dome-art {
+  animation-play-state: paused;
+}
+
+@keyframes astral-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.006);
+  }
+}
+
+@keyframes astral-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-0.6deg);
+  }
+}
+
+@keyframes astral-hop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  30% {
+    transform: translateY(0) scale(1.02, 0.97);
+  }
+  60% {
+    transform: translateY(-14px) scale(0.99, 1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes astral-shake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-3px) rotate(-1.2deg);
+  }
+  75% {
+    transform: translateX(3px) rotate(1.2deg);
+  }
+}
+
+:root[data-reduce-effects] .astral-dome {
+  box-shadow: inset 0 0 0 1px var(--astral-line-2);
+}
+
+.astral-dome-stars path {
+  fill: none;
+}
+
+/* ── Opaque cover loop (videoFit="cover"): a full-frame night-sky portrait fills the arch, overscanned 12px
+   so neither the float nor the parallax ever shows an edge. It floats about its centre. ── */
+.astral-dome .astral-dome-art[data-fit='cover'] {
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  translate: none;
+  transform-origin: 50% 50%;
+  object-fit: cover;
+  object-position: var(--astral-dome-video-position, 50% 20%);
+}
+
+/* Over an opaque loop the stars are screened on top, kept to the upper sky and off the face. */
+.astral-dome[data-dome-opaque] .astral-dome-stars {
+  z-index: 1;
+  mix-blend-mode: screen;
+  mask-image:
+    linear-gradient(to bottom, #000 0%, #000 34%, transparent 66%),
+    radial-gradient(ellipse 32% 26% at 50% 38%, transparent 35%, #000 100%);
+  mask-composite: intersect;
+}
+
+/* ── Constellation: staggered twinkle and a light pulse along the lines, gentler at the subtle level ── */
+.astral-star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.astral-dome-pulse {
+  stroke: var(--astral-champagne);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  /* pathLength is 100: a short dash, then a gap longer than the line, so each pass leaves before the next. */
+  stroke-dasharray: 14 120;
+  stroke-dashoffset: 134;
+  opacity: 0;
+}
+
+/* An atmosphere dome's pulse is a bolder line, clear at desktop viewing distance. */
+.astral-dome[data-dome-atmosphere] .astral-dome-pulse {
+  stroke-width: 1.1;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively']) .astral-star-a {
+  animation: astral-twinkle 2.6s ease-in-out infinite;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively']) .astral-star-b {
+  animation: astral-twinkle 3.5s ease-in-out 1.1s infinite;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively']) .astral-star-c {
+  animation: astral-twinkle 4.4s ease-in-out 0.6s infinite;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively']) .astral-dome-pulse {
+  opacity: 0.65;
+  animation: astral-pulse 4.4s linear infinite;
+}
+
+[data-anime-motion='lively'] .astral-dome-pulse {
+  opacity: 0.95;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively']) .astral-dome-pulse-branch {
+  animation-delay: 1.6s;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively'])[data-anime-reaction='working']
+  .astral-dome-pulse {
+  stroke: color-mix(
+    in srgb,
+    var(--astral-agent, var(--astral-accent)) 60%,
+    var(--astral-champagne)
+  );
+  animation-duration: 2.6s;
+}
+
+@keyframes astral-twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes astral-pulse {
+  from {
+    stroke-dashoffset: 134;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Sill light breathing in the agent's colour: slow at rest, quicker while working ── */
+.astral-dome-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    /* taste-skill-ignore: the dome's breathing sill light */ radial-gradient(
+    115% 58% at 50% 105%,
+    color-mix(in srgb, var(--astral-agent, var(--astral-accent)) 34%, transparent),
+    transparent 64%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  transform-origin: 50% 100%;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively']) .astral-dome-glow {
+  animation: astral-glow-breathe 4.2s ease-in-out infinite;
+}
+
+:is([data-anime-motion='subtle'], [data-anime-motion='lively'])[data-anime-reaction='working']
+  .astral-dome-glow {
+  animation-duration: 2.4s;
+}
+
+@keyframes astral-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scaleY(0.95);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scaleY(1.06);
+  }
+}
+
+/* ── Stardust: motes rising off the sill, gold and agent-tinted in turn. A plain dome raises five while
+   working at the lively level; an atmosphere dome raises seven, larger, at all times. ── */
+.astral-dome-motes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(to top, #000 40%, transparent 86%);
+}
+
+.astral-dome-motes i {
+  position: absolute;
+  bottom: 52px;
+  left: 18%;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--astral-champagne);
+  box-shadow: 0 0 6px var(--astral-agent, var(--astral-accent));
+  opacity: 0;
+  animation: astral-mote-rise
+    calc(var(--astral-mote-duration, 2.9s) * var(--astral-pace, 1) * var(--astral-rest, 1)) ease-in
+    infinite;
+}
+
+.astral-dome-motes i:nth-child(even) {
+  width: 2.5px;
+  height: 2.5px;
+  background: var(--astral-agent, var(--astral-accent));
+  box-shadow: 0 0 6px var(--astral-champagne);
+}
+
+.astral-dome-motes i:nth-child(2) {
+  --astral-mote-dx: -7px;
+  --astral-mote-duration: 3.4s;
+  left: 34%;
+  animation-delay: 0.7s;
+}
+
+.astral-dome-motes i:nth-child(3) {
+  --astral-mote-dx: 6px;
+  --astral-mote-duration: 2.7s;
+  left: 50%;
+  animation-delay: 1.3s;
+}
+
+.astral-dome-motes i:nth-child(4) {
+  --astral-mote-dx: -9px;
+  --astral-mote-duration: 3.2s;
+  left: 66%;
+  animation-delay: 0.4s;
+}
+
+.astral-dome-motes i:nth-child(5) {
+  --astral-mote-dx: 8px;
+  --astral-mote-duration: 3.5s;
+  left: 82%;
+  animation-delay: 1.8s;
+}
+
+.astral-dome-motes i:nth-child(6) {
+  --astral-mote-dx: -5px;
+  --astral-mote-duration: 3.1s;
+  left: 26%;
+  animation-delay: 2.2s;
+}
+
+.astral-dome-motes i:nth-child(7) {
+  --astral-mote-dx: 7px;
+  --astral-mote-duration: 3.6s;
+  left: 74%;
+  animation-delay: 1s;
+}
+
+.astral-dome[data-dome-atmosphere] .astral-dome-motes {
+  opacity: var(--astral-vivid, 1);
+}
+
+.astral-dome[data-dome-atmosphere] .astral-dome-motes i {
+  width: 4px;
+  height: 4px;
+  box-shadow: 0 0 8px 1px var(--astral-agent, var(--astral-accent));
+}
+
+.astral-dome[data-dome-atmosphere] .astral-dome-motes i:nth-child(even) {
+  width: 3px;
+  height: 3px;
+  box-shadow: 0 0 8px 1px var(--astral-champagne);
+}
+
+.astral-dome[data-dome-atmosphere] .astral-dome-motes i:is(:nth-child(3), :nth-child(7)) {
+  width: 5px;
+  height: 5px;
+}
+
+@keyframes astral-mote-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--astral-mote-dx, 9px), -140px) scale(1.1);
+  }
+}
+
+/* ── Atmosphere (the duty desk): the whole image moves. Pace multiplies every loop's duration (the subtle
+   level runs 1.44x slower), rest slows the stardust and sparkles while she is not working, and vivid is the
+   layers' strength: lively working is the full show, subtle at rest the calmest. ── */
+.astral-dome[data-dome-atmosphere] {
+  --astral-pace: 1;
+  --astral-rest: 1.3;
+  --astral-vivid: 0.86;
+}
+
+.astral-dome[data-dome-atmosphere][data-anime-reaction='working'] {
+  --astral-rest: 1;
+  --astral-vivid: 1;
+}
+
+.astral-dome[data-dome-atmosphere][data-anime-motion='subtle'] {
+  --astral-pace: 1.44;
+  --astral-vivid: 0.72;
+}
+
+.astral-dome[data-dome-atmosphere][data-anime-motion='subtle'][data-anime-reaction='working'] {
+  --astral-vivid: 0.86;
+}
+
+/* The living portrait: cover loop and cutout bust alike float and breathe; done hops and oops shakes, then
+   both settle back into the float. */
+.astral-dome[data-dome-atmosphere]:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  .astral-dome-art {
+  animation: astral-float calc(4.4s * var(--astral-pace)) ease-in-out infinite;
+}
+
+.astral-dome[data-dome-atmosphere]:is(
+    [data-anime-motion='subtle'],
+    [data-anime-motion='lively']
+  )[data-anime-reaction='working']
+  .astral-dome-art {
+  animation-name: astral-float-working;
+  animation-duration: calc(2.5s * var(--astral-pace));
+}
+
+.astral-dome[data-dome-atmosphere]:is(
+    [data-anime-motion='subtle'],
+    [data-anime-motion='lively']
+  )[data-anime-reaction='happy']
+  .astral-dome-art {
+  animation:
+    astral-hop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1),
+    astral-float calc(4.4s * var(--astral-pace)) ease-in-out 0.7s infinite;
+}
+
+.astral-dome[data-dome-atmosphere]:is(
+    [data-anime-motion='subtle'],
+    [data-anime-motion='lively']
+  )[data-anime-reaction='oops']
+  .astral-dome-art {
+  animation:
+    astral-shake 0.5s ease-in-out 2,
+    astral-float calc(4.4s * var(--astral-pace)) ease-in-out 1s infinite;
+}
+
+@keyframes astral-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.01) rotate(-0.45deg);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.032) rotate(0.55deg);
+  }
+}
+
+@keyframes astral-float-working {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.015) rotate(-0.9deg);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.045) rotate(0.9deg);
+  }
+}
+
+/* Flowing silk aura: an agent-coloured and a champagne veil drifting against each other, kept to the sky
+   and the sides, off the face. */
+.astral-dome-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: var(--astral-vivid, 1);
+  mask-image: radial-gradient(ellipse 30% 24% at 50% 40%, transparent 35%, #000 100%);
+}
+
+.astral-dome-aurora::before,
+.astral-dome-aurora::after {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  opacity: 0.45;
+}
+
+.astral-dome-aurora::before {
+  background:
+    /* taste-skill-ignore: the dome's drifting silk aurora, agent veil */ radial-gradient(
+    ellipse 46% 30% at 28% 24%,
+    color-mix(in srgb, var(--astral-agent, var(--astral-accent)) 55%, transparent),
+    transparent 70%
+  );
+}
+
+.astral-dome-aurora::after {
+  background:
+    /* taste-skill-ignore: the dome's drifting silk aurora, champagne veil */ radial-gradient(
+    ellipse 40% 26% at 74% 34%,
+    color-mix(in srgb, var(--astral-champagne) 45%, transparent),
+    transparent 72%
+  );
+}
+
+.astral-dome[data-dome-atmosphere]:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  .astral-dome-aurora::before {
+  animation: astral-aurora-drift calc(6s * var(--astral-pace)) ease-in-out infinite;
+}
+
+.astral-dome[data-dome-atmosphere]:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  .astral-dome-aurora::after {
+  animation: astral-aurora-drift-counter calc(6s * var(--astral-pace)) ease-in-out
+    calc(-3s * var(--astral-pace)) infinite;
+}
+
+.astral-dome[data-dome-atmosphere]:is(
+    [data-anime-motion='subtle'],
+    [data-anime-motion='lively']
+  )[data-anime-reaction='working']
+  .astral-dome-aurora::before,
+.astral-dome[data-dome-atmosphere]:is(
+    [data-anime-motion='subtle'],
+    [data-anime-motion='lively']
+  )[data-anime-reaction='working']
+  .astral-dome-aurora::after {
+  animation-duration: calc(3.4s * var(--astral-pace));
+}
+
+@keyframes astral-aurora-drift {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate(-5%, 2%) scale(1);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translate(6%, -4%) scale(1.08);
+  }
+}
+
+@keyframes astral-aurora-drift-counter {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translate(5%, -2%) scale(1.06);
+  }
+  50% {
+    opacity: 0.88;
+    transform: translate(-6%, 4%) scale(0.98);
+  }
+}
+
+/* Celestial orbit: a thin astrolabe ring and a dashed arc turning round the arch; only the upper half
+   shows, off the face. The ring turns inside a still mask. */
+.astral-dome-orbit {
+  position: absolute;
+  z-index: 1;
+  top: 2%;
+  left: 8%;
+  right: 8%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: var(--astral-vivid, 1);
+  mask-image:
+    linear-gradient(to bottom, #000 0%, #000 34%, transparent 64%),
+    radial-gradient(closest-side, transparent 72%, #000 86%);
+  mask-composite: intersect;
+}
+
+.astral-dome-orbit svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.astral-dome-orbit-ring {
+  stroke: color-mix(in srgb, var(--astral-champagne) 70%, transparent);
+  stroke-width: 0.35;
+}
+
+/* pathLength is 100: two long dashes and a short tick per turn. */
+.astral-dome-orbit-arc {
+  stroke: color-mix(
+    in srgb,
+    var(--astral-agent, var(--astral-accent)) 65%,
+    var(--astral-champagne)
+  );
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  stroke-dasharray: 22 6 3 6 14 49;
+}
+
+.astral-dome-orbit-bead {
+  fill: var(--astral-champagne);
+}
+
+.astral-dome[data-dome-atmosphere]:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  .astral-dome-orbit
+  svg {
+  animation: astral-orbit-turn calc(34s * var(--astral-pace)) linear infinite;
+}
+
+.astral-dome[data-dome-atmosphere]:is(
+    [data-anime-motion='subtle'],
+    [data-anime-motion='lively']
+  )[data-anime-reaction='working']
+  .astral-dome-orbit
+  svg {
+  animation-duration: calc(15s * var(--astral-pace));
+}
+
+@keyframes astral-orbit-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Four-point sparkles round the upper arch, champagne and agent-tinted in turn, each on its own beat. */
+.astral-dome-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: var(--astral-vivid, 1);
+}
+
+.astral-dome-sparkles svg {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  overflow: visible;
+  border-radius: 999px;
+  fill: var(--astral-champagne);
+  box-shadow: 0 0 9px 1px color-mix(in srgb, var(--astral-champagne) 50%, transparent);
+  opacity: 0.2;
+  transform: scale(0.55);
+}
+
+.astral-dome-sparkles svg:nth-child(even) {
+  fill: color-mix(in srgb, var(--astral-agent, var(--astral-accent)) 65%, white);
+  box-shadow: 0 0 9px 1px
+    color-mix(in srgb, var(--astral-agent, var(--astral-accent)) 55%, transparent);
+}
+
+.astral-dome-sparkles svg:nth-child(1) {
+  --astral-sparkle-duration: 3.6s;
+  top: 24%;
+  left: 12%;
+  width: 11px;
+  height: 11px;
+}
+
+.astral-dome-sparkles svg:nth-child(2) {
+  --astral-sparkle-duration: 2.9s;
+  --astral-sparkle-delay: 0.9s;
+  top: 9%;
+  left: 31%;
+  width: 7px;
+  height: 7px;
+}
+
+.astral-dome-sparkles svg:nth-child(3) {
+  --astral-sparkle-duration: 4s;
+  --astral-sparkle-delay: 1.7s;
+  top: 12%;
+  left: 69%;
+  width: 10px;
+  height: 10px;
+}
+
+.astral-dome-sparkles svg:nth-child(4) {
+  --astral-sparkle-duration: 3.2s;
+  --astral-sparkle-delay: 0.4s;
+  top: 29%;
+  left: 85%;
+  width: 8px;
+  height: 8px;
+}
+
+.astral-dome[data-dome-atmosphere]:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  .astral-dome-sparkles
+  svg {
+  animation: astral-sparkle
+    calc(var(--astral-sparkle-duration, 3.4s) * var(--astral-pace) * var(--astral-rest)) ease-in-out
+    var(--astral-sparkle-delay, 0s) infinite;
+}
+
+@keyframes astral-sparkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(90deg);
+  }
+}
+
+/* Glass sheen: a diagonal band of light crossing the dome, then a rest, like a holographic collector card. */
+.astral-dome-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: var(--astral-vivid, 1);
+}
+
+.astral-dome-sheen::before {
+  content: '';
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 46%;
+  background:
+    /* taste-skill-ignore: the dome's sweeping glass sheen */ linear-gradient(
+    105deg,
+    transparent 20%,
+    rgb(255 255 255 / 0.1) 38%,
+    rgb(255 255 255 / 0.32) 50%,
+    rgb(255 255 255 / 0.1) 62%,
+    transparent 80%
+  );
+  opacity: 0;
+  transform: translateX(-120%) skewX(-14deg);
+}
+
+.astral-dome[data-dome-atmosphere]:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  .astral-dome-sheen::before {
+  animation: astral-sheen-sweep calc(5.2s * var(--astral-pace)) cubic-bezier(0.45, 0, 0.25, 1)
+    infinite;
+}
+
+.astral-dome[data-dome-atmosphere]:is(
+    [data-anime-motion='subtle'],
+    [data-anime-motion='lively']
+  )[data-anime-reaction='working']
+  .astral-dome-sheen::before {
+  animation-duration: calc(3.8s * var(--astral-pace));
+}
+
+@keyframes astral-sheen-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-120%) skewX(-14deg);
+  }
+  8%,
+  42% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+    transform: translateX(260%) skewX(-14deg);
+  }
+}
+
+/* ── Pointer parallax (interactive domes, motion on): a gentle 3D tilt, the sky drifting against the
+   pointer and the portrait with it, at 70% depth at the subtle level, under a glass spotlight that follows
+   the pointer. use-dome-parallax.ts writes the variables; the transitions ease them. ── */
+.astral-dome[data-dome-interactive] {
+  --dome-depth: 1;
+  transition:
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms ease;
+}
+
+.astral-dome[data-dome-interactive][data-anime-motion='subtle'] {
+  --dome-depth: 0.7;
+}
+
+.astral-dome[data-dome-interactive]:is([data-anime-motion='subtle'], [data-anime-motion='lively']) {
+  transform: perspective(720px) rotateX(calc(var(--dome-rx, 0deg) * var(--dome-depth)))
+    rotateY(calc(var(--dome-ry, 0deg) * var(--dome-depth)));
+}
+
+.astral-dome[data-dome-interactive]:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  :is(.astral-dome-stars, .astral-dome-orbit, .astral-dome-sparkles) {
+  translate: calc(var(--dome-px, 0px) * -0.7 * var(--dome-depth))
+    calc(var(--dome-py, 0px) * -0.7 * var(--dome-depth));
+  transition: translate 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.astral-dome[data-dome-interactive]:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  .astral-dome-art {
+  translate: calc(-50% + var(--dome-px, 0px) * 0.45 * var(--dome-depth))
+    calc(var(--dome-py, 0px) * 0.45 * var(--dome-depth));
+  transition: translate 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.astral-dome[data-dome-interactive]:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  .astral-dome-art[data-fit='cover'] {
+  translate: calc(var(--dome-px, 0px) * 0.45 * var(--dome-depth))
+    calc(var(--dome-py, 0px) * 0.45 * var(--dome-depth));
+}
+
+/* The spotlight is dome-sized, so translating it by the pointer's percentage puts its centre on the pointer. */
+.astral-dome[data-dome-interactive]:is(
+    [data-anime-motion='subtle'],
+    [data-anime-motion='lively']
+  )::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    /* taste-skill-ignore: the dome's pointer-following glass spotlight */ radial-gradient(
+    circle 120px at 50% 50%,
+    rgb(255 255 255 / 0.2),
+    rgb(255 255 255 / 0.06) 45%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  translate: calc(var(--dome-mx, 50%) - 50%) calc(var(--dome-my, 50%) - 50%);
+  transition:
+    opacity 260ms ease,
+    translate 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.astral-dome[data-dome-interactive]:is(
+    [data-anime-motion='subtle'],
+    [data-anime-motion='lively']
+  ):hover:not([data-anime-window-idle])::after {
+  opacity: 1;
+}
+
+/* ── Fail closed: held while the window is idle or the user types; gone under Reduce visual effects and
+   reduced motion. At motion off nothing above matches and the atmosphere layers never render. ── */
+.astral-dome[data-anime-window-idle]
+  :is(.astral-star, .astral-dome-pulse, .astral-dome-glow, .astral-dome-motes i),
+[data-anime-typing]
+  .astral-dome
+  :is(.astral-star, .astral-dome-pulse, .astral-dome-glow, .astral-dome-motes i) {
+  animation-play-state: paused;
+}
+
+/* [data-anime-motion] lifts these above the hop/shake-then-float shorthands they must hold. */
+.astral-dome[data-dome-atmosphere][data-anime-motion][data-anime-window-idle]
+  :is(.astral-dome-art, .astral-dome-orbit svg, .astral-dome-sparkles svg),
+.astral-dome[data-dome-atmosphere][data-anime-motion][data-anime-window-idle]
+  :is(.astral-dome-aurora, .astral-dome-sheen)::before,
+.astral-dome[data-dome-atmosphere][data-anime-motion][data-anime-window-idle]
+  .astral-dome-aurora::after,
+[data-anime-typing]
+  .astral-dome[data-dome-atmosphere][data-anime-motion]
+  :is(.astral-dome-art, .astral-dome-orbit svg, .astral-dome-sparkles svg),
+[data-anime-typing]
+  .astral-dome[data-dome-atmosphere][data-anime-motion]
+  :is(.astral-dome-aurora, .astral-dome-sheen)::before,
+[data-anime-typing]
+  .astral-dome[data-dome-atmosphere][data-anime-motion]
+  .astral-dome-aurora::after {
+  animation-play-state: paused;
+}
+
+:root[data-reduce-effects]
+  .astral-dome
+  :is(
+    .astral-dome-art,
+    .astral-star,
+    .astral-dome-pulse,
+    .astral-dome-glow,
+    .astral-dome-motes i,
+    .astral-dome-orbit svg,
+    .astral-dome-sparkles svg
+  ),
+:root[data-reduce-effects] .astral-dome :is(.astral-dome-aurora, .astral-dome-sheen)::before,
+:root[data-reduce-effects] .astral-dome .astral-dome-aurora::after {
+  animation: none !important;
+}
+
+:root[data-reduce-effects]
+  .astral-dome
+  :is(
+    .astral-dome-pulse,
+    .astral-dome-glow,
+    .astral-dome-motes,
+    .astral-dome-aurora,
+    .astral-dome-orbit,
+    .astral-dome-sparkles,
+    .astral-dome-sheen
+  ),
+:root[data-reduce-effects] .astral-dome[data-dome-interactive]::after {
+  display: none;
+}
+
+:root[data-reduce-effects] .astral-dome[data-dome-interactive] {
+  transform: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astral-dome
+    :is(
+      .astral-dome-art,
+      .astral-star,
+      .astral-dome-pulse,
+      .astral-dome-glow,
+      .astral-dome-motes i,
+      .astral-dome-orbit svg,
+      .astral-dome-sparkles svg
+    ),
+  .astral-dome :is(.astral-dome-aurora, .astral-dome-sheen)::before,
+  .astral-dome .astral-dome-aurora::after {
+    animation: none !important;
+  }
+
+  .astral-dome
+    :is(
+      .astral-dome-pulse,
+      .astral-dome-motes,
+      .astral-dome-aurora,
+      .astral-dome-orbit,
+      .astral-dome-sparkles,
+      .astral-dome-sheen
+    ),
+  .astral-dome[data-dome-interactive]::after {
+    display: none;
+  }
+
+  .astral-dome[data-dome-interactive][data-anime-motion] {
+    transform: none;
+    transition: none;
+  }
+}

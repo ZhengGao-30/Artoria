@@ -1,0 +1,16 @@
+{
+  "_comment": "App identity: Artoria (阿尔托莉雅). Read by electron-builder, main, renderer and CLI. See docs/readme/brand-and-de-cloud.md.",
+  "productName": "Artoria",
+  "displayName": "Artoria",
+  "upstreamName": "Orca",
+  "appId": "dev.artoria.desktop",
+  "protocolScheme": "artoria",
+  "cliCommandName": "artoria",
+  "homeDirName": ".artoria",
+  "websiteUrl": null,
+  "docsUrl": null,
+  "repositoryUrl": null,
+  "updateFeedUrl": null,
+  "upstreamCloudEnabled": false,
+  "telemetryEnabled": false
+}

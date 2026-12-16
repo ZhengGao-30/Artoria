@@ -1,0 +1,46 @@
+/* A neutral light band sweeps across the glyphs once; a hover restarts it by flipping the animation name. */
+.rb-shiny-text[data-shine] {
+  background: /* taste-skill-ignore: text shine */ linear-gradient(
+      110deg,
+      currentColor 38%,
+      color-mix(in srgb, var(--art-tx-3) 70%, currentColor) 44%,
+      var(--art-tx-1) 50%,
+      color-mix(in srgb, var(--art-tx-3) 70%, currentColor) 56%,
+      currentColor 62%
+    )
+    0 0 / 280% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-position: 0% 0;
+}
+
+.rb-shiny-text[data-shine='0'] {
+  animation: rb-shine-a 1.1s cubic-bezier(0.3, 0.6, 0.3, 1) 0.2s 1 both;
+}
+
+.rb-shiny-text[data-shine='1'] {
+  animation: rb-shine-b 1.1s cubic-bezier(0.3, 0.6, 0.3, 1) 1 both;
+}
+
+@keyframes rb-shine-a {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes rb-shine-b {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+:root[data-reduce-effects] .rb-shiny-text[data-shine] {
+  animation: none;
+}

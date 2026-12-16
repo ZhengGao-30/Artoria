@@ -1,0 +1,299 @@
+/*
+ * Artoria (星穹研究所 / Astral Lab) shared classes and theme attributes.
+ * Token values live in main.css (:root = 晨曦 Dawn, .dark = 夜穹 Night); this file keeps the agent /
+ * reduce-effects / plugin-theme switches and the .art-* classes WP2-WP4 build on. Do not rename them.
+ */
+
+@import './artoria-accents.css';
+@import './artoria-glass.css';
+
+/* Bays carry no colour (colour v2): --bay is the accent text (main.css), so the only bay mark is the
+   selection line. data-bay / data-bay-scope stay for scoping and tests. */
+[data-agent='claude'] {
+  --agent: var(--agent-claude);
+}
+[data-agent='gpt'],
+[data-agent='codex'] {
+  --agent: var(--agent-gpt);
+}
+[data-agent='gemini'] {
+  --agent: var(--agent-gemini);
+}
+[data-agent='grok'] {
+  --agent: var(--agent-grok);
+}
+[data-agent='deepseek'] {
+  --agent: var(--agent-deepseek);
+}
+[data-agent='kimi'] {
+  --agent: var(--agent-kimi);
+}
+[data-agent='artoria'] {
+  --agent: var(--agent-artoria);
+}
+
+/* Reduce visual effects (setting or OS reduced transparency): no glass, no glow, flat canvas. */
+html[data-reduce-effects] {
+  --art-panel: var(--art-panel-solid);
+  --art-glass-blur: none;
+  --art-glow-gold: 0 0 0 0 transparent;
+  --art-shadow-pane: inset 0 0 0 1px var(--art-line);
+  --art-canvas: var(--art-sky-1);
+}
+/* Plugin app themes keep their own surfaces: glass falls back to their sidebar colour. */
+html[data-plugin-app-theme] {
+  --art-panel: var(--worktree-sidebar);
+  --art-panel-solid: var(--worktree-sidebar);
+  --art-read: var(--background);
+  --art-raise: var(--card);
+  --art-glass-blur: none;
+  --art-canvas: var(--app-canvas);
+  --shell-frame: var(--worktree-sidebar);
+  --sidebar-selected-fill: var(--raised-fill);
+  --glass-solid-bar: var(--worktree-sidebar);
+  --glass-solid-float: var(--popover);
+  --glass-solid-dock: var(--background);
+}
+@media (forced-colors: active) {
+  html:root {
+    --art-panel: Canvas;
+    --art-glass-blur: none;
+    --art-glow-gold: 0 0 0 0 transparent;
+    --art-canvas: Canvas;
+  }
+}
+
+/* ───────────────────────── 3. shared classes (the cross-package contract) ───────────────────────── */
+
+@layer components {
+  /* The window canvas. WP1 applies it to .app-shell-frame; pages that sit on the sky add nothing. */
+  .art-canvas {
+    background: var(--art-canvas);
+  }
+
+  /* A deck pane. .art-glass = side panes, opaque (glass is for floating layers only: artoria-glass.css);
+     .art-read = reading surfaces (chat, terminal, settings). */
+  .art-glass,
+  .art-read {
+    position: relative;
+    border: 1px solid var(--art-line);
+    border-radius: var(--art-radius-pane);
+    box-shadow: var(--art-shadow-pane);
+    overflow: hidden;
+  }
+  .art-glass {
+    background: var(--art-panel-solid);
+  }
+  .art-read {
+    background: var(--art-read);
+  }
+
+  /* Deprecated: a quiet 12px sentence-case label so leftovers go silent. Add no new uses. */
+  .art-label {
+    font-family: var(--app-font-family);
+    font-size: 12px;
+    color: var(--art-tx-3);
+  }
+
+  /* The brand wordmark "Artoria". */
+  .art-wordmark {
+    font: 600 17px var(--art-font-brand);
+    letter-spacing: 0.07em;
+    color: var(--art-tx-1);
+  }
+
+  /* Primary call to action: 新对话, send, 添加规则. One per region; a flat accent fill. */
+  .art-cta {
+    color: var(--art-gold-ink);
+    background: var(--art-gold);
+    box-shadow: none;
+    font-weight: 600;
+  }
+  .art-cta:hover {
+    background: var(--mc-fill-hover);
+  }
+
+  /* The four-point star glyph: Artoria, working, the brand mark. Never a bullet. */
+  .art-star {
+    color: var(--art-star);
+  }
+
+  /* The one selection mark: a 2px accent line on the nearest edge (bottom; data-sel-edge="left" in lists). */
+  .art-sel-line {
+    box-shadow: inset 0 -2px 0 var(--art-sel, var(--art-gold-text));
+  }
+  .art-sel-line[data-sel-edge='left'] {
+    box-shadow: inset 2px 0 0 var(--art-sel, var(--art-gold-text));
+  }
+
+  /* Bay gem: a neutral icon tile. <span class="art-gem" data-bay-scope="research"><img|svg/></span> */
+  .art-gem {
+    display: grid;
+    place-items: center;
+    border-radius: 30%;
+    color: var(--art-tx-1);
+    background: var(--art-raise);
+  }
+
+  /* Chip (composer strip, stage head). Variants: data-tone="bay" | "agent". */
+  .art-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--art-tx-2);
+    background: var(--art-raise);
+  }
+  /* Chips stay neutral (colour v2); data-tone='bay' only lifts the label. */
+  .art-chip[data-tone='bay'] {
+    color: var(--art-tx-1);
+  }
+
+  /* Selected row (workspace row, settings page row): a tone step and a 2px accent line on the left. */
+  .art-selected {
+    color: var(--art-tx-1);
+    font-weight: 600;
+    background: var(--art-raise);
+    box-shadow: inset 2px 0 0 var(--bay);
+  }
+
+  /* Star-trail tree. Each row draws its own segment so virtualized lists work:
+     <li class="art-trail-row" data-trail="first|middle|last|only"><span class="art-node" data-state="working|done|idle|asleep|attention"/>…</li> */
+  .art-trail-row {
+    position: relative;
+  }
+  .art-trail-row::before {
+    content: '';
+    position: absolute;
+    left: var(--art-trail-x, 21px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--art-line-2);
+  }
+  .art-trail-row[data-trail='first']::before {
+    top: 50%;
+  }
+  .art-trail-row[data-trail='last']::before {
+    bottom: 50%;
+  }
+  .art-trail-row[data-trail='only']::before {
+    display: none;
+  }
+  .art-node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+  .art-node::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--art-panel-solid);
+    box-shadow: inset 0 0 0 1.5px var(--art-tx-3);
+  }
+  .art-node[data-state='done']::before {
+    background: var(--art-ok);
+    box-shadow: none;
+  }
+  .art-node[data-state='attention']::before {
+    background: var(--art-warn);
+    box-shadow: none;
+  }
+  .art-node[data-state='asleep']::before {
+    box-shadow: inset 0 0 0 1.5px var(--art-tx-4);
+  }
+  /* working: render the star glyph inside (class art-star) and hide the dot */
+  .art-node[data-state='working']::before {
+    display: none;
+  }
+
+  /* Dome window: the only frame for character art.
+     <figure class="art-dome" data-agent="claude" style="--art-dome-w:280px;--art-dome-h:262px">
+       <img class="art-dome__art" …/> <figcaption class="art-dome__plate">…</figcaption></figure>
+     Transparent busts: add data-art="cutout" (anchors the art to the sill). Opaque art: default (cover). */
+  .art-dome {
+    position: relative;
+    width: var(--art-dome-w, 100%);
+    height: var(--art-dome-h, 262px);
+    border-radius: calc(var(--art-dome-w, 280px) / 2) calc(var(--art-dome-w, 280px) / 2) 18px 18px;
+    overflow: hidden;
+    /* The dome sill: the one framed gradient, behind character art. */
+    --art-dome-sill: /* taste-skill-ignore */ radial-gradient(
+      120% 80% at 50% 108%,
+      color-mix(in srgb, var(--agent, var(--mc-text)) 24%, transparent),
+      transparent 62%
+    );
+    --art-dome-sky: /* taste-skill-ignore */ linear-gradient(
+      180deg,
+      var(--art-dome-0),
+      var(--art-dome-1) 70%,
+      var(--art-dome-2)
+    );
+    background: var(--art-dome-sill), var(--art-dome-sky);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent, var(--mc-text)) 45%, transparent);
+  }
+  .art-dome__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+  .art-dome[data-art='cutout'] .art-dome__art {
+    inset: auto;
+    left: 50%;
+    bottom: var(--art-dome-art-bottom, -28%);
+    width: var(--art-dome-art-w, 143%);
+    height: auto;
+    transform: translateX(-50%);
+  }
+  .art-dome__plate {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: #f2f2f2;
+    background: var(--art-dome-plate);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+
+  /* Bay banner: a flat neutral panel. .art-banner__art is legacy; no lane puts art in a banner any more.
+     <div class="art-banner" data-bay-scope="research">…</div> */
+  .art-banner {
+    position: relative;
+    overflow: hidden;
+    background: var(--art-panel-solid);
+  }
+  .art-banner__art {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: var(--art-banner-art-w, 60%);
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--art-banner-pos, 50% 13%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%); /* taste-skill-ignore */
+    mask-image: linear-gradient(90deg, transparent, #000 50%); /* taste-skill-ignore */
+  }
+  .art-banner > :not(.art-banner__art) {
+    position: relative;
+    z-index: 1;
+  }
+}

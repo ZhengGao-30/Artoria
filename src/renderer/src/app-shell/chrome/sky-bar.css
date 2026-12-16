@@ -1,0 +1,507 @@
+/* 天穹栏 Sky bar: the title row of the Artoria shell (WP2). Everything here is scoped to [data-sky-bar] or the
+   [data-sky-layout] app root, so the old .titlebar rules in main.css stop applying. Tokens come from
+   artoria-theme.css (WP1). */
+
+/* Linux custom window controls take the bar's full height; glyphs in text 3, close hover in destructive. */
+.app-layout[data-sky-layout] > .window-controls {
+  height: var(--sky-bar-height);
+}
+
+.app-layout[data-sky-layout] > .window-controls .window-controls-btn {
+  color: var(--art-tx-3);
+}
+
+.app-layout[data-sky-layout] > .window-controls .window-controls-close:hover {
+  color: var(--destructive-foreground);
+  background: var(--destructive);
+}
+
+[data-sky-bar] {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  height: var(--sky-bar-height, 54px);
+  padding: 0 calc(var(--window-controls-width, 0px) + 10px) 0
+    calc(var(--window-controls-leading-width, 0px) + 16px);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+/* The native window-controls overlay is one flat colour (--art-sky-1, window-title-bar-overlay.ts) while the bar is
+   glass, a step lighter than the app bg. A flat band under the overlay, fading in towards the bar, hides the seam. Spans, not
+   pseudo-elements: the glass surface owns ::before for its grain. Rendered only with a native overlay. */
+[data-sky-bar] [data-sky-wco-band] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+[data-sky-bar] [data-sky-wco-band='trailing'] {
+  right: 0;
+  width: calc(var(--window-controls-width, 0px) + min(var(--window-controls-width, 0px), 32px));
+  background: /* taste-skill-ignore: seam fade */ linear-gradient(
+    to left,
+    var(--art-sky-1) var(--window-controls-width, 0px),
+    transparent
+  );
+}
+
+[data-sky-bar] [data-sky-wco-band='leading'] {
+  left: 0;
+  width: calc(
+    var(--window-controls-leading-width, 0px) + min(var(--window-controls-leading-width, 0px), 32px)
+  );
+  background: /* taste-skill-ignore: seam fade */ linear-gradient(
+    to right,
+    var(--art-sky-1) var(--window-controls-leading-width, 0px),
+    transparent
+  );
+}
+
+[data-sky-bar] :is(button, a, input, [role='button'], [data-sky-no-drag]) {
+  -webkit-app-region: no-drag;
+}
+
+/* macOS traffic lights sit at fixed device px (x 16..68) while the bar zooms: the pad grows as zoom shrinks, so
+   the brand starts at 30*zoom + 62 device px, clear of the lights down to the 58% minimum. */
+[data-sky-bar] [data-sky-traffic-pad] {
+  width: calc(62px / var(--ui-zoom-factor, 1));
+  flex: none;
+}
+
+[data-sky-bar] .sky-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  border-radius: 10px;
+  padding: 2px 4px 2px 2px;
+}
+
+[data-sky-bar] .sky-brand {
+  margin: 0;
+}
+
+[data-sky-bar] .sky-brand img {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border-radius: 9px;
+}
+
+/* Bay switch: 科研, 工程 and the 自定义 ▾ menu tab, each a text item with the mode icon; the current one carries the
+   accent selection line. */
+[data-sky-bar] .sky-bay-switch {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+[data-sky-bar] .sky-bay-switch button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 4px;
+  border-radius: 0;
+  font-size: 13px;
+  color: var(--art-tx-3);
+  transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-sky-bar] .sky-bay-switch button:hover,
+[data-sky-bar] .sky-bay-switch button[data-state='open'] {
+  color: var(--art-tx-1);
+}
+
+[data-sky-bar] .sky-bay-switch button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+[data-sky-bar] .sky-bay-switch button[aria-pressed='true'] {
+  color: var(--art-tx-1);
+  font-weight: 600;
+}
+
+/* Unread or needs-you trails in the bay you are not in: a badge centred on the 15px icon's top-right corner. */
+[data-sky-bar] .sky-bay-dot {
+  position: absolute;
+  top: 4px;
+  left: 15px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--unread);
+  box-shadow: 0 0 0 1.5px var(--art-sky-1);
+}
+
+[data-sky-bar] .sky-bay-switch button > svg {
+  flex: none;
+}
+
+/* The custom tab names the active team in full on hover; the bar keeps it to 120px. */
+[data-sky-bar] .sky-bay-custom-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-sky-bar] .sky-bay-custom-trigger {
+  gap: 6px;
+}
+
+[data-sky-bar] .sky-bay-chevron {
+  flex: none;
+  margin-left: -2px;
+  color: var(--art-tx-3);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-sky-bar] .sky-bay-custom-trigger[data-state='open'] .sky-bay-chevron {
+  transform: rotate(180deg);
+}
+
+/* The saved-teams menu portals out of the bar, so its rules are not scoped to [data-sky-bar]. */
+[data-sky-custom-menu] {
+  width: 288px;
+  max-width: calc(100vw - 16px);
+}
+
+[data-sky-custom-menu][data-state='open'] {
+  animation: sky-custom-menu-reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sky-custom-menu-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-sky-custom-head] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sky-custom-menu-count {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sky-custom-empty {
+  padding: 4px 10px 6px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--art-tx-3);
+}
+
+.sky-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-sky-custom-item] {
+  gap: 9px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sky-custom-gem {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--art-tx-1);
+  background: var(--art-raise);
+}
+
+.sky-custom-info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sky-custom-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--art-tx-1);
+}
+
+.sky-custom-meta {
+  font-size: 11px;
+  color: var(--art-tx-3);
+}
+
+[data-sky-custom-create] {
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The AI way in is the menu's lead action: a soft accent halo, no fill. */
+[data-sky-custom-create='ai'] {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--astral-accent, var(--mc-text)) 42%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sky-bar] :is(.sky-bay-switch button, .sky-bay-chevron),
+  :is([data-sky-custom-item], [data-sky-custom-create]) {
+    transition: none;
+  }
+  [data-sky-custom-menu][data-state] {
+    animation: none;
+  }
+}
+
+:root[data-reduce-effects] [data-sky-bar] :is(.sky-bay-switch button, .sky-bay-chevron),
+:root[data-reduce-effects] :is([data-sky-custom-item], [data-sky-custom-create]) {
+  transition: none;
+}
+
+:root[data-reduce-effects] [data-sky-custom-menu][data-state] {
+  animation: none;
+}
+
+/* Constellation nav: centred plain text items; the current one carries the selection line. */
+[data-sky-bar] .sky-nav {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-sky-bar] .sky-nav-track {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+[data-sky-bar] .sky-nav-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 2px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--art-tx-2);
+  outline: none;
+  transition: color 120ms ease-out;
+}
+
+/* A real count only: neutral, compact, tabular. */
+.sky-nav-badge {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--art-tx-1);
+  background: var(--art-raise-2);
+}
+
+[data-sky-bar] .sky-nav-item:hover {
+  color: var(--art-tx-1);
+}
+
+[data-sky-bar] .sky-nav-item:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+[data-sky-bar] .sky-nav-item > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--art-tx-3);
+}
+
+[data-sky-bar] .sky-nav-item[aria-current='page'] {
+  color: var(--art-tx-1);
+  font-weight: 600;
+}
+
+[data-sky-bar] .sky-nav-item[aria-current='page'] > svg {
+  color: var(--art-tx-1);
+}
+
+/* The selection line (bay switch, nav) as its own 2px bar: an inset shadow fringes the sides at fractional zoom. */
+[data-sky-bar] .art-sel-line {
+  position: relative;
+  box-shadow: none;
+}
+
+[data-sky-bar] .art-sel-line::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--mc-text);
+  pointer-events: none;
+}
+
+/* Forced colours drop backgrounds; keep the mark in the system highlight. */
+@media (forced-colors: active) {
+  [data-sky-bar] .art-sel-line::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+/* Tools: jump field, 新对话, update, bell, gear. */
+[data-sky-bar] .sky-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-sky-bar] .sky-jump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 190px;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border-radius: 11px;
+  border: 1px solid var(--art-line);
+  background: color-mix(in srgb, var(--art-sunk) 60%, transparent);
+  font-size: 12px;
+  color: var(--art-tx-3);
+  transition: color 120ms ease-out;
+}
+
+[data-sky-bar] .sky-jump:hover {
+  color: var(--art-tx-1);
+}
+
+[data-sky-bar] .sky-jump-keys {
+  margin-left: auto;
+}
+
+[data-sky-bar] .sky-new-chat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px 0 11px;
+  border-radius: 11px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+[data-sky-bar] .sky-icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--art-tx-2);
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+[data-sky-bar] .sky-icon-btn:hover,
+[data-sky-bar] .sky-icon-btn[aria-pressed='true'] {
+  color: var(--art-tx-1);
+  background: var(--art-raise);
+}
+
+[data-sky-bar] .sky-icon-btn .sky-dot {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--unread);
+}
+
+/* The update affordance: a neutral outlined pill with its own fixed slot, so it is never clipped. */
+[data-sky-bar] .sky-update {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--art-line-2);
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--art-tx-1);
+  background: transparent;
+  transition: background-color 120ms ease-out;
+}
+
+[data-sky-bar] .sky-update:hover {
+  background: var(--art-raise);
+}
+
+/* Narrow windows: the jump field becomes an icon, then labels give way. */
+@media (max-width: 1280px) {
+  [data-sky-bar] .sky-jump {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  [data-sky-bar] .sky-jump :is(.sky-jump-label, .sky-jump-keys) {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  [data-sky-bar] {
+    gap: 8px;
+  }
+  [data-sky-bar] .sky-wordmark,
+  [data-sky-bar] .sky-update-label {
+    display: none;
+  }
+  [data-sky-bar] .sky-bay-label {
+    display: none;
+  }
+}
+
+/* One refracting layer at a time (SPEC 3.3): any other refracting glass open (a Radix dialog outside the store's
+   activeModal, the palette) takes the refraction, and the bar keeps plain blur. */
+:root[data-glass='full']:has(.art-glass-surface[data-glass-refract]:not([data-sky-bar]))
+  [data-sky-bar][data-glass-refract] {
+  backdrop-filter: /* taste-skill-ignore */ blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}

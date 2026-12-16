@@ -1,0 +1,374 @@
+/* AI 调分工: the inline, preview-first route assistant in the Duty Desk and Settings › 智能体模式 (Astral Calm).
+   The panel and its diff card glide 4px up while fading in; active AI controls carry the soft lilac halo. */
+.mode-ai-assist {
+  --mode-ai-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mode-ai-halo: color-mix(in srgb, var(--astral-accent) 42%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px;
+  border-radius: 9px;
+  border: 1px solid var(--mode-ai-halo);
+  background: color-mix(in srgb, var(--astral-raise) 82%, transparent);
+  color: var(--astral-tx-1);
+  animation: mode-ai-reveal 220ms var(--mode-ai-ease) both;
+}
+
+.mode-ai-assist[data-variant='settings'] {
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--astral-raise);
+}
+
+.mode-ai-assist-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.mode-ai-assist-trust {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: flex-start;
+  gap: 5px;
+  padding-top: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--astral-ok);
+}
+
+.mode-ai-assist-trust svg {
+  margin-top: 1px;
+}
+
+.mode-ai-assist[data-variant='settings'] .mode-ai-assist-trust {
+  align-items: center;
+  font-size: 12px;
+}
+
+.mode-ai-assist-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+/* Compact field for the 292px desk: the primitive keeps its border, focus ring and IME guard. */
+.mode-ai-assist-input [data-slot='textarea'] {
+  min-height: 52px;
+  max-height: 140px;
+  padding: 6px 8px;
+  resize: none;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.mode-ai-assist[data-variant='settings'] .mode-ai-assist-input [data-slot='textarea'] {
+  font-size: 13px;
+}
+
+.mode-ai-assist-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mode-ai-assist[data-variant='settings'] .mode-ai-assist-hints {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mode-ai-assist-hint {
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--astral-line);
+  background: var(--astral-sunk);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--astral-tx-2);
+  cursor: pointer;
+  transition:
+    border-color 180ms var(--mode-ai-ease),
+    background-color 180ms var(--mode-ai-ease),
+    color 180ms var(--mode-ai-ease);
+}
+
+.mode-ai-assist[data-variant='settings'] .mode-ai-assist-hint {
+  font-size: 12px;
+}
+
+.mode-ai-assist-hint:hover {
+  border-color: var(--mode-ai-halo);
+  background: var(--astral-raise-2);
+  color: var(--astral-tx-1);
+}
+
+.mode-ai-assist-hint:focus-visible,
+.mode-ai-diff-row-top:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.mode-ai-assist-loading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 2px 2px 8px;
+  border-radius: 7px;
+  background: var(--astral-sunk);
+  font-size: 11px;
+  color: var(--astral-tx-2);
+}
+
+.mode-ai-assist-loading > span {
+  min-width: 0;
+  flex: 1;
+}
+
+/* A gentle, persistent retry note: champagne edge, neutral text; the modes are never touched on failure. */
+.mode-ai-assist-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--art-warn) 40%, transparent);
+  background: color-mix(in srgb, var(--art-warn) 8%, transparent);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--astral-tx-2);
+  animation: mode-ai-reveal 220ms var(--mode-ai-ease) both;
+}
+
+.mode-ai-assist-error-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--astral-tx-3);
+}
+
+.mode-ai-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--astral-line-2);
+  background: var(--astral-read);
+  animation: mode-ai-reveal 240ms var(--mode-ai-ease) both;
+}
+
+.mode-ai-diff-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mode-ai-diff-summary {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--astral-tx-1);
+}
+
+.mode-ai-diff-tag {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--astral-tx-3) 14%, transparent);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--astral-tx-2);
+}
+
+.mode-ai-diff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mode-ai-diff-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--astral-line);
+  background: color-mix(in srgb, var(--astral-raise) 60%, transparent);
+}
+
+.mode-ai-diff-row-top {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  border-radius: 5px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--astral-tx-1);
+}
+
+button.mode-ai-diff-row-top {
+  cursor: pointer;
+}
+
+.mode-ai-diff-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mode-ai-diff-chevron {
+  flex: none;
+  color: var(--astral-tx-3);
+  transition: transform 180ms var(--mode-ai-ease);
+}
+
+.mode-ai-diff-row-top[aria-expanded='true'] .mode-ai-diff-chevron {
+  transform: rotate(180deg);
+}
+
+.mode-ai-diff-badge {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.mode-ai-diff-badge[data-kind='added'] {
+  background: color-mix(in srgb, var(--art-ok) 14%, transparent);
+  color: var(--art-ok);
+}
+
+.mode-ai-diff-badge[data-kind='modified'] {
+  background: color-mix(in srgb, var(--art-warn) 14%, transparent);
+  color: var(--art-warn);
+}
+
+.mode-ai-diff-badge[data-kind='removed'] {
+  background: color-mix(in srgb, var(--art-err) 12%, transparent);
+  color: var(--art-err);
+}
+
+.mode-ai-diff-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--astral-tx-3);
+}
+
+.mode-ai-diff-detail {
+  display: grid;
+  gap: 2px;
+  margin-top: 2px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  background: var(--astral-sunk);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--astral-tx-2);
+  animation: mode-ai-reveal 220ms var(--mode-ai-ease) both;
+}
+
+.mode-ai-diff-detail dt {
+  font-weight: 600;
+  color: var(--astral-tx-1);
+}
+
+.mode-ai-diff-detail dd + dt {
+  margin-top: 3px;
+}
+
+.mode-ai-diff-detail dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mode-ai-diff-empty,
+.mode-ai-diff-stale {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--astral-tx-2);
+}
+
+.mode-ai-diff-stale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--art-warn) 10%, transparent);
+  color: var(--art-warn);
+}
+
+.mode-ai-diff-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.mode-ai-assist[data-variant='settings'] :is(.mode-ai-diff-summary, .mode-ai-diff-row-top) {
+  font-size: 12px;
+}
+
+@keyframes mode-ai-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .mode-ai-assist,
+    .mode-ai-assist-error,
+    .mode-ai-diff,
+    .mode-ai-diff-detail,
+    .mode-ai-assist-hint,
+    .mode-ai-diff-chevron
+  ) {
+    animation: none;
+    transition: none;
+  }
+}
+
+:root[data-reduce-effects]
+  :is(
+    .mode-ai-assist,
+    .mode-ai-assist-error,
+    .mode-ai-diff,
+    .mode-ai-diff-detail,
+    .mode-ai-assist-hint,
+    .mode-ai-diff-chevron
+  ) {
+  animation: none;
+  transition: none;
+}

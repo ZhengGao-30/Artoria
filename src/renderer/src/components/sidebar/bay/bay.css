@@ -1,0 +1,91 @@
+/* Bay head and other-bay row in the star map. Neutral rows: the gem's icon and the name carry the bay or custom team;
+   no tint. */
+
+.sky-bay-banner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin: 4px 8px 0;
+  padding: 0 6px;
+}
+
+.sky-bay-gem {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--art-tx-1);
+  background: var(--art-raise);
+}
+
+.sky-bay-banner-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--art-tx-1);
+  white-space: nowrap;
+}
+
+/* A custom team's name can run long: it gives way before the count does. */
+.sky-bay-banner-counts {
+  flex-shrink: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--art-tx-3);
+}
+
+.sky-other-bay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 16px);
+  height: 32px;
+  margin: 8px 8px 4px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--art-tx-2);
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.sky-other-bay:hover {
+  color: var(--art-tx-1);
+  background: var(--art-raise);
+}
+
+.sky-other-bay:hover .sky-bay-gem {
+  background: var(--art-raise-2);
+}
+
+.sky-other-bay:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.sky-other-bay-count {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--art-tx-3);
+}
+
+.sky-other-bay-chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--art-tx-3);
+}

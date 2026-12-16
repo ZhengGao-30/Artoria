@@ -1,0 +1,105 @@
+/* Agent team strip: pinned at the star map's foot. Flat: a rule above; only the working agent's ring is the accent. */
+
+.sky-crew {
+  flex: none;
+  margin: 0 8px;
+  padding: 8px 6px 10px;
+  border-top: 1px solid var(--art-line);
+}
+
+.sky-crew-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  white-space: nowrap;
+}
+
+.sky-crew-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--art-tx-3);
+}
+
+.sky-crew-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--art-tx-3);
+}
+
+.sky-crew-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.sky-crew-knight {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--art-line-2);
+  transition: box-shadow 120ms ease-out;
+}
+
+.sky-crew-knight > :is(img, svg) {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50%;
+}
+
+.sky-crew-knight:hover:not([data-off]) {
+  box-shadow: 0 0 0 1px var(--art-tx-3);
+}
+
+.sky-crew-knight[data-status='working'],
+.sky-crew-knight[data-status='working']:hover {
+  box-shadow: 0 0 0 2px var(--mc-text);
+}
+
+.sky-crew-knight[data-status='idle'] > img {
+  filter: saturate(0.7) brightness(0.88);
+}
+
+.sky-crew-knight:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.sky-crew-knight > s {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--art-panel-solid);
+  border-radius: 50%;
+  background: var(--art-tx-4);
+}
+
+.sky-crew-knight[data-status='working'] > s {
+  background: var(--mc-text);
+}
+
+.sky-crew-knight[data-status='done'] > s {
+  background: var(--art-ok);
+}
+
+/* A knight turned off in Settings stays in her seat, dimmed and without a status. */
+.sky-crew-knight[data-off] {
+  cursor: default;
+  opacity: 0.38;
+}
+
+.sky-crew-knight[data-off] > :is(img, svg) {
+  filter: grayscale(0.85);
+}
+
+.sky-crew-knight[data-off] > s {
+  display: none;
+}

@@ -1,0 +1,392 @@
+/* Artoria's desk pet. Only her 114x140 button takes pointer events; her clip overhangs it. Motion is
+   transform/opacity-only: clips and the drag physics stop at motion 关 (useAnimeMotion), and the still's bob
+   runs only while :root[data-anime-motion] is subtle or lively (off under reduced motion and Reduce visual effects). */
+
+.desk-pet-dock {
+  position: relative;
+  flex: none;
+  pointer-events: none;
+  /* The docked bubble sizes itself to the sidebar width. */
+  container-type: inline-size;
+}
+
+.desk-pet-dock > .desk-pet-anchor {
+  position: absolute;
+  bottom: 0;
+  left: 12px;
+}
+
+.desk-pet-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 44;
+  pointer-events: none;
+}
+
+.desk-pet {
+  position: relative;
+  pointer-events: none;
+}
+
+.desk-pet-sprite {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border-radius: 12px;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  /* Over the sky bar's window-drag region she must still take clicks and drags. */
+  -webkit-app-region: no-drag;
+}
+
+.desk-pet[data-dragging] .desk-pet-sprite {
+  cursor: grabbing;
+}
+
+.desk-pet-sprite:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.desk-pet-tilt,
+.desk-pet-squash,
+.desk-pet-video-frame,
+.desk-pet-hop,
+.desk-pet-bob {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Drag lean (use-desk-pet-motion.ts): she swings from just above her head, as if carried. */
+.desk-pet-tilt {
+  transform-origin: 50% 4%;
+}
+
+/* Landing squash, the still's hop and bob: pivoted on her feet so her soles stay put. */
+.desk-pet-squash,
+.desk-pet-hop,
+.desk-pet-bob {
+  transform-origin: 50% 100%;
+}
+
+/* Its own stack, so the speech bubble always sits over the overhanging clip. */
+.desk-pet-video-frame {
+  z-index: 0;
+}
+
+/* Clip and still sit at left: 50% with px offsets from desk-pet-frame.ts: 132px tall, centred, soles on the
+   box's bottom edge (the clip's transparent margin hangs below it). */
+.desk-pet-poster,
+.desk-pet-clip {
+  position: absolute;
+  left: 50%;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Two stacked layers: an incoming clip stays invisible until its first frame is decoded, then fades in over
+   the one it replaces, which goes once the fade has run. */
+.desk-pet-clip {
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 80ms linear;
+}
+
+.desk-pet-clip[data-layer='leaving'] {
+  z-index: 0;
+  opacity: 1;
+}
+
+.desk-pet-clip[data-layer='front'] {
+  z-index: 1;
+  opacity: 1;
+}
+
+.desk-pet-clip[data-layer='incoming'] {
+  z-index: 2;
+}
+
+.desk-pet[data-mood='sleepy'] .desk-pet-poster {
+  filter: saturate(0.85);
+}
+
+/* Speech bubble: glass, beside her head, never in the pointer's way. Beside her head and shoulders the art
+   leaves ~16px of empty canvas on her right and ~10px on her left (long hair), so the slot tucks 10px / 6px
+   into her box to sit just beside her silhouette. */
+.desk-pet-bubble-slot {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  pointer-events: none;
+  -webkit-app-region: no-drag;
+}
+
+/* Seated, her head sits about 20px lower. */
+.desk-pet[data-mood='sleepy'] .desk-pet-bubble-slot {
+  top: 28px;
+}
+
+.desk-pet[data-bubble-side='right'] .desk-pet-bubble-slot {
+  left: calc(100% - 10px);
+}
+
+.desk-pet[data-bubble-side='left'] .desk-pet-bubble-slot {
+  right: calc(100% - 6px);
+}
+
+.desk-pet-bubble {
+  width: max-content;
+  max-width: 180px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--art-tx-1);
+  overflow-wrap: anywhere;
+  /* The glass rim plus a faint lilac edge in her accent. */
+  box-shadow:
+    var(--glass-rim),
+    inset 0 0 0 1px color-mix(in srgb, var(--mc-text) 30%, transparent),
+    var(--glass-drop, 0 0 0 0 transparent);
+}
+
+/* Her own idle musing: quieter ink, italic, a fainter edge. */
+.desk-pet[data-idle-thought] .desk-pet-bubble {
+  font-style: italic;
+  color: var(--art-tx-2);
+  box-shadow:
+    var(--glass-rim),
+    inset 0 0 0 1px color-mix(in srgb, var(--mc-text) 16%, transparent),
+    var(--glass-drop, 0 0 0 0 transparent);
+}
+
+/* Clamped inside the padding, so no sliver of a fourth line shows. */
+.desk-pet-bubble-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+/* Docked: 12px inset + 114px box - 10px tuck on the left, 10px on the right (3 lines stay inside the dock),
+   never narrower than 96px: the 220px minimum sidebar still leaves it 8px of margin. */
+.desk-pet-dock .desk-pet-bubble {
+  max-width: min(180px, max(96px, calc(100cqw - 126px)));
+}
+
+/* ── Motion (fail closed) ── the still's bob and hop; clips carry their own motion. */
+
+:root:is([data-anime-motion='subtle'], [data-anime-motion='lively']) .desk-pet .desk-pet-bob {
+  animation: desk-pet-bob 3.2s ease-in-out infinite;
+}
+
+:root:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  .desk-pet[data-mood='sleepy']
+  .desk-pet-bob {
+  animation-duration: 5.4s;
+}
+
+:root:is([data-anime-motion='subtle'], [data-anime-motion='lively'])
+  .desk-pet:is([data-paused], [data-dragging])
+  .desk-pet-bob {
+  animation-play-state: paused;
+}
+
+:root:is([data-anime-motion='subtle'], [data-anime-motion='lively']) .desk-pet .desk-pet-hop {
+  animation: desk-pet-hop 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root:is([data-anime-motion='subtle'], [data-anime-motion='lively']) .desk-pet-bubble {
+  animation: desk-pet-bubble-in 220ms cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+
+@keyframes desk-pet-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes desk-pet-hop {
+  40% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes desk-pet-bubble-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+/* ── Team overview (inside the glass popover) ── */
+
+.desk-pet-overview {
+  display: flex;
+  max-height: min(70vh, 520px);
+  flex-direction: column;
+}
+
+.desk-pet-overview-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+
+.desk-pet-overview-head > h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--art-tx-1);
+}
+
+.desk-pet-overview-head > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--art-tx-3);
+}
+
+.desk-pet-overview-empty {
+  padding: 4px 14px 12px;
+  font-size: 13px;
+  color: var(--art-tx-2);
+}
+
+.desk-pet-overview-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 6px 6px;
+}
+
+.desk-pet-bay + .desk-pet-bay {
+  margin-top: 4px;
+}
+
+.desk-pet-bay > h3 {
+  padding: 6px 8px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--art-tx-3);
+}
+
+.desk-pet-row {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.desk-pet-row:hover:not(:disabled) {
+  background: var(--art-raise);
+}
+
+.desk-pet-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.desk-pet-row:disabled {
+  cursor: default;
+}
+
+.desk-pet-row-avatar {
+  flex: none;
+  margin-top: 2px;
+}
+
+.desk-pet-row-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.desk-pet-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.desk-pet-row-head > b {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--art-tx-1);
+}
+
+.desk-pet-row-meta,
+.desk-pet-row-step {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.desk-pet-row-meta {
+  color: var(--art-tx-3);
+}
+
+.desk-pet-row-step {
+  color: var(--art-tx-2);
+}
+
+.desk-pet-chip[data-state='working'] {
+  color: var(--mc-text);
+}
+
+.desk-pet-chip[data-state='waiting'] {
+  color: var(--art-warn);
+}
+
+.desk-pet-chip[data-state='done'] {
+  color: var(--art-ok);
+}
+
+.desk-pet-chip[data-state='failed'] {
+  color: var(--art-err);
+}
+
+.desk-pet-standby {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--art-line);
+  font-size: 12px;
+  color: var(--art-tx-3);
+}
+
+.desk-pet-standby > ul {
+  display: flex;
+  gap: 4px;
+}
+
+.desk-pet-standby img {
+  filter: saturate(0.7) brightness(0.92);
+}
+
+.desk-pet-overview-foot {
+  padding: 4px 8px 8px;
+  border-top: 1px solid var(--art-line);
+}

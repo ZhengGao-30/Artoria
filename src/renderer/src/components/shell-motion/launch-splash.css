@@ -1,0 +1,979 @@
+/* Artoria launch splash, timed after the reference opening (orca-assets/reference/launch-ref/STUDY.md).
+   Neutral black with Artoria's lilac; gold only in her eyes and the logotype. Never blue.
+   Animations stay on transform, opacity, filter and masks. */
+
+@property --reveal {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.artoria-splash {
+  --hud-x: 3.2vw;
+  --hud-fs: max(9px, 0.47vw);
+  --title-w: max(36vw, 420px);
+  --title-x: 7.6vw;
+  --base-y: 49.6vh;
+  --hud-ink: rgb(228 219 242 / 0.62);
+  --hud-line: rgb(240 233 252 / 0.32);
+  --hud-accent: #c9b3fa;
+  background: radial-gradient(ellipse at 50% 46%, #15131a 0%, #09080c 58%, #030304 100%);
+  color: #f6f1e7;
+  font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+
+.artoria-splash-media,
+.artoria-splash-wire img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 50%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Face reveal ----------
+   Hard cut, as in the reference: nothing through the pre-roll, one faint ghost frame, then the glowing
+   mesh over a darkened render. The render resolves under it, the hair mesh lets go first and the face grid
+   lingers a beat longer. */
+.artoria-splash-video,
+.artoria-splash-still,
+.artoria-splash-wire {
+  opacity: 0;
+}
+
+.artoria-splash[data-beat='ghost'] :is(.artoria-splash-video, .artoria-splash-still) {
+  opacity: 0.14;
+  filter: brightness(0.4) saturate(0.4);
+}
+
+.artoria-splash[data-beat='ghost'] .artoria-splash-wire {
+  opacity: 0.3;
+}
+
+.artoria-splash[data-beat='live'] :is(.artoria-splash-video, .artoria-splash-still) {
+  opacity: 1;
+  animation:
+    artoria-resolve 900ms cubic-bezier(0.3, 0, 0.2, 1) both,
+    artoria-push 9s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+
+.artoria-splash[data-beat='live'] .artoria-splash-wire {
+  opacity: 1;
+  animation: artoria-push 9s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+
+.artoria-splash[data-kind='short'][data-beat='live'] .artoria-splash-still {
+  animation-duration: 900ms, 4s;
+}
+
+.artoria-splash[data-kind='short'][data-beat='live'] .artoria-splash-wire {
+  animation-duration: 4s;
+}
+
+.artoria-splash[data-beat='live'] .artoria-splash-wire img {
+  animation: artoria-wire-out 1100ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.artoria-splash[data-beat='live'] .artoria-splash-wire img[data-layer='hair'] {
+  animation-duration: 600ms;
+}
+
+.artoria-splash[data-beat='live'] .artoria-splash-wire img[data-layer='face'] {
+  animation-name: artoria-wire-linger;
+  animation-duration: 1300ms;
+}
+
+.artoria-splash[data-beat='live'] .artoria-splash-wire img[data-layer='spark'] {
+  animation: artoria-twinkle 1400ms ease-out both;
+}
+
+@keyframes artoria-resolve {
+  0%,
+  14% {
+    filter: brightness(0.42) saturate(0.5);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+@keyframes artoria-wire-out {
+  0%,
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The face grid peaks lower than the hair so the render reads through it, as in the reference. */
+@keyframes artoria-wire-linger {
+  0%,
+  22% {
+    opacity: 0.62;
+  }
+  55% {
+    opacity: 0.24;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes artoria-twinkle {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.55;
+  }
+  62% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes artoria-push {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+
+.artoria-splash-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(90deg, rgb(8 4 14 / 0.86) 0%, rgb(8 4 14 / 0.55) 30%, transparent 58%),
+    radial-gradient(ellipse at 50% 50%, transparent 62%, rgb(5 3 10 / 0.6) 100%);
+}
+
+.artoria-splash[data-beat='live'] .artoria-splash-shade {
+  opacity: 1;
+}
+
+/* Pre-roll: one horizontal light line draws out, holds dim, and gathers just before the cut. */
+.artoria-splash-flash {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 50%;
+  height: 1px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgb(236 228 255 / 0.85), transparent);
+}
+
+.artoria-splash[data-beat='preroll'] .artoria-splash-flash {
+  animation: artoria-flash 1550ms cubic-bezier(0.3, 0, 0.2, 1) 100ms both;
+}
+
+@keyframes artoria-flash {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.05);
+  }
+  25% {
+    opacity: 0.95;
+    transform: scaleX(1);
+  }
+  75% {
+    opacity: 0.5;
+    transform: scaleX(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+}
+
+/* ---------- Wordmark ----------
+   Sits on the HUD baseline at --base-y; the logotype's letters end at 76% of its height. */
+.artoria-title {
+  position: absolute;
+  left: var(--title-x);
+  top: calc(var(--base-y) - 0.1715 * var(--title-w));
+  width: var(--title-w);
+  pointer-events: none;
+}
+
+.artoria-title-logo {
+  position: relative;
+  aspect-ratio: 1600 / 361;
+}
+
+.artoria-title-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+/* Letter by letter, one every ~130 ms, each popping in behind a soft leading edge. */
+.artoria-title-outline {
+  opacity: 0;
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--reveal) - 2.5%),
+    transparent calc(var(--reveal) + 0.5%)
+  );
+}
+
+.artoria-title:is([data-title='build'], [data-title='lit']) {
+  animation: artoria-letters 920ms linear both;
+}
+
+.artoria-title:is([data-title='build'], [data-title='lit']) .artoria-title-outline {
+  opacity: 0.82;
+  transition: opacity 360ms ease;
+}
+
+.artoria-title[data-title='lit'] .artoria-title-outline {
+  opacity: 0;
+}
+
+@keyframes artoria-letters {
+  0% {
+    --reveal: 0%;
+  }
+  8% {
+    --reveal: 21%;
+  }
+  14.3% {
+    --reveal: 21%;
+  }
+  22% {
+    --reveal: 37%;
+  }
+  28.6% {
+    --reveal: 37%;
+  }
+  36% {
+    --reveal: 48%;
+  }
+  42.9% {
+    --reveal: 48%;
+  }
+  51% {
+    --reveal: 62%;
+  }
+  57.1% {
+    --reveal: 62%;
+  }
+  65% {
+    --reveal: 76%;
+  }
+  71.4% {
+    --reveal: 76%;
+  }
+  79% {
+    --reveal: 82%;
+  }
+  85.7% {
+    --reveal: 82%;
+  }
+  94% {
+    --reveal: 103%;
+  }
+  100% {
+    --reveal: 103%;
+  }
+}
+
+/* Lens flare riding the baseline at the leading letter. */
+.artoria-title-flare {
+  position: absolute;
+  left: 0;
+  top: 76%;
+  width: 100%;
+  height: 2.4vw;
+  margin-top: -1.2vw;
+  opacity: 0;
+  transform: translateX(var(--reveal));
+  background:
+    radial-gradient(ellipse 0.35vw 0.35vw at 0% 50%, #fffdf6, transparent 100%),
+    radial-gradient(ellipse 5vw 0.12vw at 0% 50%, rgb(255 246 222 / 0.95), transparent 100%),
+    radial-gradient(ellipse 11vw 0.5vw at 0% 50%, rgb(201 179 250 / 0.36), transparent 100%);
+}
+
+.artoria-title[data-title='build'] .artoria-title-flare {
+  animation: artoria-flare-life 1100ms ease-out both;
+}
+
+@keyframes artoria-flare-life {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Chrome fill in one beat, with a flash that settles into a soft gold glow. */
+.artoria-title-chrome {
+  opacity: 0;
+}
+
+.artoria-title[data-title='lit'] .artoria-title-chrome {
+  animation: artoria-fill 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes artoria-fill {
+  0% {
+    opacity: 0;
+    filter: brightness(2.2) drop-shadow(0 0 0 rgb(201 179 250 / 0));
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1) drop-shadow(0 0 1.1vw rgb(201 179 250 / 0.3));
+  }
+}
+
+/* One specular sweep across the letters, clipped to the logotype. */
+.artoria-title-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  mask-image: var(--logo-mask);
+  mask-size: 100% 100%;
+}
+
+.artoria-title-shine i {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 26%;
+  transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 252 244 / 0.85) 48%,
+    rgb(255 252 244 / 0.95) 52%,
+    transparent
+  );
+}
+
+.artoria-title[data-title='lit'] .artoria-title-shine {
+  opacity: 1;
+}
+
+.artoria-title[data-title='lit'] .artoria-title-shine i {
+  animation: artoria-shine 820ms cubic-bezier(0.45, 0, 0.25, 1) 160ms both;
+}
+
+@keyframes artoria-shine {
+  to {
+    transform: translateX(420%) skewX(-18deg);
+  }
+}
+
+/* Four-point sparkle on the logotype's own star. */
+.artoria-title-sparkle {
+  position: absolute;
+  right: 0.6%;
+  top: 4%;
+  width: 11%;
+  aspect-ratio: 1;
+  opacity: 0;
+  background: radial-gradient(circle, #fffaf0 0 6%, rgb(255 236 180 / 0.9) 12%, transparent 60%);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+
+.artoria-title[data-title='lit'] .artoria-title-sparkle {
+  animation: artoria-sparkle 900ms cubic-bezier(0.34, 1.56, 0.64, 1) 620ms both;
+}
+
+@keyframes artoria-sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.5) rotate(0deg);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Tagline: CJK line flanked by slash rules, tiny tracked English line under it, both centred. */
+.artoria-title-tag {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9em;
+  margin-top: 0.55em;
+  font-family: 'Geist', 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+  font-size: max(14px, 1.22vw);
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  color: #f6f0ff;
+  opacity: 0;
+}
+
+.artoria-title-dashes {
+  font-size: 0.62em;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgb(201 179 250 / 0.85);
+}
+
+.artoria-title-sub {
+  margin-top: 0.9em;
+  text-align: center;
+  font-size: max(8px, 0.5vw);
+  font-weight: 600;
+  letter-spacing: 0.72em;
+  color: rgb(226 216 240 / 0.62);
+  opacity: 0;
+}
+
+.artoria-title[data-title='build'] :is(.artoria-title-tag, .artoria-title-sub) {
+  animation: artoria-dim-in 500ms ease-out 450ms both;
+}
+
+.artoria-title[data-title='lit'] :is(.artoria-title-tag, .artoria-title-sub) {
+  animation: artoria-lit-in 600ms ease-out both;
+}
+
+@keyframes artoria-dim-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 0.32;
+    transform: none;
+  }
+}
+
+@keyframes artoria-lit-in {
+  from {
+    opacity: 0.32;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- HUD ----------
+   Tiny tracked caps and hairlines, all present at the cut (a two-frame flicker as it boots). */
+.artoria-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: var(--hud-fs);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.75;
+  color: var(--hud-ink);
+  opacity: 0;
+}
+
+.artoria-hud[data-beat='ghost'] {
+  opacity: 0.22;
+}
+
+.artoria-hud[data-beat='live'] {
+  opacity: 1;
+}
+
+.artoria-hud[data-beat='live'] > [data-boot] {
+  animation: artoria-boot 240ms linear calc(var(--d) * 45ms) both;
+}
+
+@keyframes artoria-boot {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  45% {
+    opacity: 0.15;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.artoria-hud-crown {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.artoria-hud-crest {
+  position: absolute;
+  left: var(--hud-x);
+  top: 6.2vh;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9em;
+  color: #f4effc;
+}
+
+.artoria-hud-crest .artoria-hud-crown {
+  width: 2.6em;
+  height: 2em;
+  margin-top: 0.15em;
+  color: var(--hud-accent);
+}
+
+.artoria-hud-name {
+  display: flex;
+  flex-direction: column;
+}
+
+.artoria-hud-name b {
+  margin-bottom: 0.35em;
+  font-size: 2.45em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: #f6f1ff;
+}
+
+.artoria-hud-name span {
+  font-size: 0.86em;
+  letter-spacing: 0.3em;
+  line-height: 1.6;
+  color: var(--hud-ink);
+}
+
+/* Hairline from the name to a "+" crosshair. */
+.artoria-hud-rule {
+  position: relative;
+  width: 11.5vw;
+  height: 1px;
+  margin-top: 1.2em;
+  background: linear-gradient(90deg, var(--hud-line), rgb(240 233 252 / 0.5));
+}
+
+.artoria-hud-rule::after {
+  content: '+';
+  position: absolute;
+  right: -1.1em;
+  top: -0.92em;
+  font-size: 1.2em;
+  font-weight: 400;
+  color: rgb(240 233 252 / 0.7);
+}
+
+.artoria-hud-words {
+  position: absolute;
+  left: var(--hud-x);
+  top: 19.5vh;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.92em;
+  letter-spacing: 0.22em;
+  color: rgb(228 219 242 / 0.48);
+}
+
+/* The active marker steps down the list. */
+.artoria-hud-marker {
+  position: absolute;
+  left: -0.95em;
+  top: 0.72em;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--hud-accent);
+  box-shadow: 0 0 6px rgb(201 179 250 / 0.9);
+}
+
+.artoria-hud[data-beat='live'] .artoria-hud-marker {
+  animation: artoria-marker 3s steps(5, jump-none) 300ms infinite;
+}
+
+@keyframes artoria-marker {
+  to {
+    transform: translateY(calc(4 * 1.75em));
+  }
+}
+
+.artoria-hud-meter {
+  position: relative;
+  width: 3vw;
+  height: 2px;
+  margin-top: 0.9em;
+  background: rgb(240 233 252 / 0.12);
+}
+
+.artoria-hud-meter i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(0.18);
+  background: linear-gradient(90deg, #8f74d6, #e4d8ff);
+}
+
+.artoria-hud[data-beat='live'] .artoria-hud-meter i {
+  animation: artoria-meter 2600ms cubic-bezier(0.4, 0, 0.2, 1) 300ms both;
+}
+
+@keyframes artoria-meter {
+  to {
+    transform: scaleX(0.62);
+  }
+}
+
+/* The L the wordmark stands in: a short bracket and the long baseline. */
+.artoria-hud-bracket {
+  position: absolute;
+  left: var(--hud-x);
+  top: calc(var(--base-y) - 11vh);
+  width: 1px;
+  height: 11vh;
+  background: linear-gradient(180deg, transparent, rgb(240 233 252 / 0.55));
+}
+
+.artoria-hud-baseline {
+  position: absolute;
+  left: var(--hud-x);
+  top: var(--base-y);
+  width: 40vw;
+  height: 1px;
+  transform-origin: left;
+  background: linear-gradient(
+    90deg,
+    rgb(240 233 252 / 0.5),
+    rgb(240 233 252 / 0.22) 55%,
+    transparent
+  );
+}
+
+.artoria-hud[data-beat='live'] .artoria-hud-baseline {
+  animation: artoria-draw-x 520ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+
+@keyframes artoria-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.artoria-hud-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.artoria-hud-orbit path {
+  fill: none;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.artoria-hud-orbit-back {
+  stroke: url(#artoria-orbit-back);
+}
+
+.artoria-hud-orbit-front {
+  stroke: url(#artoria-orbit-front);
+}
+
+.artoria-hud[data-beat='live'] .artoria-hud-orbit path {
+  animation: artoria-orbit 900ms cubic-bezier(0.3, 0.6, 0.3, 1) 120ms both;
+}
+
+.artoria-hud[data-beat='live'] .artoria-hud-orbit-front {
+  animation-delay: 60ms;
+  animation-duration: 600ms;
+}
+
+@keyframes artoria-orbit {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The glint where the ring passes her hair: a bright core with a thin cross flare. */
+.artoria-hud-glint,
+.artoria-hud-glint-small {
+  position: absolute;
+  width: 1.6vw;
+  height: 1.6vw;
+  margin: -0.8vw 0 0 -0.8vw;
+  opacity: 0;
+  background:
+    radial-gradient(circle, #fffdf7 0 7%, rgb(244 230 255 / 0.75) 14%, transparent 45%),
+    linear-gradient(90deg, transparent, rgb(255 250 240 / 0.8), transparent) center / 100% 1px
+      no-repeat,
+    linear-gradient(180deg, transparent, rgb(255 250 240 / 0.6), transparent) center / 1px 70%
+      no-repeat;
+}
+
+.artoria-hud-glint {
+  left: calc(802 / 1920 * 100%);
+  top: calc(394 / 1080 * 100%);
+}
+
+.artoria-hud-glint-small {
+  left: calc(249 / 1920 * 100%);
+  top: calc(587 / 1080 * 100%);
+  transform: scale(0.45);
+}
+
+.artoria-hud[data-beat='live'] .artoria-hud-glint {
+  animation: artoria-glint 1000ms ease-out 900ms both;
+}
+
+.artoria-hud[data-beat='live'] .artoria-hud-glint-small {
+  animation: artoria-glint-small 700ms ease-out 560ms both;
+}
+
+@keyframes artoria-glint {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+
+@keyframes artoria-glint-small {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+/* Terminal line under the tagline: types at the cut, answers when the title lights. */
+.artoria-hud-type {
+  position: absolute;
+  left: calc(var(--title-x) + 0.4vw);
+  top: calc(var(--base-y) + 15.5vh);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono, ui-monospace, 'Cascadia Mono', Consolas, monospace);
+  font-size: 1.02em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgb(216 204 250 / 0.82);
+}
+
+.artoria-hud-type span {
+  white-space: pre;
+  clip-path: inset(0 100% 0 0);
+}
+
+.artoria-hud-type i {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 0.35em;
+  vertical-align: -0.2em;
+  background: var(--hud-accent);
+  visibility: hidden;
+}
+
+.artoria-hud[data-beat='live'] .artoria-hud-type span:first-child {
+  animation: artoria-type 1000ms steps(32, end) 380ms both;
+}
+
+.artoria-hud[data-beat='live'] .artoria-hud-type span:first-child i {
+  visibility: visible;
+  animation: artoria-blink 900ms steps(1, end) 1400ms infinite;
+}
+
+.artoria-hud[data-title='lit'] .artoria-hud-type span:first-child i {
+  visibility: hidden;
+  animation: none;
+}
+
+.artoria-hud[data-title='lit'] .artoria-hud-type span:last-child {
+  animation: artoria-type 900ms steps(40, end) 250ms both;
+}
+
+.artoria-hud[data-title='lit'] .artoria-hud-type span:last-child i {
+  visibility: visible;
+  animation: artoria-blink 900ms steps(1, end) 1150ms infinite;
+}
+
+@keyframes artoria-type {
+  to {
+    clip-path: inset(0 -1em 0 0);
+  }
+}
+
+@keyframes artoria-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.artoria-hud-foot {
+  position: absolute;
+  left: var(--hud-x);
+  bottom: 8.5vh;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.86em;
+  letter-spacing: 0.3em;
+}
+
+.artoria-hud-foot-rule {
+  width: 7vw;
+  height: 1px;
+  margin-bottom: 0.9em;
+  background: var(--hud-line);
+}
+
+.artoria-hud-tag,
+.artoria-hud-side,
+.artoria-hud-corner {
+  position: absolute;
+  right: var(--hud-x);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.86em;
+  letter-spacing: 0.3em;
+  color: rgb(244 239 252 / 0.72);
+  text-shadow: 0 0 8px rgb(8 4 14 / 0.6);
+}
+
+.artoria-hud-tag {
+  top: 6.2vh;
+}
+
+.artoria-hud-tag b {
+  font-size: 1.15em;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  color: #f6f1ff;
+}
+
+.artoria-hud-tag::after {
+  content: '';
+  width: 6vw;
+  height: 1px;
+  margin-top: 0.7em;
+  background: linear-gradient(90deg, transparent, rgb(240 233 252 / 0.55));
+}
+
+.artoria-hud-side {
+  top: 43vh;
+}
+
+.artoria-hud-side i {
+  width: 2.2vw;
+  height: 2px;
+  margin-top: 0.6em;
+  background: linear-gradient(90deg, rgb(201 179 250 / 0.2), var(--hud-accent));
+}
+
+.artoria-hud-corner {
+  bottom: 5.5vh;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.8em;
+}
+
+.artoria-hud-corner span {
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: rgb(240 233 252 / 0.45);
+}
+
+.artoria-hud-corner .artoria-hud-crown {
+  width: 2.2em;
+  height: 1.7em;
+  color: rgb(244 239 252 / 0.8);
+}
+
+/* Soft out-of-focus motes in the dark half; drifting slowly for depth. */
+.artoria-bokeh span {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  opacity: 0.1;
+  background: radial-gradient(
+    circle,
+    rgb(199 171 247 / 0.9),
+    rgb(199 171 247 / 0.25) 55%,
+    transparent 70%
+  );
+}
+
+.artoria-bokeh span[data-gold] {
+  opacity: 0.07;
+  background: radial-gradient(
+    circle,
+    rgb(246 242 255 / 0.9),
+    rgb(246 242 255 / 0.25) 55%,
+    transparent 70%
+  );
+}
+
+.artoria-hud[data-beat='live'] .artoria-bokeh span {
+  animation: artoria-drift calc(9s + var(--i) * 1.3s) ease-in-out both alternate infinite;
+}
+
+@keyframes artoria-drift {
+  to {
+    transform: translate3d(1.4vw, -2.2vh, 0) scale(1.08);
+  }
+}
+
+.artoria-splash-skip {
+  position: absolute;
+  left: 50%;
+  bottom: 3.2vh;
+  transform: translateX(-50%);
+  font-size: clamp(10px, 0.55vw, 14px);
+  letter-spacing: 0.16em;
+  color: rgb(226 216 240 / 0.42);
+  animation: artoria-fade-in 600ms ease-out 1200ms both;
+}
+
+@keyframes artoria-fade-in {
+  from {
+    opacity: 0;
+  }
+}
