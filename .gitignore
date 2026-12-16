@@ -165,4 +165,6 @@ ci-shards/
 
 # Local Artoria motion preview samplings & task specs
 /.orca/
+/website/.taste-skill/
+/website/.taste-website-spec.md
 

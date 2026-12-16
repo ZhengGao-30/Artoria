@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artoria: one front desk, many AI agents</title>
+<meta name="description" content="Artoria is an open-source desktop workbench for Windows. Talk to one front-desk AI while Claude Code, Codex and Antigravity work behind it across Research, Engineering and custom bays.">
+<meta name="theme-color" content="#f7f7f7">
+<link rel="canonical" href="https://zhenggao-30.github.io/Artoria/">
+<link rel="icon" type="image/webp" href="assets/domes/app-logo-mark.webp">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Artoria: one front desk, many AI agents">
+<meta property="og:description" content="Open-source multi-agent desktop workbench with Research, Engineering and custom bays, a zero-tool AI team architect and a live desk pet. Windows installer, v0.1.0.">
+<meta property="og:url" content="https://zhenggao-30.github.io/Artoria/">
+<meta property="og:image" content="https://zhenggao-30.github.io/Artoria/assets/screens/hero-showcase.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="currentColor"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></symbol>
+</svg>
+
+<a class="skip" href="#showcase" data-zh="跳到正文">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav__row">
+    <a class="wordmark" href="#top" aria-label="Artoria"><img src="assets/domes/app-logo-mark.webp" alt="" width="30" height="30"><span>Artoria</span></a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#showcase" data-zh="工作台">Workbench</a>
+      <a href="#sandbox" data-zh="沙箱">Sandbox</a>
+      <a href="#companions" data-zh="伙伴">Companions</a>
+      <a href="#download" data-zh="下载">Download</a>
+    </nav>
+    <div class="nav__tools">
+      <button class="lang" type="button" id="lang" aria-label="Switch language" data-zh-aria="切换语言"><span data-l="en">EN</span><span aria-hidden="true">/</span><span data-l="zh">中文</span></button>
+      <a class="nav__gh" href="https://github.com/ZhengGao-30/Artoria" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <h1 class="display lines" id="hero-title">
+      <span class="line"><span data-line style="--i:0" data-zh="一个前台，">One front desk,</span></span>
+      <span class="line"><span data-line style="--i:1" data-zh="多个 AI 智能体">many AI agents</span></span>
+    </h1>
+    <div class="hero__copy">
+      <p class="hero__lead" data-load style="--d:380ms" data-zh="只和一个前台 AI 对话。Claude Code、Codex 和 Antigravity 在幕后分工，覆盖科研舱、工程舱和你自己设计的舱。">Talk to one front-desk AI. Claude Code, Codex and Antigravity work behind it, split across a Research bay, an Engineering bay and bays you design.</p>
+      <div class="hero__actions" data-load style="--d:460ms">
+        <a class="btn" href="https://github.com/ZhengGao-30/Artoria/releases/download/v0.1.0/artoria-windows-setup.exe" data-zh="下载 Windows 版 (.exe)">Download for Windows (.exe)</a>
+        <a class="link" href="https://github.com/ZhengGao-30/Artoria" rel="noopener" data-zh="在 GitHub 查看源码">View source on GitHub</a>
+      </div>
+      <p class="hero__note" data-load style="--d:520ms" data-zh="v0.1.0，Windows x64，221 MB，MIT 许可证。">Version 0.1.0 for Windows x64, 221 MB, MIT License.</p>
+      <ul class="facts" data-load style="--d:600ms">
+        <li><strong>24</strong><span data-zh="个可自建的自定义舱">custom bays you can build</span></li>
+        <li><strong>5</strong><span data-zh="层零工具沙箱">sandbox layers, zero tools</span></li>
+        <li><strong>13</strong><span data-zh="段 24fps 桌宠动画">24fps desk pet clips</span></li>
+        <li><strong>5</strong><span data-zh="个会动的智能体穹顶">animated agent domes</span></li>
+      </ul>
+    </div>
+
+    <div class="stage" data-open>
+      <div class="stage__inner">
+        <div class="rig" data-ui id="rig" aria-label="Interactive Artoria workbench demo" data-zh-aria="可交互的 Artoria 工作台演示">
+          <div class="rig__bar">
+            <span class="rig__brand"><img src="assets/domes/app-logo-mark.webp" alt="" width="22" height="22">Artoria</span>
+            <div class="rig__tabs" role="tablist" aria-label="Bays" data-zh-aria="工作舱">
+              <button class="rig__tab" role="tab" type="button" aria-selected="true" data-bay="research"><span data-zh="科研">Research</span></button>
+              <button class="rig__tab" role="tab" type="button" aria-selected="false" data-bay="engineering"><span data-zh="工程">Engineering</span></button>
+              <button class="rig__tab" role="tab" type="button" aria-selected="false" data-bay="custom"><span data-zh="自定义 · 生物实验室">Custom · Bio Lab</span></button>
+            </div>
+          </div>
+          <div class="rig__body">
+            <section class="rig__routes" aria-label="Division of labor" data-zh-aria="分工">
+              <header class="rig__head"><strong id="rig-bay-name">Research Bay</strong><span id="rig-count">4 routes</span></header>
+              <ul class="rig__list" id="rig-list">
+                <li class="route route--desk"><div class="route__main"><span class="route__title">Front desk</span><span class="route__meta">Antigravity · Gemini 4 Neon · checks in every 5 min</span></div><span class="route__tag">Only chat</span></li>
+                <li class="route"><div class="route__main"><span class="route__title">Literature sweep</span><span class="route__meta">Antigravity · Gemini 4 Neon · Max</span></div><span class="route__tag route__tag--ro">Read-only</span></li>
+                <li class="route"><div class="route__main"><span class="route__title">Experiment scripts</span><span class="route__meta">Claude Code · Ultracode · Max</span></div><span class="route__tag route__tag--code">Writes code</span></li>
+                <li class="route"><div class="route__main"><span class="route__title">Figures and previews</span><span class="route__meta">Antigravity · Gemini 4 Neon · High</span></div><span class="route__tag route__tag--plot">Plot &amp; preview</span></li>
+                <li class="route"><div class="route__main"><span class="route__title">Statistics audit</span><span class="route__meta">Claude · Claude Opus 4.6 · independent</span></div><span class="route__tag route__tag--ro">Read-only</span></li>
+              </ul>
+            </section>
+            <aside class="rig__desk" aria-label="Duty desk" data-zh-aria="值班台">
+              <div class="dome"><video id="rig-video" src="assets/domes/bust-gemini-loop.webm" poster="assets/domes/poster-gemini.webp" width="600" height="716" autoplay muted loop playsinline preload="metadata" aria-label="Animated agent portrait" data-zh-aria="会动的智能体头像"></video></div>
+              <div class="rig__who">
+                <strong id="rig-agent">Antigravity</strong>
+                <span id="rig-model">Gemini 4 Neon</span>
+                <span class="rig__status" id="rig-status">Front desk, dispatching</span>
+              </div>
+            </aside>
+          </div>
+          <div class="rig__ai">
+            <div class="rig__chips" id="rig-chips" role="group" aria-label="Ask the AI to change the routes" data-zh-aria="让 AI 调整分工">
+              <span class="rig__ai-label"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><span data-zh="AI 调分工">Ask AI</span></span>
+              <button class="chip" type="button" data-tweak="0">Add a read-only code reviewer</button>
+              <button class="chip" type="button" data-tweak="1">Put the scripts on Opus</button>
+              <button class="chip" type="button" data-tweak="2">Check in every 10 minutes</button>
+            </div>
+            <div class="rig__diff" id="rig-diff" aria-live="polite">
+              <p class="rig__hint" id="rig-hint">Pick a change, read the diff, then apply. The AI only writes JSON and never touches your files.</p>
+            </div>
+          </div>
+        </div>
+        <video class="stage__pet" src="assets/pet/idle-breathe.webm" poster="assets/pet/artoria-pet-idle.webp" width="640" height="360" autoplay muted loop playsinline preload="metadata" aria-label="Artoria desk pet breathing" data-zh-aria="Artoria 桌宠正在呼吸"></video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="showcase" id="showcase" aria-labelledby="showcase-title">
+  <div class="showcase__grid">
+    <div class="showcase__track" id="track" tabindex="0" role="region" aria-label="Artoria screens. Scroll sideways." data-zh-aria="Artoria 画面，可左右滑动">
+
+      <figure class="panel panel--bench shutter is-on" data-ui
+        data-name="The whole workbench" data-zh-name="完整工作台"
+        data-desc="Three bays on the sky bar, one front-desk chat in the middle and the duty desk on the right. This is the real window, not a mockup."
+        data-zh-desc="顶栏三舱切换，中间是唯一的前台对话，右侧是值班台。这是真实窗口，不是示意图。">
+        <img src="assets/screens/hero-showcase.png" width="2880" height="1720" alt="The Artoria workbench: a Custom Bay project with a front-desk chat, two worker cards, the duty desk on the right and the desk pet at the bottom left." data-zh-alt="Artoria 工作台：自定义舱项目，中间是前台对话和两张 Worker 卡片，右侧是值班台，左下角是桌宠。" decoding="async">
+      </figure>
+
+      <figure class="panel panel--domes" data-ui
+        data-name="Agent domes that move" data-zh-name="会动的智能体穹顶"
+        data-desc="Artoria, Gemini, Claude, Grok and Kimi each get a dome with a real 24fps animated bust. They tilt with the pointer and show which worker is busy."
+        data-zh-desc="Artoria、Gemini、Claude、Grok、Kimi 各有一个穹顶，里面是真实的 24fps 动态半身像。会跟着指针倾斜，并显示哪位 Worker 正在忙。">
+        <img class="panel__gif" src="assets/screens/gif-duty-desk-domes.gif" width="960" height="312" alt="The duty desk with five animated agent domes in a row." data-zh-alt="值班台上一排五个会动的智能体穹顶。" loading="lazy" decoding="async">
+        <ul class="domes">
+          <li><video data-play muted loop playsinline preload="none" poster="assets/domes/poster-artoria.webp" src="assets/domes/artoria-portrait-loop.webm" width="600" height="864" aria-label="Artoria"></video><span>Artoria</span></li>
+          <li><video data-play muted loop playsinline preload="none" poster="assets/domes/poster-gemini.webp" src="assets/domes/bust-gemini-loop.webm" width="600" height="716" aria-label="Gemini"></video><span>Gemini</span></li>
+          <li><video data-play muted loop playsinline preload="none" poster="assets/domes/poster-claude.webp" src="assets/domes/bust-claude-loop.webm" width="600" height="716" aria-label="Claude"></video><span>Claude</span></li>
+          <li><video data-play muted loop playsinline preload="none" poster="assets/domes/poster-grok.webp" src="assets/domes/bust-grok-loop.webm" width="600" height="716" aria-label="Grok"></video><span>Grok</span></li>
+          <li><video data-play muted loop playsinline preload="none" poster="assets/domes/poster-kimi.webp" src="assets/domes/bust-kimi-loop.webm" width="600" height="716" aria-label="Kimi"></video><span>Kimi</span></li>
+        </ul>
+      </figure>
+
+      <figure class="panel panel--arch" data-ui
+        data-name="Describe a team, get a bay" data-zh-name="描述团队，生成一舱"
+        data-desc="Chat with the team architect on the left while the blueprint updates on the right. Or build every specialist by hand. Up to 24 custom bays."
+        data-zh-desc="左边和团队架构师聊天，右边的蓝图实时更新。也可以手动配置每位专家。最多 24 个自定义舱。">
+        <img src="assets/screens/gif-custom-bay-architect.gif" width="960" height="560" alt="The custom team workshop: a chat with the AI architect on the left and a live team blueprint on the right." data-zh-alt="自定义团队工坊：左边是和 AI 架构师的对话，右边是实时团队蓝图。" loading="lazy" decoding="async">
+      </figure>
+
+      <figure class="panel panel--pet" data-ui
+        data-name="A desk pet that reacts" data-zh-name="会反应的桌宠"
+        data-desc="Thirteen transparent 24fps clips: breathing, waving, conducting the workers, cheering, sleeping and four click pouts. Pick one to play it."
+        data-zh-desc="十三段透明背景的 24fps 动画：呼吸、挥手、指挥 Worker、欢呼、打瞌睡，还有四种点击撅嘴。点一个就能播放。">
+        <img class="panel__gif" src="assets/screens/gif-desk-pet-v2.gif" width="960" height="286" alt="Five poses of the Artoria desk pet in a row." data-zh-alt="Artoria 桌宠的五个姿势。" loading="lazy" decoding="async">
+        <div class="pet">
+          <video id="pet-video" data-play muted loop playsinline preload="none" poster="assets/pet/artoria-pet-idle.webp" src="assets/pet/idle-breathe.webm" width="640" height="360" aria-label="Desk pet clip" data-zh-aria="桌宠动画"></video>
+          <div class="pet__clips" id="pet-clips" role="group" aria-label="Pick a clip" data-zh-aria="选择动画">
+            <button type="button" class="clip is-on" data-clip="idle-breathe" data-poster="artoria-pet-idle" data-zh="呼吸">Breathe</button>
+            <button type="button" class="clip" data-clip="click-wave" data-poster="artoria-pet-happy" data-zh="挥手">Wave</button>
+            <button type="button" class="clip" data-clip="state-conducting" data-poster="artoria-pet-working" data-zh="指挥">Conduct</button>
+            <button type="button" class="clip" data-clip="state-happy" data-poster="artoria-pet-happy" data-zh="欢呼">Cheer</button>
+            <button type="button" class="clip" data-clip="click-pout" data-poster="artoria-pet-oops" data-zh="撅嘴">Pout</button>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="panel panel--duty" data-ui
+        data-name="One sentence, a diff, an undo" data-zh-name="一句话、一份 Diff、一键撤销"
+        data-desc="Type one sentence in the duty desk. Read the added and modified routes, apply them to the running session, and undo with one click."
+        data-zh-desc="在值班台里写一句话。先看新增和修改的分工，再应用到正在运行的会话，不满意就一键撤销。">
+        <img src="assets/screens/gif-duty-desk-ai.gif" width="920" height="620" alt="The duty desk inline AI editor: three routes on the left and the diff and undo walkthrough on the right." data-zh-alt="值班台内联 AI 编辑器：左侧三条分工，右侧是 Diff 与撤销的演示。" loading="lazy" decoding="async">
+      </figure>
+    </div>
+
+    <div class="showcase__text">
+      <h2 class="head" id="showcase-title" data-zh="Artoria 工作中">Artoria at work</h2>
+      <div class="showcase__now" id="show-now" aria-live="polite">
+        <h3 class="lead" id="show-name">The whole workbench</h3>
+        <p id="show-desc">Three bays on the sky bar, one front-desk chat in the middle and the duty desk on the right. This is the real window, not a mockup.</p>
+      </div>
+      <div class="showcase__ctl">
+        <button class="sq" type="button" id="show-prev" aria-label="Previous screen" data-zh-aria="上一个画面"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="sq" type="button" id="show-next" aria-label="Next screen" data-zh-aria="下一个画面"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <span class="showcase__count" id="show-count">1 of 5</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <h2 class="head" id="features-title" data-zh="它能做什么">What it does</h2>
+
+    <article class="feat" data-stagger>
+      <div class="feat__stage feat__stage--short" data-reveal="open">
+        <div class="dispatch" data-ui aria-label="Worker dispatch status" data-zh-aria="Worker 派发状态">
+          <div class="dispatch__card">
+            <div class="dispatch__top"><strong data-zh="文献与基线梳理">Literature and baselines</strong><span class="state state--done"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>worker_done</span></div>
+            <p data-zh="Antigravity · Gemini 4 Neon。报告已写入项目文件夹，并已唤醒前台。">Antigravity · Gemini 4 Neon. Report saved to the project folder and the front desk is awake.</p>
+          </div>
+          <div class="dispatch__card">
+            <div class="dispatch__top"><strong data-zh="生信质控与建模脚本">Bioinformatics scripts</strong><span class="state state--work" data-zh="工作中 (4 分钟)">Working (4m)</span></div>
+            <p data-zh="Claude Code · Ultracode。正在跑小规模冒烟测试。">Claude Code · Ultracode. A small smoke test is running.</p>
+          </div>
+          <div class="dispatch__watch"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span data-zh="看门狗下次唤醒前台：">Watchdog wakes the front desk in</span> <strong id="watch-time">4:52</strong></div>
+        </div>
+        <video class="feat__bust" data-play muted loop playsinline preload="none" poster="assets/domes/poster-gemini.webp" src="assets/domes/bust-gemini-loop.webm" width="600" height="716" aria-label="Antigravity, the front desk" data-zh-aria="前台 Antigravity"></video>
+      </div>
+      <div class="feat__text">
+        <h3 class="title" data-reveal data-zh="一个前台，<br>真实的分工">One front desk,<br>real delegation</h3>
+        <p data-reveal data-zh="你只和前台 AI 对话。它拆分任务，在 Claude Code、Codex 或 Antigravity 里拉起彼此隔离的后台 Worker，每位 Worker 汇报 worker_done 时再唤醒它来总结。">You only talk to the front-desk AI. It splits the job, starts isolated background workers in Claude Code, Codex or Antigravity, and wakes up with a summary each time one reports worker_done.</p>
+        <p data-reveal data-zh="监督看门狗每隔几分钟也会叫醒它，所以长任务不会悄悄卡住。">A supervisor watchdog also wakes it every few minutes, so a long run never stalls in silence.</p>
+      </div>
+    </article>
+
+    <article class="feat feat--sandbox" id="sandbox" data-stagger>
+      <div class="feat__stage feat__stage--tall" data-reveal="open">
+        <div class="sbx" data-ui aria-label="Sandbox layers and policy" data-zh-aria="沙箱分层与策略">
+          <ol class="sbx__layers">
+            <li data-zh="私有临时文件夹，检查符号链接和 uid">Private temp folder, symlink and uid checked</li>
+            <li data-zh="CLI 层 toolFree: true，只放行 Antigravity 与 Claude">CLI-level toolFree: true, Antigravity and Claude only</li>
+            <li data-zh="严格的 Zod JSON Schema 与白名单">Strict Zod JSON schema and allowlist</li>
+            <li data-zh="人工 Diff 预览，一键快照撤销">Human diff preview, one-click snapshot undo</li>
+            <li data-zh="45 秒超时、可取消、崩溃隔离">45 second timeout, cancel and crash isolation</li>
+          </ol>
+          <pre class="sbx__code"><code>toolFree: true
+allow:    antigravity, claude
+deny:     read, write, shell,
+          mcp, url, hooks
+output:   AgentModeProfile JSON
+schema:   zod, allowlisted
+timeout:  45s</code></pre>
+        </div>
+      </div>
+      <div class="feat__text">
+        <h3 class="title" data-reveal data-zh="五层防线，<br>零工具">Five layers,<br>zero tools</h3>
+        <p data-reveal data-zh="团队架构师只能起草分工 JSON。它运行时没有任何工具：不能用 shell，不能读项目文件，不能改设置。从私有临时文件夹到严格的 Schema 关卡，再到 45 秒超时，五层各管一道。">The team architect can only draft routing JSON. It runs with no tools at all: no shell, no project files, no settings. Five layers enforce that, from a private temp folder to a strict schema gate and a 45 second timeout.</p>
+        <p data-reveal data-zh="你确认 Diff 之前什么都不会写入，点一下就能恢复旧设置。">Nothing is written until you approve the diff, and one click puts the old settings back.</p>
+      </div>
+    </article>
+
+    <article class="feat feat--quota" data-stagger>
+      <div class="feat__stage feat__stage--mid" data-reveal="open">
+        <div class="router" data-ui aria-label="Account quota router" data-zh-aria="账号额度路由">
+          <div class="router__head"><strong data-zh="多账号额度自动分流">Quota auto-dispatch</strong><span id="router-next" class="router__next">Next worker goes to Account B</span></div>
+          <ul class="router__list" id="router-list">
+            <li data-acct="A" data-left="38"><span class="acct">Account A</span><span class="bar"><span class="fill" style="width:38%"></span></span><span class="pct">38%</span><button type="button" class="mini" aria-pressed="false" data-zh="标记用完">Mark empty</button></li>
+            <li data-acct="B" data-left="94"><span class="acct">Account B</span><span class="bar"><span class="fill" style="width:94%"></span></span><span class="pct">94%</span><button type="button" class="mini" aria-pressed="false" data-zh="标记用完">Mark empty</button></li>
+            <li data-acct="C" data-left="61"><span class="acct">Account C</span><span class="bar"><span class="fill" style="width:61%"></span></span><span class="pct">61%</span><button type="button" class="mini" aria-pressed="false" data-zh="标记用完">Mark empty</button></li>
+            <li data-acct="D" data-left="12"><span class="acct">Account D</span><span class="bar"><span class="fill" style="width:12%"></span></span><span class="pct">12%</span><button type="button" class="mini" aria-pressed="false" data-zh="标记用完">Mark empty</button></li>
+          </ul>
+        </div>
+        <video class="feat__bust feat__bust--claude" data-play muted loop playsinline preload="none" poster="assets/domes/poster-claude.webp" src="assets/domes/bust-claude-loop.webm" width="600" height="716" aria-label="Claude Code worker" data-zh-aria="Claude Code Worker"></video>
+      </div>
+      <div class="feat__text">
+        <h3 class="title" data-reveal data-zh="所有账号，<br>一个额度池">Every account,<br>one quota pool</h3>
+        <p data-reveal data-zh="保存多个 OAuth 账号后，Artoria 会把每个新 Worker 派给剩余额度最多的那个。某个账号用完，下一个 Worker 就自动换去别处。">Save several OAuth accounts and Artoria sends each new worker to the one with the most quota left. When an account runs dry, the next worker simply goes elsewhere.</p>
+        <p data-reveal data-zh="不用重新登录，也不用在标签页之间复制粘贴。">No relogin, and no copying between tabs. Try the router: mark an account empty.</p>
+      </div>
+    </article>
+
+    <article class="feat feat--pet" id="companions" data-stagger>
+      <div class="feat__stage feat__stage--pet" data-reveal="open">
+        <img class="feat__portrait" src="assets/domes/artoria-portrait.webp" width="500" height="720" alt="Artoria, the front-desk character: long dark hair, gold eyes and a violet and white uniform, with glowing orbit rings behind her." data-zh-alt="Artoria 前台角色：深色长发、金色眼睛、紫白制服，身后是发光的轨道环。" loading="lazy" decoding="async">
+        <div class="petbox">
+          <video data-play muted loop playsinline preload="none" poster="assets/pet/artoria-pet-happy.webp" src="assets/pet/state-happy.webm" width="640" height="360" aria-label="Artoria desk pet cheering" data-zh-aria="Artoria 桌宠正在欢呼"></video>
+          <div class="bubble" data-ui>
+            <strong>Claude &amp; Gemini</strong>
+            <span data-zh="并行跑完质控与绘图啦，点右侧随时预览。">Both finished the QC and the plots. Click the right side to preview.</span>
+          </div>
+        </div>
+      </div>
+      <div class="feat__text">
+        <h3 class="title" data-reveal data-zh="桌宠，与<br>星穹值班台">A desk pet and<br>an astral duty desk</h3>
+        <p data-reveal data-zh="Artoria 的 Q 版小人住在你的桌面上，共有 13 段真实的 24fps 动画。它会呼吸、挥手、指挥 Worker，任务完成时欢呼，被戳了会撅嘴。">Artoria’s chibi lives on your desktop in 13 real 24fps clips. She breathes, waves, conducts the workers, cheers when they finish and pouts when you poke her.</p>
+        <p data-reveal data-zh="旁边的值班台把每位智能体放进自己的动态穹顶，谁在忙一眼就能看出来。">Beside her, the duty desk puts each agent in its own animated dome, so you can see who is busy at a glance.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <h2 class="head how__head" id="how-title" data-zh="工作方式">How it works</h2>
+    <div class="how__grid">
+      <div class="how__steps">
+        <article class="step is-active" data-step="1" tabindex="0" aria-current="step">
+          <h3 class="title" data-zh="描述你的团队。">Describe the team.</h3>
+          <p data-zh="用大白话告诉架构师你要什么：分子生物学实验室、量化研究组、全栈小队。它只会回你一份蓝图，因为它只能写 JSON。">Tell the architect what you need in plain words: a molecular biology lab, a quant desk, a full-stack crew. It answers with a blueprint, and it can only write JSON.</p>
+        </article>
+        <article class="step" data-step="2" tabindex="0">
+          <h3 class="title" data-zh="逐条审阅 Diff。">Review every diff.</h3>
+          <p data-zh="每处改动都以新增、修改或删除的形式列出。你确认之前，设置文件原封不动，确认后也能一键撤销。">Each change shows as added, modified or removed. Your settings stay untouched until you confirm, and one click undoes it afterwards.</p>
+        </article>
+        <article class="step" data-step="3" tabindex="0">
+          <h3 class="title" data-zh="派活，然后放手。">Dispatch and step back.</h3>
+          <p data-zh="前台拉起 Worker，自动平衡你的账号额度，每位 Worker 汇报完成时再叫醒你。">The front desk starts the workers, balances your accounts and wakes you when each one reports done.</p>
+        </article>
+      </div>
+      <div class="how__stage" id="how-stage">
+        <div class="wb" data-ui data-state="1" id="wb" aria-label="Custom Bay Workshop walkthrough" data-zh-aria="自定义舱工坊演示">
+          <div class="wb__bar">
+            <strong data-zh="新建自定义团队舱">New custom team</strong>
+            <span class="wb__lock"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span data-zh="零工具沙箱">Zero-tool sandbox</span></span>
+          </div>
+          <div class="wb__states">
+            <div class="wb__state" data-for="1">
+              <div class="bubble-ai" data-zh="你好！我在零工具的纯文本沙箱里帮你起草团队分工 JSON，绝不会碰你的代码或系统设置。想组建什么方向的团队？">Hi. I draft team routes as JSON inside a no-tool sandbox. I never touch your code or system settings. What kind of team do you want?</div>
+              <div class="bubble-me" data-zh="帮我建一个分子生物学科研团队：文献调研、分析脚本，再加一位独立的统计审稿人。">Build me a molecular biology research team: literature, analysis scripts and an independent statistics reviewer.</div>
+              <div class="bubble-ai wb__extra" data-zh="收到。我会拆成三条分工：文献（只读）、分析脚本（改代码）和独立统计审稿（只读）。要我现在起草吗？">Got it. I will split that into three routes: literature (read-only), analysis scripts (writes code) and an independent statistics review (read-only). Draft it now?</div>
+              <div class="wb__chips wb__extra"><span data-zh="再加一个每 10 分钟巡检">Add a 10-minute check-in</span><span data-zh="审稿人改用 Claude Opus">Use Claude Opus for the review</span></div>
+              <div class="wb__input"><span data-zh="输入团队想法，或补充意见…">Describe the team or add a note…</span><span class="wb__send" data-zh="发送">Send</span></div>
+            </div>
+            <div class="wb__state" data-for="2">
+              <div class="wb__plan"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><strong data-zh="AI 协作团队草案">AI team draft</strong></div>
+              <ul class="diff">
+                <li class="diff__add"><b>+ <span data-zh="新增">Added</span></b><span data-zh="文献与基线梳理 · Antigravity · 只读">Literature and baselines · Antigravity · read-only</span></li>
+                <li class="diff__add"><b>+ <span data-zh="新增">Added</span></b><span data-zh="生信分析脚本 · Claude Code · 改代码">Analysis scripts · Claude Code · writes code</span></li>
+                <li class="diff__add"><b>+ <span data-zh="新增">Added</span></b><span data-zh="统计审稿人 · Claude Opus · 只读 · 独立上下文">Statistics reviewer · Claude Opus · read-only, independent</span></li>
+                <li class="diff__mod"><b>~ <span data-zh="修改">Modified</span></b><span data-zh="前台巡检：每 5 分钟">Front desk check-in: every 5 min</span></li>
+              </ul>
+              <p class="wb__sum" data-zh="3 条分工，1 位只读审稿人。设置文件在你确认之前保持原样。">3 routes and 1 read-only reviewer. Your settings file stays as it is until you confirm.</p>
+              <div class="wb__foot"><span class="wb__ghost" data-zh="重置">Reset</span><span class="wb__ok" data-zh="确认并启用团队">Confirm and enable team</span></div>
+            </div>
+            <div class="wb__state" data-for="3">
+              <div class="wb__on"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><strong data-zh="自定义舱已启用 · 3 条分工">Custom bay enabled · 3 routes</strong></div>
+              <div class="bubble-ai" data-zh="已按「生物实验室」分工拉起 3 个独立后台 Worker，完成后会自动唤醒我汇总给你。">Started 3 isolated workers for the Bio Lab. I will wake when each one reports worker_done.</div>
+              <ul class="workers">
+                <li><div><strong data-zh="文献与基线梳理">Literature and baselines</strong><span>Antigravity · Gemini 4 Neon</span></div><span class="state state--done"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>worker_done</span></li>
+                <li><div><strong data-zh="生信分析脚本">Analysis scripts</strong><span>Claude Code · Ultracode</span></div><span class="state state--work" data-zh="工作中 (4 分钟)">Working (4m)</span></li>
+                <li><div><strong data-zh="统计审稿人">Statistics reviewer</strong><span>Claude Opus · <span data-zh="独立上下文">independent context</span></span></div><span class="state state--wait" data-zh="排队中">Queued</span></li>
+              </ul>
+              <div class="wb__foot"><span data-zh="自动分配账号 B，每 5 分钟巡检。">Account B auto-assigned. Check-in every 5 min.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="proof" id="proof" aria-labelledby="proof-title">
+  <div class="wrap">
+    <ul class="tiles">
+      <li class="tile tile--head">
+        <h2 class="head" id="proof-title" data-zh="为真实的 CLI 而生">Built for real CLIs</h2>
+        <p data-zh="Artoria 不重新发明智能体，它指挥你机器上已经装好的那些。">Artoria does not reinvent the agents. It conducts the ones already installed on your machine.</p>
+      </li>
+      <li class="tile"><h3 class="title">Antigravity / Gemini</h3><p data-zh="前台总控，你唯一对话的那位。">The front desk, the only one you talk to.</p></li>
+      <li class="tile"><h3 class="title">Claude Code</h3><p data-zh="负责代码与实验路线，支持 Ultracode。">Code and experiment routes, with Ultracode.</p></li>
+      <li class="tile"><h3 class="title">Codex</h3><p data-zh="独立的只读代码审查。">Independent read-only code review.</p></li>
+      <li class="tile"><h3 class="title">Kimi</h3><p data-zh="值班台上有自己的动态穹顶。">Has its own animated dome on the duty desk.</p></li>
+      <li class="tile"><h3 class="title">Grok</h3><p data-zh="值班台上有自己的动态穹顶。">Has its own animated dome on the duty desk.</p></li>
+      <li class="tile"><h3 class="title">OpenCode</h3><p data-zh="同一个工作台里启动的本地智能体 CLI。">A local agent CLI launched from the same workbench.</p></li>
+      <li class="tile tile--fork">
+        <h3 class="title" data-zh="Orca 的 MIT 分支">MIT fork of Orca</h3>
+        <p data-zh='Artoria 是 Lovecast Inc. 旗下 <a href="https://github.com/stablyai/orca" rel="noopener">stablyai/orca</a> 的分支，沿用 MIT 许可证发布。'>Artoria is a fork of <a href="https://github.com/stablyai/orca" rel="noopener">stablyai/orca</a> by Lovecast Inc., released under the MIT License.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="cta" id="download" aria-labelledby="cta-title">
+  <div class="wrap cta__grid">
+    <h2 class="display lines lines--scroll" id="cta-title" data-reveal-lines>
+      <span class="line"><span data-line style="--i:0" data-zh="Windows 一键安装，">Install on Windows</span></span>
+      <span class="line"><span data-line style="--i:1" data-zh="或从源码构建">or build from source</span></span>
+    </h2>
+    <div class="cta__copy">
+      <p class="cta__lead" data-reveal data-zh="Artoria 0.1.0 是面向 Windows 10 和 11 (x64) 的 221 MB 安装包。登录你已经在用的智能体 CLI，剩下的交给前台。">Artoria 0.1.0 is a 221 MB installer for Windows 10 and 11 on x64. Sign in to the agent CLIs you already use and the front desk takes it from there.</p>
+      <div class="cta__actions" data-reveal>
+        <a class="btn" href="https://github.com/ZhengGao-30/Artoria/releases/download/v0.1.0/artoria-windows-setup.exe" data-zh="下载 Artoria v0.1.0 (.exe · 221 MB)">Download Artoria v0.1.0 (.exe · 221 MB)</a>
+        <a class="btn btn--ink" href="https://github.com/ZhengGao-30/Artoria" rel="noopener" data-zh="在 GitHub 浏览源码">Browse Source on GitHub</a>
+      </div>
+      <p class="cta__meta" data-reveal data-zh="Windows 10/11 x64。MIT 许可证。零遥测。">Windows 10/11 x64. MIT License. Zero telemetry.</p>
+      <a class="link" data-reveal href="https://github.com/ZhengGao-30/Artoria/releases/tag/v0.1.0" rel="noopener" data-zh="在 GitHub Releases 查看 v0.1.0">See v0.1.0 on GitHub Releases</a>
+    </div>
+    <div class="cta__build" data-reveal="open">
+      <div class="cta__buildtop">
+        <p data-zh="从源码构建需要 Node.js 22+ 和 pnpm 10+。">Building from source needs Node.js 22+ and pnpm 10+.</p>
+        <button class="btn btn--ink copy" type="button" id="copy" data-zh="复制">Copy</button>
+      </div>
+      <pre class="build" id="build"><code>git clone https://github.com/ZhengGao-30/Artoria.git
+cd Artoria
+pnpm install
+pnpm run dev</code></pre>
+      <div class="cta__pet">
+        <img src="assets/pet/artoria-pet-working.webp" width="256" height="320" alt="Artoria desk pet in the working pose." data-zh-alt="Artoria 桌宠的工作姿势。" loading="lazy" decoding="async">
+        <img src="assets/pet/artoria-pet-sleepy.webp" width="256" height="320" alt="Artoria desk pet in the sleepy pose." data-zh-alt="Artoria 桌宠的打瞌睡姿势。" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot" aria-label="Footer" data-zh-aria="页脚">
+  <div class="foot__board">
+    <div class="ftile ftile--about">
+      <p class="ftile__big" data-zh="Artoria 是开源的多智能体桌面工作台。">Artoria is an open-source multi-agent desktop workbench.</p>
+      <p class="ftile__legal" data-zh='MIT 许可证。基于 Lovecast Inc. 旗下的 <a href="https://github.com/stablyai/orca" rel="noopener">stablyai/orca</a>。'>MIT License. A fork of <a href="https://github.com/stablyai/orca" rel="noopener">stablyai/orca</a> by Lovecast Inc.</p>
+    </div>
+    <nav class="ftile ftile--links" aria-label="Footer sections" data-zh-aria="页脚导航">
+      <a href="#showcase" data-zh="工作台">Workbench</a>
+      <a href="#sandbox" data-zh="沙箱">Sandbox</a>
+      <a href="#companions" data-zh="伙伴">Companions</a>
+      <a href="#download" data-zh="下载">Download</a>
+    </nav>
+    <a class="ftile ftile--rel" href="https://github.com/ZhengGao-30/Artoria/releases/tag/v0.1.0" rel="noopener">
+      <strong>v0.1.0</strong>
+      <span>Windows x64</span>
+    </a>
+    <a class="ftile ftile--repo" href="https://github.com/ZhengGao-30/Artoria" rel="noopener">
+      <span data-zh="开源仓库">Source repository</span>
+      <strong>github.com/ZhengGao-30/Artoria</strong>
+    </a>
+    <div class="ftile ftile--mark" aria-hidden="true"><span>Artoria</span></div>
+    <a class="ftile ftile--get" href="https://github.com/ZhengGao-30/Artoria/releases/download/v0.1.0/artoria-windows-setup.exe">
+      <span data-zh="下载 Windows 安装包">Download Windows Setup</span>
+      <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M10 10L52 52M52 20v32H20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg>
+    </a>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

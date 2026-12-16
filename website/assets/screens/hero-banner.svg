@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 260" width="1280" height="260" role="img" aria-label="Artoria — Multi-Agent Research and Engineering Workbench">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0914" />
+      <stop offset="52%" stop-color="#151026" />
+      <stop offset="100%" stop-color="#1b122b" />
+    </linearGradient>
+    <radialGradient id="glowL" cx="18%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#b69cff" stop-opacity="0.34" />
+      <stop offset="60%" stop-color="#8b63e8" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0b0914" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowR" cx="84%" cy="70%" r="46%">
+      <stop offset="0%" stop-color="#f2d29b" stop-opacity="0.22" />
+      <stop offset="55%" stop-color="#d5bdff" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0b0914" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#e7dcff" />
+      <stop offset="100%" stop-color="#f2d29b" />
+    </linearGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d5bdff" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="#f2d29b" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#b69cff" stop-opacity="0.42" />
+    </linearGradient>
+    <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d29b" />
+      <stop offset="55%" stop-color="#d5bdff" />
+      <stop offset="100%" stop-color="#9e7bff" />
+    </linearGradient>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Obsidian Glass Frame -->
+  <rect x="2" y="2" width="1276" height="256" rx="22" fill="url(#bg)" stroke="url(#rim)" stroke-width="1.5" />
+  <rect x="2" y="2" width="1276" height="256" rx="22" fill="url(#glowL)" />
+  <rect x="2" y="2" width="1276" height="256" rx="22" fill="url(#glowR)" />
+
+  <!-- Subtle Orbital Arcs & Constellation -->
+  <g fill="none" stroke="#d5bdff" stroke-opacity="0.13" stroke-width="1">
+    <ellipse cx="640" cy="275" rx="540" ry="185" />
+    <ellipse cx="640" cy="285" rx="390" ry="145" stroke-dasharray="4 7" />
+    <path d="M98 78 L168 54 L232 94 L298 62" stroke-opacity="0.22" />
+    <path d="M982 62 L1054 96 L1126 52 L1192 84" stroke-opacity="0.22" />
+  </g>
+
+  <!-- Constellation Nodes & Animated Twinkling Stars -->
+  <g>
+    <circle cx="98" cy="78" r="2.5" fill="#d5bdff" opacity="0.65" />
+    <circle cx="168" cy="54" r="3" fill="#f2d29b" opacity="0.85">
+      <animate attributeName="opacity" values="0.35;0.95;0.35" dur="3.4s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="232" cy="94" r="2" fill="#d5bdff" opacity="0.55" />
+    <circle cx="298" cy="62" r="2.5" fill="#b69cff" opacity="0.7" />
+    <circle cx="982" cy="62" r="2.5" fill="#b69cff" opacity="0.7" />
+    <circle cx="1054" cy="96" r="2.2" fill="#d5bdff" opacity="0.55" />
+    <circle cx="1126" cy="52" r="3.2" fill="#f2d29b" opacity="0.9">
+      <animate attributeName="opacity" values="0.9;0.3;0.9" dur="3.8s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="1192" cy="84" r="2.2" fill="#d5bdff" opacity="0.6" />
+    <!-- 4-point mini sparkles -->
+    <path d="M148 182 c1 8 5 12 13 13 c-8 1-12 5-13 13 c-1-8-5-12-13-13 c8-1 12-5 13-13z" fill="#d5bdff" opacity="0.55">
+      <animate attributeName="opacity" values="0.25;0.8;0.25" dur="2.9s" repeatCount="indefinite" />
+    </path>
+    <path d="M1134 166 c1 7 4 10 11 11 c-7 1-10 4-11 11 c-1-7-4-10-11-11 c7-1 10-4 11-11z" fill="#f2d29b" opacity="0.65">
+      <animate attributeName="opacity" values="0.8;0.25;0.8" dur="3.2s" repeatCount="indefinite" />
+    </path>
+  </g>
+
+  <!-- Center Emblem + Title -->
+  <g transform="translate(640, 86)" text-anchor="middle">
+    <!-- Glowing 4-Point Artoria Star Emblem -->
+    <g transform="translate(-148, -22)" filter="url(#softGlow)">
+      <path d="M22 2 c1.3 12.2 7.8 18.7 20 20 c-12.2 1.3-18.7 7.8-20 20 c-1.3-12.2-7.8-18.7-20-20 c12.2-1.3 18.7-7.8 20-20z" fill="url(#starGrad)" />
+    </g>
+    <text x="20" y="14" font-family="'Segoe UI', 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="60" font-weight="800" letter-spacing="4" fill="url(#titleGrad)">ARTORIA</text>
+  </g>
+
+  <!-- Subtitle -->
+  <text x="640" y="146" text-anchor="middle" font-family="'Segoe UI', 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="19" font-weight="500" fill="#d8d0ec" letter-spacing="0.4">
+    Multi-Agent Research, Engineering &amp; Custom-Bay Desktop Workbench
+  </text>
+
+  <!-- Feature Pills Row -->
+  <g font-family="'Segoe UI', 'PingFang SC', -apple-system, sans-serif" font-size="12.5" font-weight="600">
+    <rect x="204" y="176" width="194" height="32" rx="16" fill="#211a34" stroke="#b69cff" stroke-opacity="0.45" />
+    <text x="301" y="196.5" text-anchor="middle" fill="#e6dcff">Research · Eng · Custom</text>
+
+    <rect x="414" y="176" width="212" height="32" rx="16" fill="#211a34" stroke="#f2d29b" stroke-opacity="0.45" />
+    <text x="520" y="196.5" text-anchor="middle" fill="#f7e2b9">AI Team Architect Sandbox</text>
+
+    <rect x="642" y="176" width="206" height="32" rx="16" fill="#211a34" stroke="#78d6a6" stroke-opacity="0.45" />
+    <text x="745" y="196.5" text-anchor="middle" fill="#bcefd4">Quota Auto-Dispatch Pool</text>
+
+    <rect x="864" y="176" width="212" height="32" rx="16" fill="#211a34" stroke="#d5bdff" stroke-opacity="0.45" />
+    <text x="970" y="196.5" text-anchor="middle" fill="#e6dcff">Live Desk Pet &amp; Duty Desk</text>
+  </g>
+</svg>
