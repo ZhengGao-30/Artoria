@@ -2,9 +2,9 @@
 @font-face{font-family:'Jost';font-style:normal;font-weight:400 700;font-display:swap;src:url(assets/fonts/jost-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 :root{
-  --bg:#f7f7f7;--surface:#ebebeb;--ink:#0d2a1c;--muted:#5f6b64;--accent:#f6e016;--accent-ink:#0d2a1c;
-  --field-1:#f6e016;--field-1-ink:#0d2a1c;
-  --band:#0d2a1c;--band-ink:#f7f7f7;--band-soft:#cdd7d1;
+  --bg:#f8f6fb;--surface:#efebf6;--ink:#161224;--muted:#625b78;--accent:#e8c97e;--accent-ink:#161224;
+  --field-1:#e8c97e;--field-1-ink:#161224;
+  --band:#181329;--band-ink:#f6f3fb;--band-soft:#c7bfd8;
   --u-bg:#110e1c;--u-bar:#0b0914;--u-panel:#191529;--u-panel-2:#221c38;--u-line:#2d2547;--u-ink:#efeaf8;--u-mute:#aaa2c4;
   --u-lilac:#b69cff;--u-gold:#f2d29b;--u-sage:#78d6a6;
   --font:'Jost','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
@@ -368,6 +368,7 @@ html:not([lang="zh-CN"]) .lang [data-l="en"],html[lang="zh-CN"] .lang [data-l="z
 .tile--fork .title{font-size:var(--fs-head);line-height:1}
 .tile--fork p{font-size:var(--fs-body);max-width:48ch}
 .tile--fork a{text-decoration-thickness:.07em;text-underline-offset:.22em}
+.tile--fork a:focus-visible{outline-color:var(--accent)}
 @media (max-width:699px){
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .tile{aspect-ratio:auto;min-height:150px;padding:18px}
@@ -391,7 +392,7 @@ html:not([lang="zh-CN"]) .lang [data-l="en"],html[lang="zh-CN"] .lang [data-l="z
 .cta__buildtop{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .cta__buildtop p{font-size:var(--fs-small);max-width:30ch}
 .copy{min-height:44px;padding:8px 20px;font-size:var(--fs-small)}
-pre.build{margin:0;background:var(--ink);color:#e9f1ec;padding:22px 24px;font:15px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+pre.build{margin:0;background:var(--ink);color:#f0ecf9;padding:22px 24px;font:15px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
 pre.build code{font:inherit}
 .cta__pet{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
 .cta__pet img{width:112px;height:140px;object-fit:contain}
