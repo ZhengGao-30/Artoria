@@ -113,10 +113,10 @@ export class Table {
   }
   mat(frag, vert, uniforms, opt = {}) { return new THREE.ShaderMaterial({ fragmentShader: COMMON + frag, vertexShader: vert, uniforms: { ...this.U, ...uniforms }, ...PREMUL, depthWrite: false, ...opt }); }
   tex(url) {
-    return new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = async () => { try { await im.decode(); } catch {} const t = new THREE.Texture(im); t.premultiplyAlpha = true; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; ok(t); }; im.onerror = no; im.src = this.base + url; });
+    return new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = async () => { try { await im.decode(); } catch {} const t = new THREE.Texture(im); t.premultiplyAlpha = true; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; ok(t); }; let tries = 0; im.onerror = () => { if (++tries > 3) no(new Error('picture ' + url)); else setTimeout(() => { im.src = this.base + url + '?retry=' + tries; }, 400 * tries); }; im.src = this.base + url; });
   }
   async load(progress) {
-    const O = this.O = await (await fetch(this.base + 'assets/outlines.json')).json();
+    const O = this.O = await (async () => { for (let i = 1; ; i++) { try { const r = await fetch(this.base + 'assets/outlines.json'); if (!r.ok) throw new Error('outlines ' + r.status); return await r.json(); } catch (e) { if (i > 3) throw e; await new Promise((k) => setTimeout(k, 400 * i)); } } })();
     this.buildTable();
     const ids = ['artoria', ...KNIGHTS];
     await Promise.all(ids.map(async (id) => { const [p, s] = await Promise.all([this.tex(`assets/print/${id}-s.webp`), this.tex(`assets/shadow/${id}.webp`)]); this.stand[id] = this.standee(id, O[id], p, s, COLOR[id]); progress?.(id); }));
