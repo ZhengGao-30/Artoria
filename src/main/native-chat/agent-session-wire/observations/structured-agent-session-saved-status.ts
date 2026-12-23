@@ -21,6 +21,7 @@ import {
   structuredSummaryHostProgram
 } from './structured-agent-session-status-summary'
 import { agentSessionPinnedLaunchDirectory } from '../../../runtime/agent-session/records/agent-session-record-launch-directory'
+import { structuredSummaryAccount } from './structured-agent-session-status-account'
 import {
   normalizeOptionalField,
   AGENT_MODEL_MAX_LENGTH
@@ -48,6 +49,7 @@ export function savedStructuredAgentSessionStatus(
     sessionId: record.sessionId,
     workspaceId: record.location.workspaceId,
     agent: record.provider,
+    ...structuredSummaryAccount(record),
     status: turn || markerAt !== undefined ? 'idle' : null,
     latestPrompt: turn?.prompt ?? '',
     runtimePermission: null,

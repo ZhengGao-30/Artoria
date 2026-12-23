@@ -18,10 +18,6 @@ import type { PushUnregisterOutbox } from '../../push/push-unregister-outbox'
 import { encodePairingOffer } from '../../../../shared/remote-runtime/pairing/pairing'
 import { PAIRING_OFFER_VERSION } from '../../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { RuntimePairingReach } from '../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
-import {
-  validatePairingOfferPrerequisites,
-  type PairingOfferPrerequisites
-} from './pairing/pairing-offer-prerequisites'
 import { RuntimeRpcNetworkExposure } from './runtime-rpc-network-exposure'
 import { MobileDesktopRelay } from '../../mobile-desktop-relay/mobile-desktop-relay'
 import { RelayedPhoneServers } from '../../mobile-desktop-relay/relayed-phone-servers'
@@ -62,10 +58,6 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
       isTestRelayRuntimeDevice(device) ||
       (this.botShareDevices?.get(deviceId) ?? null) !== null
     )
-  }
-
-  getE2EEPublicKey(): string | null {
-    return this.e2eeKeypair?.publicKeyB64 ?? null
   }
 
   getE2EEKeypair(): E2EEKeypair | null {
@@ -225,22 +217,9 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     )
   }
 
-  getWebSocketEndpoint = (): string | null =>
-    this.transports.find((t) => t.kind === 'websocket')?.endpoint ?? null
-
-  protected validatePairingOfferPrerequisites(args: {
-    address?: string | null
-    createdByDeviceId?: string
-  }): PairingOfferPrerequisites {
-    return validatePairingOfferPrerequisites(
-      {
-        pairingInitializationFailure: this.pairingInitializationFailure,
-        webSocketEndpoint: this.getWebSocketEndpoint(),
-        deviceRegistry: this.deviceRegistry,
-        e2eePublicKey: this.getE2EEPublicKey()
-      },
-      args
-    )
+  /** Without the web client bundle a browser link would open nothing. */
+  servesWebClient(): boolean {
+    return Boolean(this.webClientRoot)
   }
 
   createPairingOffer(args: {

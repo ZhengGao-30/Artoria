@@ -85,7 +85,7 @@
     "recoverableError": {
       "rootTitle": "Orca 遇到渲染器错误",
       "rootDescription": "应用 shell 无法完成渲染，重试以重新挂载，如果错误仍然存在，请重新启动 Orca",
-      "webTitle": "Orca Web 遇到渲染器错误",
+      "webTitle": "Artoria Web 遇到渲染器错误。",
       "webDescription": "重试 Web 客户端或重新连接到配对的运行时"
     }
   },
@@ -1586,7 +1586,7 @@
       "signInFailedDetail": "浏览器仍然打开了控制台，请在其中登录后继续"
     },
     "mobile": {
-      "teamDisabledRelay": "你的团队已关闭 Orca Relay，请使用局域网"
+      "teamDisabledRelay": "你的团队已关闭云端中继，请使用 HTTPS 隧道或局域网"
     },
     "computerUse": {
       "teamDisabled": "你的团队已关闭“计算机控制”"
@@ -2324,7 +2324,7 @@
         "newLabel": "自定义专家路由",
         "toggleAria": "切换 {{label}}",
         "labelPlaceholder": "路由名称",
-        "modelPlaceholder": "default / neon / opus / deepseek...",
+        "modelPlaceholder": "例如 gemini-4-neon / claude-opus-5-6 / gpt-6.3-astra",
         "whenPlaceholder": "描述适用的场景或条件……",
         "instructionsPlaceholder": "说明产出物、检查项或限制……",
         "noFallback": "无备选",
@@ -2348,7 +2348,7 @@
       "frontDesk": {
         "model": "模型 ID（可选）",
         "effort": "思考强度",
-        "modelPlaceholder": "例如 gemini-2.5-pro / neon / carbon"
+        "modelPlaceholder": "例如 gemini-4-neon / claude-opus-5-6 / gpt-6.3-astra"
       },
       "motionPreview": {
         "title": "前端动效与交互样板间",
@@ -2414,7 +2414,7 @@
     "showStatusBar": "显示状态栏",
     "showTasksButton": "显示任务按钮",
     "showAutomationsButton": "显示自动化按钮",
-    "showMobileButton": "显示 Orca Mobile 按钮",
+    "showMobileButton": "显示星穹远程按钮",
     "showTitlebarAppName": "显示标题栏应用名称",
     "view": "查看",
     "reload": "重新加载",
@@ -2558,28 +2558,28 @@
     },
     "web": {
       "WebConnect": {
-        "b411ec0069": "连接",
-        "2cf9e5a294": "清除已保存的服务器",
+        "b411ec0069": "连接 Artoria 工作台",
+        "2cf9e5a294": "清除已保存的工作台",
         "4a4c017be1": "端点：",
-        "27393856e4": "orca://pair?code=...",
-        "7a566540de": "配对 URL 或代码",
-        "cb4d287238": "服务器名称",
-        "3affe7de3a": "粘贴来自该浏览器可以访问的 Orca 服务器的配对 URL",
-        "e3bcd082ac": "连接到 Orca",
-        "mobileScopeRejected": "此二维码仅授予受限(移动端)访问权限，若要使用完整 Web 应用，请从设置 → 远程 Orca 服务器 → 分享此 Orca 服务器 → 新链接打开浏览器访问链接",
-        "replaceSavedServer": "此链接会连接到与“{{name}}”({{endpoint}}) 不同的服务器。只有在你信任下方端点时才连接",
-        "keepSavedServer": "保留已保存的服务器",
-        "invalidPairingInput": "请输入有效的 Orca 配对 URL 或配对码。",
-        "mixedContentWebSocket": "此 HTTPS 页面无法连接到明文 ws:// Orca 服务器。请通过 HTTP 打开网页客户端，或改用 wss:// 端点配对。"
+        "27393856e4": "artoria://pair?code=...",
+        "7a566540de": "配对直连链接或星钥代码",
+        "cb4d287238": "工作台名称",
+        "3affe7de3a": "粘贴来自桌面端 Artoria 星穹远程连线中心的配对链接或星钥代码。",
+        "e3bcd082ac": "连接到 Artoria",
+        "mobileScopeRejected": "请从桌面端 Artoria 星穹远程连线中心扫码或复制网页直连链接进行连接。",
+        "replaceSavedServer": "此链接指向与“{{name}}”({{endpoint}}) 不同的工作台。请仅在你信任下方端点时连接。",
+        "keepSavedServer": "保留已保存的工作台",
+        "invalidPairingInput": "请输入有效的 Artoria 配对链接或配对码。",
+        "mixedContentWebSocket": "此 HTTPS 页面无法连接到明文 ws:// Artoria 工作台。请通过 HTTP 打开网页客户端，或改用 HTTPS / wss:// 隧道配对。"
       },
       "webPreloadApi": {
         "aiVaultUnavailableForHost": "此执行主机不支持智能体会话历史记录",
         "runtimeEnvironmentManuallyDisconnected": "运行时环境已手动断开连接",
         "loopbackPairingBlocked": "此访问链接会指回此设备",
-        "remotePairingUnreachable": "无法连接 {{endpoint}} 上的 Orca",
+        "remotePairingUnreachable": "无法连接 {{endpoint}} 上的 Artoria",
         "remotePairingInvalidDetails": "此访问链接包含无效的连接信息",
-        "remotePairingSaveFailed": "Orca 已验证主机但无法保存，请检查浏览器存储后重试",
-        "remotePairingRepairUnavailable": "浏览器中无法重新配对。请再次将此浏览器与服务器配对"
+        "remotePairingSaveFailed": "Artoria 已验证主机但无法保存，请检查浏览器存储后重试",
+        "remotePairingRepairUnavailable": "浏览器中无法重新配对。请再次将此浏览器与工作台配对"
       },
       "web": {
         "preload": {
@@ -8127,7 +8127,7 @@
         },
         "SidebarNav": {
           "c86d83b5c3": "新功能",
-          "1b5c41caee": "Orca 手机端",
+          "1b5c41caee": "星穹远程",
           "f323383e9a": "自动化",
           "e7ad3c540d": "打开 Jira 任务",
           "c39ab10000": "打开 Linear 任务",
@@ -10263,15 +10263,15 @@
           "5f539ff331": "配对设备"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "Apple Store",
-          "e7a3ae8c4e": "移动端",
-          "174f4a3c6d": "用手机控制终端和智能体",
-          "682293cadf": "在左侧边栏顶部显示 Orca 手机端按钮",
-          "d4f2b65f30": "在边栏中显示 Orca 手机端 快捷入口",
-          "installIntro": "从",
-          "installOutro": " 安装 Orca Mobile，然后在下方配对",
-          "androidApkLabel": "Android APK",
-          "49089c92b3": "显示 Orca 手机端按钮"
+          "b5a2ed83ff": "浏览器直连",
+          "e7a3ae8c4e": "Artoria Remote · 星穹远程",
+          "174f4a3c6d": "免安装 App，手机或远程浏览器扫码直连，全程 X25519 端到端加密",
+          "682293cadf": "在左侧星图栏顶部显示星穹远程快捷按钮",
+          "d4f2b65f30": "在侧边栏中显示星穹远程快捷入口",
+          "installIntro": "通过",
+          "installOutro": " 扫码即用",
+          "androidApkLabel": "移动浏览器",
+          "49089c92b3": "显示星穹远程按钮"
         },
         "NotificationsPane": {
           "2772d2f257": "当触发工作树已经可见时跳过通知",
@@ -12545,7 +12545,7 @@
               "6cf5f54ce1": "按钮",
               "648eeada79": "隐藏",
               "ac79fe4a04": "显示",
-              "b305668a18": "显示 Orca Mobile 按钮"
+              "b305668a18": "显示星穹远程按钮"
             }
           }
         },
@@ -17892,7 +17892,11 @@
           "defaultDeviceName": "一台设备",
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} 已通过 Tailnet 连接。",
-          "okay": "知道了"
+          "okay": "知道了",
+          "tunnelBadge": "公网隧道",
+          "unknownOriginBadge": "来源不明",
+          "pairedTunnelBody": "{{deviceName}} 已通过公网隧道连接。如果这不是你预期的连接，请撤销访问权限。",
+          "pairedUnknownOriginBody": "{{deviceName}} 在公网隧道运行期间连接。Artoria 无法判断它来自公网隧道还是本机。如果这不是你预期的连接，请撤销访问权限。"
         }
       },
       "gitlab": {
@@ -27932,7 +27936,7 @@
       "sectionTitle": "Gemini CLI",
       "sectionDescription": "管理多个彼此隔离的 Gemini CLI Google 账户，并支持 OAuth 额度查看与自动分流。",
       "accountsTitle": "Gemini CLI 账户",
-      "accountsDescription": "每个保存的账户都有独立的 GEMINI_CLI_HOME 目录。并行开启多个 Gemini 对话和后台 worker 时会自动分配到不同账户。",
+      "accountsDescription": "每个保存的账户都有独立的 GEMINI_CLI_HOME 目录。同时运行的 Gemini worker 会分散到不同账户。聊天使用你选中的账户。",
       "addPrivateWindow": "添加账户（无痕窗口）",
       "saveCurrent": "保存当前登录",
       "refreshQuota": "刷新 Gemini 额度",
@@ -28016,15 +28020,22 @@
     },
     "usageRead": {
       "reading": "正在读取用量…",
-      "failed": "Orca 无法读取此账号的用量",
+      "failed": "Artoria 无法读取此账号的用量",
       "signInHold": "请重新登录此账号以读取其用量",
       "unsupportedSignIn": "仅 Google 登录会显示用量",
       "oldAgy": "请更新 agy 以读取此账号的用量",
-      "notReadInactive": "此账号处于活跃状态时更新"
+      "notReadInactive": "此账号处于活跃状态时更新",
+      "waitingRun": "待运行刷新",
+      "waitingRunDetail": "此账号目前空闲，下次用它运行 Claude 时会自动刷新用量。"
+    },
+    "usageSlot": {
+      "reading": "读取中…",
+      "waitingRun": "待刷新",
+      "signIn": "需登录"
     },
     "dispatch": {
       "title": "按额度分配启动",
-      "description": "并行发起的新聊天、终端、编排 worker 与自动化任务，会自动分配到各提供商剩余额度最多且负载最低的已保存账户；已达上限、暂停或退出登录的账户会被跳过。",
+      "description": "新启动的编排 worker、智能体终端，以及在终端中运行的自动化任务，会使用各提供商剩余额度最多的已保存账户；同时运行的 worker 会分散到不同账户。已达上限、暂停或退出登录的账户会被跳过。聊天使用你选中的账户。",
       "providerDescription": "每个账户的剩余额度。为账户加星标后，只要它还有额度就优先使用。",
       "prefer": "优先使用此账户",
       "unprefer": "取消优先使用此账户",
@@ -34620,6 +34631,7 @@
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
     "dshProduct": "DeepSeek Harness",
+    "geminiProduct": "Gemini CLI",
     "commandCopied": "命令已复制",
     "commandNotCopied": "无法复制命令",
     "copyCommand": "复制",
@@ -35015,7 +35027,7 @@
   },
   "web": {
     "runtime": {
-      "pairServerFirst": "请先将此网页客户端与 Orca 服务器配对。"
+      "pairServerFirst": "请先将此网页客户端与 Artoria 工作台配对。"
     }
   },
   "relayedWsl": {
@@ -35092,6 +35104,164 @@
     }
   },
   "artoria": {
+    "brand": {
+      "name": "Artoria"
+    },
+    "remote": {
+      "skyButton": "Artoria Remote · 星穹远程",
+      "hubTitle": "Artoria 星穹远程连线中心",
+      "hubSubtitle": "扫码即可把指挥舱带在身边",
+      "openHubFromSettings": "打开 Artoria 星穹远程连线中心",
+      "settingsOverviewBody": "无需从应用商店安装任何 App 或 APK。支持通过公网 HTTPS 隧道、局域网直连或 Tailscale 使用手机 Safari / Chrome 扫码即用。",
+      "tunnelError": {
+        "localPort": "Artoria 没有在监听本机端口，隧道没有可连接的目标。请重启 Artoria 后再试。",
+        "unsupportedPlatform": "Artoria 无法为此系统下载 cloudflared。请自行安装 cloudflared 后再试。",
+        "downloadFailed": "无法下载 cloudflared。请检查网络或代理后再试。",
+        "downloadMismatch": "下载到的 cloudflared 与预期文件不一致，Artoria 没有安装或运行它。",
+        "installFailed": "无法在本机保存 cloudflared。请检查磁盘空间后再试。",
+        "extractFailed": "无法解压 cloudflared。请运行“brew install cloudflared”后再试。",
+        "launchFailed": "无法启动 cloudflared。",
+        "startupTimeout": "Cloudflare 没有及时分配隧道地址，请重试。",
+        "rateLimited": "Cloudflare 正在限制新建隧道，请过几分钟再试。",
+        "edgeUnreachable": "cloudflared 连不上 Cloudflare。请检查网络或代理后再试。",
+        "exited": "cloudflared 意外退出，隧道已不再运行。",
+        "stopFailed": "无法关闭隧道。它可能仍在运行，已发出的链接可能仍然有效。请重试，或在系统的任务管理器中结束 cloudflared。"
+      },
+      "linkError": {
+        "noWebClient": "此版本的 Artoria 缺少网页客户端，因此没有生成链接。",
+        "tunnelNotRunning": "公网隧道没有运行，因此没有生成链接。",
+        "portNotOpened": "Artoria 无法向网络开放端口，因此没有生成链接。",
+        "invalidAddress": "此地址无法用于生成链接，请检查后再试。",
+        "notSaved": "Artoria 无法在本机保存链接，请检查数据目录是否可写。",
+        "failed": "无法生成链接。请检查地址或隧道后再试。",
+        "refreshFailed": "{{reason}}链接没有刷新，之前的链接可能仍然有效。"
+      },
+      "linkReplaced": "已生成新链接。此前在这里生成且从未使用的链接已失效；已连接的设备在下方吊销之前仍可访问。",
+      "tunnelStartFailed": "无法启动公网隧道。",
+      "tunnelStopFailed": "Artoria 无法确认隧道已关闭，它可能仍在运行。",
+      "devicesOutdated": "设备列表未能更新。这里显示的是上次成功读取的列表，可能缺少设备。",
+      "devicesUnreadable": "无法读取设备列表。可能仍有设备可以访问。",
+      "devicesPartlyUnread": "设备列表有一部分无法读取，因此未能更新。这里缺少的设备可能仍可访问。",
+      "retryDevicesBtn": "重试",
+      "devicesLoading": "正在读取设备列表…",
+      "networkConsent": {
+        "port": "这会在本机的所有网络接口上开放 Artoria 的端口，不只是你选择的地址，直到你退出 Artoria 为止。如果有设备以此方式配对，之后每次启动 Artoria 都会再次开放端口，直到你在下方列表中吊销所有以此方式配对的设备。",
+        "control": "任何拿到链接的人都能完全控制这台电脑。",
+        "button": "开放端口并生成链接"
+      },
+      "useAddressBtn": "使用此地址",
+      "linkAddress": "链接将使用 {{address}}",
+      "noLinkShown": "当前未显示链接",
+      "statusTunnelMayRun": "隧道可能仍在运行",
+      "statusTunnelStopping": "正在关闭隧道",
+      "tunnelStopFailedPrompt": "隧道未能关闭，请先重试关闭。",
+      "tunnelStoppingHeading": "正在关闭公网隧道…",
+      "refreshLinkPrompt": "刷新二维码即可获取新链接。",
+      "createLinkPrompt": "选择地址后，在上方生成链接。",
+      "linkInUse": "使用中，吊销后失效",
+      "linkUnused": "尚未使用",
+      "linkExpired": "已过期。已连接的设备在下方吊销之前仍可访问。",
+      "linkEnded": "此链接已失效",
+      "tunnelMayRunHeading": "公网隧道可能仍在运行",
+      "retryStopTunnelBtn": "重试关闭",
+      "authorizedCount": "{{count}} 台已授权",
+      "authorizedDevicesTitle": "已授权设备与活跃会话",
+      "awaitingFirstConnect": "待首次连线",
+      "awaitingTunnelUrl": "等待公网 HTTPS 隧道启动…",
+      "closeHub": "关闭 Artoria 星穹远程连线中心",
+      "configureInSettingsToast": "可在 设置 › 星穹远程 中随时重新开启侧栏入口。",
+      "connectionModesLabel": "远程连接方式",
+      "copyArtoriaCode": "复制配对码 (artoria://)",
+      "copyFailed": "复制失败，请手动复制链接",
+      "copyWebLink": "复制网页直连链接",
+      "customDomainLabel": "自定义域名或组网 IP",
+      "customDomainPlaceholder": "输入 https://artoria.example.com 或 100.x.y.z…",
+      "desktopCap": "桌面端连线中枢",
+      "desktopSubcap": "免装 App · 手机浏览器扫码即连 Artoria 工作台",
+      "deviceRevokeFailed": "吊销设备失败，请重试",
+      "deviceRevoked": "已断开 {{name}} 并吊销访问星钥",
+      "directPortalTitle": "网页直连传送门 · 免装 App",
+      "downloadingPctBtn": "下载组件 {{pct}}%",
+      "downloadingTunnel": "正在下载安全隧道组件 {{pct}}%…",
+      "firstDownloadNote": "首次使用正在自动获取官方 cloudflared 安全隧道客户端 ({{pct}}%)…",
+      "generatingQr": "正在签发星钥…",
+      "hideSidebarBtn": "隐藏侧栏入口",
+      "keyTtl": "星钥有效",
+      "lanDesc": "手机与电脑处于同一局域网时延迟最低（约 2~5 ms），无需经过任何外网节点。",
+      "lanHeading": "选择局域网网卡 (Wi‑Fi / 以太网)",
+      "lastSeenLabel": "活跃",
+      "legacyE2ee": "旧版加密",
+      "noAuthorizedDevices": "暂无已配对的手机或远程浏览器 · 扫码后设备将实时显示在此处，随时可一键吊销",
+      "noLanInterfaces": "未检测到可用局域网网卡，请检查 Wi‑Fi 或网络连接。",
+      "pairedAtLabel": "配对",
+      "pairingCodeCopied": "配对码 (artoria://) 已复制",
+      "preview": {
+        "aiMsg": "收到。Claude 已更新配置，Gemini 正在核对基线表。执行前请确认：",
+        "approveBtn": "批准执行",
+        "approvedBtn": "已批准 ✓",
+        "approvedTitle": "已批准 · 正在执行",
+        "ariaLabel": "Artoria 星穹移动指挥舱预览",
+        "badge": "移动 Web 实时交互预览",
+        "bayCustom": "自定义舱 ·「星穹评审团」多专员编队待命",
+        "bayEngineering": "工程舱 · 前台 AI 已就绪，正在守护主干分支",
+        "bayGroup": "三舱切换",
+        "bayResearch": "科研舱 · 前台 AI 已就绪，正在跟进论文实验复现",
+        "bottomNav": "移动指挥舱导航",
+        "customBay": "自定义",
+        "dutyHeader": "星穹值班室 · 2 位专员实时执勤中",
+        "subtitle": "Artoria 星穹移动指挥舱",
+        "userMsg": "把 ablation 第 3 组重新跑一遍，学习率换成 3e-4。",
+        "viewDutyBtn": "查看值班室",
+        "waitApproval": "等待你的远程批准",
+        "wsNote": "项目与工作树 · 轻点即可无缝切换"
+      },
+      "pwaAndroidHint": "用 Chrome 扫描二维码 · 添加到主屏幕",
+      "pwaIosHint": "用 Safari 扫描二维码 · 添加到主屏幕",
+      "qrAlt": "Artoria 星穹远程配对二维码",
+      "refreshNics": "刷新网卡",
+      "refreshQr": "刷新二维码",
+      "revokeDeviceBtn": "断开并吊销",
+      "scanInstruction": "手机相机 / Safari / Chrome 扫码即用 · X25519 端到端加密 · 支持添加到主屏幕全屏运行",
+      "showSidebarBtn": "固定到侧栏",
+      "sidebarPinHint": "切换左侧星图栏快捷入口（也可在设置 › 星穹远程中调整）",
+      "startTunnelBtn": "一键启动 HTTPS 隧道",
+      "startTunnelCta": "开启公网隧道",
+      "startingBtn": "正在建立隧道…",
+      "startingTunnel": "正在建立 HTTPS 边缘隧道…",
+      "statusLanReady": "局域网直连就绪",
+      "statusTailscaleReady": "组网 / 自定义域名模式",
+      "statusTunnelDownloading": "下载隧道组件中",
+      "statusTunnelIdle": "公网隧道待命",
+      "statusTunnelLive": "HTTPS 隧道已连通",
+      "statusTunnelStarting": "正在连接边缘节点",
+      "stopTunnelBtn": "关闭隧道",
+      "tabLan": "📶 局域网直连",
+      "tabTailscale": "🛡️ Tailscale / 自定义域名",
+      "tabTunnel": "🌐 公网随行 (HTTPS 隧道)",
+      "tailscaleDesc": "自动识别 100.x.y.z / WireGuard 虚拟网卡，也支持填入自定义 HTTPS 域名或公网 IP。",
+      "tailscaleHeading": "Tailscale 组网地址或自定义反向代理域名",
+      "tunnelActiveHeading": "公网 HTTPS 隧道运行中",
+      "tunnelDesc": "基于 Cloudflare Quick Tunnel 建立加密 HTTPS 入口，载荷全程受本地 X25519 端到端密钥保护。",
+      "tunnelPrompt": "开启公网隧道后自动签发扫码直连二维码",
+      "tunnelTitle": "免公网 IP · 4G/5G 与任意 Wi‑Fi 均可直连",
+      "webUrlCopied": "网页直连链接已复制到剪贴板",
+      "linkUsedUp": "已使用过。请刷新以获取新链接。",
+      "plainHttpBadge": "非 https",
+      "plainHttpWarning": "此地址使用普通 http，同一网络中的人可能篡改网页并盗用链接。请只在你信任的网络中使用此链接；其他网络请使用公网隧道，它使用 https。"
+    },
+    "mobileDeck": {
+      "navLabel": "Artoria 星穹移动指挥舱导航",
+      "keyCopiedFallback": "当前无活跃终端，控制序列 {{key}} 已复制",
+      "terminalKeysLabel": "终端快捷控制键",
+      "newTerminalBtn": "新建终端",
+      "selectWorkspace": "选择工作区",
+      "tabChat": "对话",
+      "tabDuty": "值班室",
+      "tabTerminal": "终端",
+      "tabWorkspaces": "工作区",
+      "switchDesktop": "⇄ 切换完整桌面三栏视图",
+      "returnMobile": "📱 返回移动指挥舱"
+    },
     "wp4": {
       "appearance": {
         "anime": "二次元与动效",
@@ -35421,6 +35591,7 @@
       "agent": "智能体",
       "model": "子模型",
       "defaultModel": "默认子模型 (Auto)",
+      "customModelPlaceholder": "例如 claude-opus-5-6 / gemini-4-neon",
       "effort": "思考强度"
     },
     "manual": {
@@ -35452,6 +35623,20 @@
     }
   },
   "dutyDesk": {
+    "liveCrew": {
+      "title": "实时协作实况",
+      "empty": "当前暂无运行中的 Agent，在聊天里提需求或点下方分工「派发」即可看到实时进度。",
+      "working": "干活中",
+      "waiting": "等你确认",
+      "idle": "待命中",
+      "childRunning": "执行中",
+      "childDone": "已完成",
+      "worker": "后台专家",
+      "frontDesk": "前台主控",
+      "session": "协作会话",
+      "standbyDetail": "待命中，等待新指令",
+      "parallelAccounts": "{{n}} 账号并发中"
+    },
     "modeFormation": {
       "aiAssist": "AI 调分工",
       "editInWorkshop": "在工坊中编辑",

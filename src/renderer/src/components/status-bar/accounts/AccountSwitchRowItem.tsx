@@ -1,11 +1,13 @@
 import { Check } from 'lucide-react'
 import React from 'react'
+import { Badge } from '@/components/ui/badge'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 
 export function AccountSwitchRowItem({
   label,
+  slotLabel,
   detail,
   active,
   children,
@@ -14,6 +16,8 @@ export function AccountSwitchRowItem({
   ...props
 }: Omit<React.ComponentProps<typeof DropdownMenuItem>, 'children'> & {
   label: string
+  /** The account's number on this device, matching the usage strip and the Duty Desk. */
+  slotLabel?: string
   /** Secondary line, e.g. workspace or the ID that tells same-email accounts apart. */
   detail?: string | null
   active: boolean
@@ -48,7 +52,14 @@ export function AccountSwitchRowItem({
           ) : null}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate">{label}</span>
+          <span className="flex min-w-0 items-center gap-1.5">
+            {slotLabel ? (
+              <Badge variant="referenceLabel" data-account-slot={slotLabel}>
+                {slotLabel}
+              </Badge>
+            ) : null}
+            <span className="truncate">{label}</span>
+          </span>
           {detail ? (
             <span className="truncate text-2xs text-muted-foreground">{detail}</span>
           ) : null}

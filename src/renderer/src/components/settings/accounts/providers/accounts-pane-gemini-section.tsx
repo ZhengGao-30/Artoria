@@ -8,14 +8,6 @@ import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtim
 import { Label } from '../../../ui/label'
 import { Switch } from '../../../ui/switch'
 import { Button } from '../../../ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '../../../ui/dialog'
 import { useAppStore } from '../../../../store'
 import { AgentIcon } from '../../../agent/icons/AgentIcon'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
@@ -23,6 +15,7 @@ import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { AccountCard, AccountCardPlaceholder, AccountCardTag } from '../account-card'
 import { AccountRowActionButton, SavedAccountList } from '../provider-account-list'
 import type { AccountsPaneSectionModel } from '../accounts-pane-types'
+import { GeminiAccountRemoveDialog } from './GeminiAccountRemoveDialog'
 
 type DataSnapshot = { gemini?: ManagedDataAccountsState }
 type GeminiQuotaEntry = {
@@ -175,7 +168,7 @@ function GeminiManagedAccountsManager({
           <p className="text-xs text-muted-foreground">
             {t(
               'accounts.gemini.accountsDescription',
-              'Each saved account gets an isolated GEMINI_CLI_HOME directory. Parallel Gemini tabs and workers automatically distribute across saved accounts.'
+              'Each saved account gets an isolated GEMINI_CLI_HOME directory. Gemini workers running at the same time are spread across saved accounts. Chats use the account you selected.'
             )}
           </p>
         </div>
@@ -309,45 +302,11 @@ function GeminiManagedAccountsManager({
           />
         </div>
       ) : null}
-      <Dialog
-        open={removeId !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setRemoveId(null)
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {t('accounts.managedData.removeTitle', 'Remove managed account?')}
-            </DialogTitle>
-            <DialogDescription>
-              {t(
-                'accounts.managedData.removeDescription',
-                'Stop agents using this profile first. Removal deletes its saved credentials and conversation data. Your system login stays unchanged.'
-              )}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRemoveId(null)}>
-              {t('accounts.managedData.cancel', 'Cancel')}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                const id = removeId
-                setRemoveId(null)
-                if (id) {
-                  void mutate('remove', id)
-                }
-              }}
-            >
-              {t('accounts.managedData.remove', 'Remove')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <GeminiAccountRemoveDialog
+        accountId={removeId}
+        onClose={() => setRemoveId(null)}
+        onRemove={(id) => void mutate('remove', id)}
+      />
     </div>
   )
 }

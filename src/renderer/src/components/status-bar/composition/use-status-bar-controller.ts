@@ -42,6 +42,11 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
   const settings = useAppStore((s) => s.settings)
   const refreshRateLimits = useAppStore((s) => s.refreshRateLimits)
   const refreshProviderUsage = useAppStore((s) => s.refreshProviderUsage)
+  const fetchInactiveClaudeAccountUsage = useAppStore((s) => s.fetchInactiveClaudeAccountUsage)
+  const fetchInactiveCodexAccountUsage = useAppStore((s) => s.fetchInactiveCodexAccountUsage)
+  const fetchInactiveAntigravityAccountUsage = useAppStore(
+    (s) => s.fetchInactiveAntigravityAccountUsage
+  )
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
   const openSettingsPage = useAppStore((s) => s.openSettingsPage)
   const usagePercentageDisplay = normalizeUsagePercentageDisplay(
@@ -257,6 +262,12 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     if (nextOpen) {
       usageMenuFocusHandoff.reset()
       recordFeatureInteraction('usage-tracking')
+      // Why local only: a remote owner's saved accounts are read by that host.
+      if (!remoteOwned) {
+        void fetchInactiveClaudeAccountUsage(false, false)
+        void fetchInactiveCodexAccountUsage(false)
+        void fetchInactiveAntigravityAccountUsage(false)
+      }
     }
     setUsageMenuOpen(nextOpen)
   }

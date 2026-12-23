@@ -88,10 +88,11 @@ export class DeviceRegistry extends DeviceRegistrySightings {
       scope,
       options.offerTtlMs,
       grants,
-      options.createdByDeviceId
+      options.createdByDeviceId,
+      pairingReach
     )
     if (existing) {
-      // Widen advertised reach, never narrow it and break an off-host link already handed out.
+      // Widen Relay reach, never narrow it and break an off-host link already handed out.
       const widen = pairingReach === 'network' && existing.pairingReach !== 'network'
       // Removed on disk meanwhile: mint a fresh offer rather than hand out a revoked one.
       const offered = widen ? this.setPairingReach(existing, 'network') : existing
@@ -163,33 +164,21 @@ export class DeviceRegistry extends DeviceRegistrySightings {
     })
   }
 
-  removeDevice(deviceId: string): boolean {
-    return this.removeDevices(new Set([deviceId]))
-  }
-
-  removeDevices(deviceIds: ReadonlySet<string>): boolean {
-    this.dropSessionTokens(deviceIds)
-    const nextDevices = this.devices.filter((device) => !deviceIds.has(device.deviceId))
-    if (nextDevices.length === this.devices.length) {
-      return false
-    }
-    this.devices = this.save(nextDevices)
-    return true
-  }
-
   /** The offer re-advertisement under `offerTtlMs` would reuse (only when its token is still in memory). */
   getPendingDevice(
     scope: DeviceScope = 'mobile',
     offerTtlMs?: number,
     grants: readonly RuntimeDeviceGrant[] = [],
-    createdByDeviceId?: string
+    createdByDeviceId?: string,
+    pairingReach?: RuntimePairingReach
   ): TokenDeviceEntry | null {
     this.adoptExternalEdits({ fresh: true })
     return reusablePairingOffer(
       this.pendingOffersWithSessionTokens(this.listPendingDevices(scope)),
       validGrants(grants, scope) ?? [],
       offerTtlMs,
-      createdByDeviceId
+      createdByDeviceId,
+      pairingReach
     )
   }
 

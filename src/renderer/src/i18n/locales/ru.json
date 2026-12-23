@@ -29042,11 +29042,18 @@
     },
     "usageRead": {
       "reading": "Чтение использования…",
-      "failed": "Orca не удалось прочитать использование этого аккаунта",
+      "failed": "Artoria не удалось прочитать использование этого аккаунта",
       "signInHold": "Войдите в этот аккаунт снова, чтобы прочитать использование",
       "unsupportedSignIn": "Использование показывается только для входа через Google",
       "oldAgy": "Обновите agy, чтобы прочитать использование этого аккаунта",
-      "notReadInactive": "Обновляется, когда этот аккаунт активен"
+      "notReadInactive": "Обновляется, когда этот аккаунт активен",
+      "waitingRun": "Обновится при следующем запуске",
+      "waitingRunDetail": "Этот аккаунт простаивает. Данные об использовании обновятся при следующем запуске Claude с ним."
+    },
+    "usageSlot": {
+      "reading": "Чтение…",
+      "waitingRun": "Ожидание",
+      "signIn": "Войти"
     }
   },
   "fileSearch": {
@@ -35550,6 +35557,7 @@
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
     "dshProduct": "DeepSeek Harness",
+    "geminiProduct": "Gemini CLI",
     "commandCopied": "Команда скопирована",
     "commandNotCopied": "Не удалось скопировать команду",
     "copyCommand": "Копировать",

@@ -473,7 +473,7 @@ describe('TUI native chat model catalog enrichment', () => {
     unsubscribeRemounted()
   })
 
-  it('keeps non-expiring agents (Claude) settled once loaded, while still waiting on cold listingInProgress', async () => {
+  it('waits on a cold Claude listingInProgress, then re-reads once its server-side listing expires', async () => {
     const context = localContext()
     mockCallStructuredAgentSession
       .mockResolvedValueOnce({
@@ -484,6 +484,14 @@ describe('TUI native chat model catalog enrichment', () => {
         origin: 'probe',
         fetchedAt: Date.now(),
         models: [modelRow('claude-sonnet-4-6', 'Sonnet 4.6', true)]
+      } satisfies AgentSessionModelCatalogResult)
+      .mockResolvedValueOnce({
+        origin: 'probe',
+        fetchedAt: Date.now(),
+        models: [
+          modelRow('claude-opus-5-6', 'Opus 5.6', true),
+          modelRow('claude-sonnet-4-6', 'Sonnet 4.6')
+        ]
       } satisfies AgentSessionModelCatalogResult)
 
     ensureNativeChatModelEnrichment({
@@ -505,8 +513,8 @@ describe('TUI native chat model catalog enrichment', () => {
       readNativeChatEnrichedModels('claude', LOCAL_COMMIT_MESSAGE_HOST_KEY)?.map((m) => m.id)
     ).toEqual(['claude-sonnet-4-6'])
 
-    // Even after 15m+ and with refreshOnDemand, non-expiring Claude never re-reads.
-    vi.advanceTimersByTime(EXPIRING_AGENT_MODEL_LISTING_TTL_MS * 2)
+    // Claude's account rolls out models server-side, so an expired listing reads again.
+    vi.advanceTimersByTime(EXPIRING_AGENT_MODEL_LISTING_TTL_MS)
     ensureNativeChatModelEnrichment({
       agent: 'claude',
       hostKey: LOCAL_COMMIT_MESSAGE_HOST_KEY,
@@ -521,7 +529,10 @@ describe('TUI native chat model catalog enrichment', () => {
         )
     })
     await flushMicrotasks()
-    expect(mockCallStructuredAgentSession).toHaveBeenCalledTimes(2)
+    expect(mockCallStructuredAgentSession).toHaveBeenCalledTimes(3)
+    expect(
+      readNativeChatEnrichedModels('claude', LOCAL_COMMIT_MESSAGE_HOST_KEY)?.map((m) => m.id)
+    ).toEqual(['claude-opus-5-6', 'claude-sonnet-4-6'])
   })
 
   it('never re-probes SSH, WSL, paired remote, or custom-command hosts on picker open or expiry', async () => {

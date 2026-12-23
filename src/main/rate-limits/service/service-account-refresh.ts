@@ -28,17 +28,21 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
   }
 
   async refresh(
-    displayedAccounts: readonly RuntimeTargetUsageProvider[] = []
+    displayedAccounts: readonly RuntimeTargetUsageProvider[] = [],
+    /** Reads the unselected Claude accounts past Retry-After and the rejected-token hold too. */
+    forceUnselectedClaude = false
   ): Promise<RateLimitState> {
     // User refresh must bypass recent poll/focus throttles.
-    const refreshClaude =
-      displayedAccounts.includes('claude') && !this.isProviderUsageEnabled('claude')
-    const refreshCodex =
-      displayedAccounts.includes('codex') && !this.isProviderUsageEnabled('codex')
+    const shownDisabled = (provider: 'claude' | 'codex') =>
+      displayedAccounts.includes(provider) && !this.isProviderUsageEnabled(provider)
     await Promise.all([
       this.fetchAll({ force: true }),
-      refreshClaude && this.fetchClaudeOnly({ force: true, allowDisabled: true }),
-      refreshCodex && this.fetchCodexOnly({ force: true, allowDisabled: true })
+      shownDisabled('claude') && this.fetchClaudeOnly({ force: true, allowDisabled: true }),
+      shownDisabled('codex') && this.fetchCodexOnly({ force: true, allowDisabled: true }),
+      // Why caught: one saved account's failed read must not fail the whole refresh.
+      this.fetchInactiveClaudeAccountsOnOpen(false, forceUnselectedClaude, true).catch(() => {}),
+      this.fetchInactiveCodexAccountsOnOpen(true).catch(() => {}),
+      this.fetchInactiveAntigravityAccountsOnOpen(true).catch(() => {})
     ])
     return this.getState()
   }
@@ -215,8 +219,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     // Preserve inactive debounce: probing every live credential home on each switch risks rotating tokens.
     // Clear active usage immediately so outgoing figures cannot appear under the new account.
     this.updateState({ ...this.state, codex: this.withFetchingStatus(null, 'codex') })
-    await this.fetchCodexOnly({ force: true })
-    return this.getState()
+    return this.refreshAndRead(this.fetchCodexOnly({ force: true }))
   }
 
   async refreshCodexForTarget(
@@ -312,8 +315,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
       return this.getState()
     }
     this.updateState({ ...this.state, claude: this.withFetchingStatus(null, 'claude') })
-    await this.fetchClaudeOnly({ force: true })
-    return this.getState()
+    return this.refreshAndRead(this.fetchClaudeOnly({ force: true }))
   }
 
   async refreshClaudeForTarget(

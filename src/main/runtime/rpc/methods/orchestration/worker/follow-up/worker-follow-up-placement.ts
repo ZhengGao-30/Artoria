@@ -18,6 +18,12 @@ import type {
   RetainedWorkerAuthority,
   RetainedWorkerTerminal
 } from '../../../../../orchestration/db/worker-terminal/worker-terminal-transfer'
+import { CLAUDE_PROFILE_MISSING_MESSAGE } from '../../../../../../../shared/agent-accounts/claude/claude-profile-routing'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../../shared/execution-host/execution-host'
+import {
+  claudeWorkerTerminalAccount,
+  countResumedWorker
+} from '../../../../../../providers/accounts/worker-terminal-account'
 import type { RunningStructuredSession } from '../../../../../orchestration/addressing/session-lineage/structured-session-lineage'
 
 /** What a follow-up continues, and for a closed worker how it comes back once the follow-up holds its Dispatch. */
@@ -55,30 +61,56 @@ export type ReopenedWorker = {
   authority?: { paneKey: string; processIncarnation: string; hostScope: string }
   /** A reopened chat's saved model and effort, which its next turn runs on. */
   chatOptions?: Readonly<Record<string, string>>
+  /** The account a resumed Claude terminal was started on, as its worker's row saves it. */
+  launchAccountId?: string | null
 }
 
-/** Resume a closed terminal worker's conversation in a new background tab; never a shell. Null: start a fresh agent. */
+/** Resume a closed terminal worker's conversation in a new background tab; never a shell. Null: start a fresh agent.
+ *  `removedAccount`: only a worker with no work due may come back on the selected account instead. */
 export async function reopenWorkerTerminal(
   runtime: Pick<OrcaRuntimeService, 'resumeAgentSessionInWorkspace'>,
   worktreeId: string,
-  session: WorkerResumeSession,
+  { launchAccountId, ...session }: WorkerResumeSession,
   dispatchId: string,
-  launchPreferences?: AgentLaunchPreferences
+  launchPreferences?: AgentLaunchPreferences,
+  removedAccount: 'refuse' | 'follow-selection' = 'refuse'
 ): Promise<ReopenedWorker | null> {
-  const resumed = await runtime.resumeAgentSessionInWorkspace(worktreeId, {
-    ...session,
-    // Why always a recipe: without its own note the worker resumes unrecorded, never with another pane's.
-    launchConfig: resolveResumeLaunchRecipe(
-      session.launchConfig,
-      session.agent,
-      session.providerSession
-    ),
-    ...(launchPreferences ? { launchPreferences } : {}),
-    // A retry of this follow-up reconciles the pane it may have started.
-    mutationId: dispatchId
-  })
+  // A remote worker's folder names a login of its own machine.
+  const own =
+    session.captureHostId === LOCAL_EXECUTION_HOST_ID
+      ? claudeWorkerTerminalAccount(session.agent, session.providerSession, launchAccountId)
+      : null
+  if (own === 'removed' && removedAccount === 'refuse') {
+    throw new OrchestrationError('worker_reopen_failed', CLAUDE_PROFILE_MISSING_MESSAGE)
+  }
+  const account = own === 'removed' ? null : own
+  const settleCount = countResumedWorker(account)
+  const resumed = await runtime
+    .resumeAgentSessionInWorkspace(worktreeId, {
+      ...session,
+      ...(account ? { accountEnv: account.env } : {}),
+      // Why always a recipe: without its own note the worker resumes unrecorded, never with another pane's.
+      launchConfig: resolveResumeLaunchRecipe(
+        session.launchConfig,
+        session.agent,
+        session.providerSession
+      ),
+      ...(launchPreferences ? { launchPreferences } : {}),
+      // A retry of this follow-up reconciles the pane it may have started.
+      mutationId: dispatchId
+    })
+    .catch((error: unknown) => {
+      settleCount(undefined)
+      throw error
+    })
+  settleCount(resumed.ok ? resumed.handle : undefined)
   if (resumed.ok) {
-    return { handle: resumed.handle, chat: false, userOpened: false }
+    return {
+      handle: resumed.handle,
+      chat: false,
+      userOpened: false,
+      ...(account ? { launchAccountId: account.accountId } : {})
+    }
   }
   switch (resumed.reason) {
     case 'window_owns_wake':

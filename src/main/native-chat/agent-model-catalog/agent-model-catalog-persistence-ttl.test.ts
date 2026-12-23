@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { agentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
+import { EXPIRING_AGENT_MODEL_LISTING_TTL_MS } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { resolveHiddenProbeCwd } from '../../lib/hidden-probe-cwd'
 import { agentSessionRecordFixture } from '../testing/agent-session-record-test-fixture'
 import {
@@ -109,7 +110,7 @@ it('rechecks a catalog after a probe dies before settlement or reports an unavai
 })
 
 function createHarness(options: {
-  agent: 'claude' | 'codex' | 'antigravity'
+  agent: 'claude' | 'codex' | 'antigravity' | 'grok'
   now: () => number
   persistenceTtlMs?: number
   inputStamp?: () => string | undefined
@@ -188,7 +189,7 @@ it('fresh persisted entry with matching inputStamp skips dueEntries and prewarm 
   expect(first.runs).toHaveLength(1)
   await first.store.flushPersistence()
 
-  clock.now += AGENT_MODEL_CATALOG_PERSISTENCE_TTL_MS - 1
+  clock.now += EXPIRING_AGENT_MODEL_LISTING_TTL_MS - 1
   const second = createHarness({
     agent: 'claude',
     now: () => clock.now,
@@ -455,14 +456,16 @@ it('preserves configured model, effort, and declaredDefaultEffort for Claude and
   }
 })
 
+// Grok's listing never expires on the clock, so only the persistence TTL renews it.
 it('renews persisted verification after half the TTL despite frequent unchanged discovery', async () => {
   const dir = await createTempStateDir()
   const clock = { now: 1_000_000 }
 
   const first = createHarness({
-    agent: 'claude',
+    agent: 'grok',
     now: () => clock.now,
-    inputStamp: () => 'stamp-v1'
+    inputStamp: () => 'stamp-v1',
+    complete: () => true
   })
   await first.store.attachPersistence(openTestPersistence(dir))
   await first.service.prewarm()
@@ -477,7 +480,7 @@ it('renews persisted verification after half the TTL despite frequent unchanged 
   } as const
   for (let elapsed = 1; elapsed <= 3; elapsed += 1) {
     clock.now += hour
-    await first.store.refresh(first.fingerprint, 'claude', async (_targets, _owner, publish) => {
+    await first.store.refresh(first.fingerprint, 'grok', async (_targets, _owner, publish) => {
       publish?.(success, true)
       await first.store.flushPersistence()
       return success
@@ -492,9 +495,10 @@ it('renews persisted verification after half the TTL despite frequent unchanged 
 
   clock.now += 4 * hour
   const third = createHarness({
-    agent: 'claude',
+    agent: 'grok',
     now: () => clock.now,
-    inputStamp: () => 'stamp-v1'
+    inputStamp: () => 'stamp-v1',
+    complete: () => true
   })
   await third.store.attachPersistence(openTestPersistence(dir))
   expect(third.store.get(third.fingerprint)?.verifiedAt).toBe(renewedAt)
@@ -726,7 +730,7 @@ it('preserves an inputStamp observed before hydration finishes and marks mismatc
   expect(second.store.get(second.fingerprint)?.inputStamp).toBe('stamp-2')
 })
 
-it.each(['opencode', 'opencode2', 'codex'])(
+it.each(['opencode', 'opencode2', 'codex', 'antigravity', 'claude', 'gemini'])(
   'renews an expired %s listing across restart even when its models and config match',
   async (agent) => {
     const dir = await createTempStateDir()
@@ -748,7 +752,7 @@ it.each(['opencode', 'opencode2', 'codex'])(
     await first.persistence.close()
 
     const second = await open()
-    now += 15 * 60_000 - 1
+    now += EXPIRING_AGENT_MODEL_LISTING_TTL_MS - 1
     expect(second.store.probeDue('workspace')).toBe(false)
     now++
     expect(second.store.probeDue('workspace')).toBe(true)

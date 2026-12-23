@@ -69,6 +69,7 @@ export function createStructuredAgentSessionConversationLifetime(
           const tabs = deps().store.getVisibleSessionTabIndex()
           // Legacy stores cannot enumerate tabs; retain the row until restart.
           host.closeStatus(id, { listed: !tabs.present || tabs.sessionIds.includes(id) })
+          deps().onConversationClosed?.({ sessionId: id, chatEnded: false })
         }
       },
       sessionId,

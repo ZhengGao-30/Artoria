@@ -124,7 +124,7 @@ export function AgentModeLeadDome({
           onCommit={(model) => onChange({ ...frontDesk, model })}
           placeholder={t(
             'settings.agentModes.frontDesk.modelPlaceholder',
-            'e.g. gemini-4-neon / opus / gpt-5.5'
+            'e.g. gemini-4-neon / claude-opus-5-6 / gpt-6.3-astra'
           )}
           variant="code"
           className="h-8"

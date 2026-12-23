@@ -151,7 +151,7 @@ export function AgentModeRouteCard({
             onCommit={(model) => updateEndpoint({ model })}
             placeholder={t(
               'settings.agentModes.route.modelPlaceholder',
-              'default / gemini-4-neon / opus...'
+              'e.g. gemini-4-neon / claude-opus-5-6 / gpt-6.3-astra'
             )}
             variant="code"
             className="h-8"

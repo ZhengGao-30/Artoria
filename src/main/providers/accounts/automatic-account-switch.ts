@@ -123,10 +123,11 @@ export async function switchAccountAfterLimit(
     cutCooldownResetAt,
     isCurrent
   )
-  const first = pending[0]
-  const launch = first
-    ? ((await (first.record ? deps.launchHome(first.record) : deps.hostLaunchHome?.())) ?? null)
-    : null
+  // A chat with no launch home keeps its own account: a switch neither moves it nor waits for it.
+  const homes = await Promise.all(
+    pending.map(async ({ record }) => (record ? deps.launchHome(record) : deps.hostLaunchHome?.()))
+  )
+  const launch = homes.find(Boolean)
   if (
     !launch ||
     !isLegacyAgentSessionAccountHome(launch) ||
@@ -135,7 +136,7 @@ export async function switchAccountAfterLimit(
     return
   }
   const affected = pending.filter(
-    (c) => (onward || sameAccountHome(c.home, launch)) && isCurrent(c)
+    (c, i) => homes[i] && (onward || sameAccountHome(c.home, launch)) && isCurrent(c)
   )
   const trigger = affected[0]
   const active = accounts.find((account) => account.id === id)

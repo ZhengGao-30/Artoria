@@ -28,11 +28,6 @@ import { claudeInactiveUsageId } from '../../../../../shared/agent-accounts/clau
 import { claudeAccountDistroKey } from '../../../../../shared/claude-account-identity'
 import type { ClaudeStatusSwitchTarget } from './status-bar-runtime-targets'
 
-export function useNotCheckedDescription(): string {
-  const t = useTranslate()
-  return t('auto.components.status.bar.tooltip.claude.waiting.label', 'Updates when Claude runs')
-}
-
 /** Muted state for an account whose usage read is in flight. */
 export function AccountUsageReading(): React.JSX.Element {
   const t = useTranslate()
@@ -49,7 +44,7 @@ export function AccountUsageUnavailable({ reason }: { reason?: string }): React.
   return (
     <span
       data-usage-unavailable
-      title={reason ?? t('accounts.usageRead.failed', "Orca couldn't read this account's usage")}
+      title={reason ?? t('accounts.usageRead.failed', "Artoria couldn't read this account's usage")}
       className="flex justify-end text-[11px] text-muted-foreground"
     >
       {t('auto.components.status.bar.tooltip.f8b8dbed85', 'Usage unavailable')}
@@ -57,17 +52,20 @@ export function AccountUsageUnavailable({ reason }: { reason?: string }): React.
   )
 }
 
-/** Muted placeholder for a reading that says nothing about ordinary requests (Fable only). */
+/** Muted placeholder for an account whose usage arrives the next time Claude runs with it: its idle
+ *  token lapsed, or its reading says nothing about ordinary requests (Fable only). */
 export function AccountUsageNotChecked(): React.JSX.Element {
   const t = useTranslate()
-  const description = useNotCheckedDescription()
   return (
     <span
       data-usage-not-checked
-      title={description}
+      title={t(
+        'accounts.usageRead.waitingRunDetail',
+        'This account is idle. Its usage updates the next time Claude runs with it.'
+      )}
       className="flex justify-end text-[11px] text-muted-foreground"
     >
-      {t('auto.components.status.bar.UsageRosterPanel.notChecked', 'Not checked')}
+      {t('accounts.usageRead.waitingRun', 'Updates on next run')}
     </span>
   )
 }
@@ -93,7 +91,6 @@ export function AccountUsageGauge({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const notCheckedDescription = useNotCheckedDescription()
   const display = normalizeUsagePercentageDisplay(
     useAppStore((state) => state.usagePercentageDisplay)
   )
@@ -110,12 +107,9 @@ export function AccountUsageGauge({
     return <InlineUsageBars limits={limits} isFetching={isFetching} />
   }
   if (!headline) {
-    if (usedSections(limits, t).length > 0) {
-      // Why: Fable alone says nothing about ordinary requests, so the account reads as unchecked.
+    // Why: Fable alone says nothing about ordinary requests, so the account reads as unchecked.
+    if (usedSections(limits, t).length > 0 || isClaudeAccountNotChecked(limits)) {
       return <AccountUsageNotChecked />
-    }
-    if (isClaudeAccountNotChecked(limits)) {
-      return <AccountUsageUnavailable reason={notCheckedDescription} />
     }
     if (limits.status !== 'error') {
       return null

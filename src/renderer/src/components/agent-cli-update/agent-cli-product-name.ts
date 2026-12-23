@@ -53,5 +53,7 @@ export function agentCliProductName(
       return t('agentCliUpdate.antigravityProduct', NAMES.antigravity)
     case 'dsh':
       return t('agentCliUpdate.dshProduct', NAMES.dsh)
+    case 'gemini':
+      return t('agentCliUpdate.geminiProduct', NAMES.gemini)
   }
 }

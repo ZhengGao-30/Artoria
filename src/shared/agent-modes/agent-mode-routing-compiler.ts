@@ -245,6 +245,7 @@ export function compileAgentModePrompt(
     '',
     '## Specialist Routing Table',
     '- Write each worker spec to a file and dispatch with the route command. `--model`/`--effort` appear only where the CLI accepts them; otherwise the worker runs its own configured model or chat seed, so state the intended effort/ultracode in the spec.',
+    "- Hard Model Lock: Every specialist route's `--agent` and `--model` are strictly locked by the user's Bay Formation. Always execute the route's exact Dispatch Command verbatim—never omit `--model`, downgrade, or substitute another sub-model or alias.",
     '- Auto-Report Back: Every worker spec MUST require the worker to call `orca orchestration send --type worker_done --subject "<short status>" --body "<metrics, findings, changed files>" --task-id <task-id> --dispatch-id <dispatch-id> --outcome succeeded` before stopping. Whenever any worker report (`worker_done`, status, or stop notice) arrives, proactively inspect the results and immediately report back to the user in clear human language without waiting to be asked.',
     ...(checkInMinutes > 0
       ? [
@@ -254,7 +255,8 @@ export function compileAgentModePrompt(
     ...(options?.standing
       ? []
       : [
-          '- Accounts: leave `--account` off so Claude/Codex/Gemini workers and parallel chats automatically pick the saved account with the most quota left (when Auto-dispatch is on); add `--account <id|email>` only if the user explicitly names an account.'
+          '- Accounts: leave `--account` off so Claude/Codex/Gemini workers each start on a different saved account, the one with the fewest workers first, then the most quota left (when Auto-dispatch is on), and stay on it; chats follow the account the user selected; add `--account <id|email>` only if the user explicitly names an account.',
+          '- Concurrent Multi-Account Fan-Out: Whenever the user asks to run tasks concurrently / in parallel / split across multiple accounts ("并发", "并行", "多账号一起开工"), decompose the request into independent non-overlapping subtasks (disjoint files or `--worktree new-child`) and dispatch multiple `orca orchestration worker-start` workers in parallel in the same turn. Leave `--account` omitted (or `--account auto`) so Artoria spreads each concurrent worker onto a distinct saved account automatically; pass `--account <id|email>` only when the user names a specific account.'
         ]),
     ''
   ]

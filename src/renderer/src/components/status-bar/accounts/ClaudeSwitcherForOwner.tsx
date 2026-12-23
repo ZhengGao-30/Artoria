@@ -43,6 +43,7 @@ import { InlineUsageSignInAction } from '../usage/InlineProviderUsage'
 import { isClaudeAccountNotChecked, renderClaudeRowUsage } from './AccountUsageGauge'
 import { AccountSwitchSection, AccountSwitchSignedOutHeading } from './AccountSwitchList'
 import { AccountSwitchRowItem } from './AccountSwitchRowItem'
+import { useAccountSlotLabel } from './AccountSlotStrip'
 import { ProviderDetailsMenu } from '../usage/ProviderDetailsMenu'
 import { claudeInactiveUsageId } from '../../../../../shared/agent-accounts/claude/claude-system-default-usage'
 import { claudeSwitcherScope } from './claude-switcher-scope'
@@ -86,6 +87,7 @@ export function ClaudeSwitcherForOwner({
     chatAction,
     activeRuntimeEnvironmentId
   )
+  const slotLabelFor = useAccountSlotLabel('claude', !hasActiveRuntimeEnvironment)
   const providerAccountHostLabel = hasActiveRuntimeEnvironment
     ? (ownHostName ?? t('auto.components.status.bar.StatusBar.remoteServerLabel', 'Remote server'))
     : undefined
@@ -290,6 +292,7 @@ export function ClaudeSwitcherForOwner({
   }: (typeof rows)[number]): React.JSX.Element => (
     <AccountSwitchRowItem
       label={target.label}
+      slotLabel={slotLabelFor(target.id)}
       detail={target.detail ?? target.hint}
       active={target.active}
       key={`${selectedGroup?.key}:${target.id ?? 'system'}`}

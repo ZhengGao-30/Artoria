@@ -1,4 +1,5 @@
 /** Pairing offers requested by this host's owner: the desktop's Settings and `orca pair` mint the same offers. */
+import { brandAppName } from '../../../../../shared/brand/brand-config'
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { MobileRelayMintFailure } from '../../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import type { PairingAdminRpcContext } from '../../core'
@@ -10,7 +11,6 @@ import type {
 import { classifyRemotePairingHostname } from '../../../../../shared/remote-runtime/pairing/remote-pairing-address'
 import type { RuntimePairingReach } from '../../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import { renderServePairingQr } from '../../../../server/serve-pairing-output'
-import { NETWORK_EXPOSURE_FAILED_GUIDANCE } from './network/network-exposure-guidance'
 import { resolveAdvertisedPairingHostname } from './network/pairing-endpoint'
 import {
   getDefaultPairingAddress,
@@ -29,7 +29,7 @@ import { getWindowsDefaultRouteInterfaceNames } from './network/windows-default-
 
 export type PairingOfferServer = Pick<
   RuntimeRpcPairing,
-  'getNetworkExposureBindHost' | 'ensureNetworkExposure' | 'createPairingOffer'
+  'getNetworkExposureBindHost' | 'openPortForOffer' | 'createPairingOffer'
 > & {
   createMobilePairingOffer(args: {
     address?: string | null
@@ -47,8 +47,9 @@ export type PairingOfferServer = Pick<
 const NO_PAIRING_ADDRESS_GUIDANCE =
   'No reachable network address is available for pairing. Connect to Wi‑Fi or Tailscale, or pick an address manually.'
 
-const LOOPBACK_PINNED_GUIDANCE =
-  'This Orca listens only on loopback, so nothing can dial it directly. Give an address that forwards to it, such as a tunnel or SSH port-forward.'
+function loopbackPinnedGuidance(): string {
+  return `This ${brandAppName()} listens only on loopback, so nothing can dial it directly. Give an address that forwards to it, such as a tunnel or SSH port-forward.`
+}
 
 function isLoopbackPinned(server: PairingOfferServer): boolean {
   return pinnedListenerAddress(server.getNetworkExposureBindHost()) === null
@@ -61,11 +62,12 @@ function noPairingAddress(
   if (!isLoopbackPinned(server)) {
     return pairingUnavailable('invalid_advertised_endpoint', NO_PAIRING_ADDRESS_GUIDANCE)
   }
+  const loopbackGuidance = loopbackPinnedGuidance()
   return pairingUnavailable(
     'invalid_advertised_endpoint',
     scope === 'mobile'
-      ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through Orca Relay.`
-      : LOOPBACK_PINNED_GUIDANCE
+      ? `${loopbackGuidance} Or pair the phone through ${brandAppName()} Relay.`
+      : loopbackGuidance
   )
 }
 
@@ -144,16 +146,11 @@ export async function requestRuntimePairingOffer(
   }
   // Widen before advertising remote reach; this-computer intent must not trigger the irreversible widening (STA-2370).
   const thisComputerOnly = servesThisComputerOnly(args.reach, ip)
-  if (!thisComputerOnly) {
-    try {
-      await server.ensureNetworkExposure()
-    } catch (error) {
-      console.error(
-        '[mobile] Network exposure failed while creating a runtime pairing offer:',
-        error
-      )
-      return pairingUnavailable('network_exposure_failed', NETWORK_EXPOSURE_FAILED_GUIDANCE)
-    }
+  const refused = thisComputerOnly
+    ? null
+    : await server.openPortForOffer({ address: ip, createdByDeviceId: args.createdByDeviceId })
+  if (refused) {
+    return refused
   }
   // Web/desktop runtime clients need full access instead of the phone allow-list.
   return server.createPairingOffer({
@@ -177,16 +174,17 @@ function ownerRelayGuidance(
   if (!failure) {
     return null
   }
+  const appName = brandAppName()
   if (failure.code === 'relay_signed_out') {
-    return 'Orca Relay needs this host signed in to Orca. Run `orca auth login` here, then retry.'
+    return `${appName} Relay needs this host signed in to ${appName}. Run \`orca auth login\` here, then retry.`
   }
   if (failure.code === 'relay_not_entitled') {
-    return 'Orca Relay isn’t included with the Orca account this host is signed in to.'
+    return `${appName} Relay isn’t included with the ${appName} account this host is signed in to.`
   }
   if (failure.stage === 'provider_missing') {
-    return 'Orca Relay isn’t running on this host yet. Retry in a moment; `orca auth status` shows whether this host is signed in.'
+    return `${appName} Relay isn’t running on this host yet. Retry in a moment; \`orca auth status\` shows whether this host is signed in.`
   }
-  return loopbackPinned ? 'Orca Relay could not create a pairing invite. Retry.' : null
+  return loopbackPinned ? `${appName} Relay could not create a pairing invite. Retry.` : null
 }
 
 export async function createOwnerPairingOffer(

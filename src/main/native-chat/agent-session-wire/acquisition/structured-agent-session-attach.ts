@@ -67,6 +67,8 @@ export type AgentSessionAttachParams = {
   surfaceTabId?: string
   /** False: the new chat's tab is a teammate's own, so it founds no host tab row. */
   hostTab?: false
+  /** Host-only: this create named the account its chat stays on. */
+  keepsLaunchAccount?: true
   launchArgs?: string[]
   /** Omit only for create intent; fingerprint the client wire form before adapter proof. */
   providerHandle?: AgentSessionWireProviderHandle
@@ -216,6 +218,7 @@ export function reserveRequestFor(input: {
     location: params.location,
     provider: params.provider,
     accountHome: params.accountHome,
+    ...(params.keepsLaunchAccount ? { keepsLaunchAccount: true as const } : {}),
     ...(params.options ? { options: params.options, models: input.models } : {}),
     ...(params.envelope.expectedRuntimeFence === null && params.surfaceTabId
       ? { surfaceTabId: params.surfaceTabId }

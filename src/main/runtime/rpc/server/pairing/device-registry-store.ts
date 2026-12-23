@@ -156,6 +156,29 @@ export class DeviceRegistryStore {
     this.pairedDevicesLabelsKey = pairedDevicesLabelsKeyOf(this.devices)
   }
 
+  /** Throws when the list cannot be saved, before anything is done that relies on saving it. */
+  saveUnchanged(): void {
+    this.devices = this.save(this.devices)
+  }
+
+  removeDevice(deviceId: string): boolean {
+    return this.removeDevices(new Set([deviceId]))
+  }
+
+  /** `spentLinks` replace their rows in the same save, so a failure never leaves half a revocation. */
+  removeDevices(deviceIds: ReadonlySet<string>, spentLinks: readonly DeviceEntry[] = []): boolean {
+    const spentById = new Map(spentLinks.map((link) => [link.deviceId, link]))
+    this.dropSessionTokens([...deviceIds, ...spentById.keys()])
+    const nextDevices = this.devices
+      .filter((device) => !deviceIds.has(device.deviceId))
+      .map((device) => spentById.get(device.deviceId) ?? device)
+    if (nextDevices.length === this.devices.length && spentById.size === 0) {
+      return false
+    }
+    this.devices = this.save(nextDevices)
+    return true
+  }
+
   // Persist before memory swap so failed writes cannot diverge authorization state.
   protected replaceRow(deviceId: string, update: (device: DeviceEntry) => DeviceEntry): boolean {
     const index = this.devices.findIndex((candidate) => candidate.deviceId === deviceId)

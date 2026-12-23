@@ -69,9 +69,27 @@ export function resolveWorkspaceAgentModeForWorktree(
  */
 export function resolveModeEndpointForWorkerAgent(
   mode: AgentModeProfile,
-  agent: string
+  agent: string,
+  requestedModel?: string
 ): AgentModeEndpoint {
   const enabledRoutes = mode.routes.filter((route) => route.enabled)
+  const trimmedRequestedModel = requestedModel?.trim() ?? ''
+  if (trimmedRequestedModel) {
+    const exactRoute = enabledRoutes.find(
+      (route) =>
+        route.endpoint.agent === agent && route.endpoint.model.trim() === trimmedRequestedModel
+    )
+    if (exactRoute) {
+      return exactRoute.endpoint
+    }
+    const exactFallback = enabledRoutes.find(
+      (route) =>
+        route.fallback?.agent === agent && route.fallback.model.trim() === trimmedRequestedModel
+    )
+    if (exactFallback?.fallback) {
+      return exactFallback.fallback
+    }
+  }
   const matching = enabledRoutes.filter((route) => route.endpoint.agent === agent)
   if (matching.length === 1) {
     return matching[0].endpoint

@@ -5,13 +5,19 @@ import { resolveHostStructuredAgentLaunchEnvironment } from '../../agent-session
 import { structuredAgentConfiguredArgs } from '../../../native-chat/agent-launch/structured-agent-configured-args'
 import { structuredChatWorkspaceTrustDecision } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { OrcaRuntimeWithStructuredSessionCliWriterHost } from './structured-session-cli-writer-host'
-import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import {
+  agentSessionAccountHome,
+  agentSessionAccountHomePath,
+  type AgentSessionAccountHome
+} from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { CODEX_STRUCTURED_AGENT } from '../../../codex/structured/launch/codex-structured-agent-definition'
+import { extractManagedAccountIdFromHomePath } from '../../../../shared/agent-accounts/managed-account-home-path'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { normalizeCodexRuntimeSelection } from '../../../codex-accounts/account-management/runtime-selection'
 import { getCompatibleSelectedCodexHomePath } from '../../../ipc/pty/host-env/codex-home'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
-import { getLaunchAccountInFlight } from '../../../providers/accounts/launch-account-inflight'
+import { chatKeepsLaunchAccount } from '../../../providers/accounts/launch-account-retention'
 
 export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRuntimeWithStructuredSessionCliWriterHost {
   // Single-flight and memoized per host Codex selection so concurrent/repeated non-Codex spawns prepare once.
@@ -79,7 +85,7 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     record: AgentSessionRecord,
     purpose: 'read' | 'identity' = 'read'
   ): Promise<AgentSessionAccountHome | null> {
-    if (getLaunchAccountInFlight().isDispatchedSession(record.sessionId)) {
+    if (chatKeepsLaunchAccount(record)) {
       return null
     }
     const { provider, location } = record
@@ -123,13 +129,31 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     }
   }
 
+  /** Where a kept chat's saved Codex account lives now, when its record names an outdated folder. */
+  private movedCodexAccountHome(record: AgentSessionRecord): AgentSessionAccountHome | null {
+    if (record.provider !== 'codex') {
+      return null
+    }
+    const recorded = agentSessionAccountHomePath(record.accountHome)
+    const accountId = extractManagedAccountIdFromHomePath('codex', recorded)
+    const saved = this.requireStore()
+      .getSettings()
+      .codexManagedAccounts?.find((account) => account.id === accountId)
+    return recorded &&
+      saved?.managedHomePath &&
+      normalizeRuntimePathForComparison(saved.managedHomePath) !==
+        normalizeRuntimePathForComparison(recorded)
+      ? agentSessionAccountHome(CODEX_STRUCTURED_AGENT, saved.managedHomePath)
+      : null
+  }
+
   /** The same account, prepared for a start in `launchDirectory` as a create prepares it. */
   async prepareStructuredAgentLaunchAccountHome(
     record: AgentSessionRecord,
     launchDirectory: string
   ): Promise<AgentSessionAccountHome | null> {
-    if (getLaunchAccountInFlight().isDispatchedSession(record.sessionId)) {
-      return null
+    if (chatKeepsLaunchAccount(record)) {
+      return this.movedCodexAccountHome(record)
     }
     const { provider, location } = record
     if (!structuredAgentRuntimeMetadata(provider)?.launchFollowsSelection?.()) {

@@ -4,6 +4,7 @@ import type { MobileRelayStatusDetail } from '../../../shared/remote-runtime/rel
 import type { MobilePairingConnectionMode } from '../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { RuntimePairingReach } from '../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import type { MobileRelayMintFailure } from '../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
+import type { ArtoriaPublicTunnelStatus } from '../../../shared/remote-runtime/tunnel/artoria-tunnel-types'
 import type { PreloadApi } from '../../api-types'
 
 export const mobileApi = {
@@ -58,6 +59,49 @@ export const mobileApi = {
         expiresAt: number | null
       }
   > => ipcRenderer.invoke('mobile:getRuntimePairingUrl', args),
+
+  getWebPairingQR: (args?: {
+    address?: string
+    rotate?: boolean
+    reach?: RuntimePairingReach
+    usePublicTunnel?: boolean
+  }): Promise<
+    | {
+        available: false
+        reason?: string
+        guidance?: string
+      }
+    | {
+        available: true
+        qrDataUrl: string | null
+        qrSize: number | null
+        qrError?: 'encoding_failed'
+        webClientUrl: string
+        pairingUrl: string
+        artoriaPairingUrl: string
+        endpoint: string
+        deviceId: string
+        expiresAt: number | null
+      }
+  > => ipcRenderer.invoke('mobile:getWebPairingQR', args),
+
+  getPublicTunnelStatus: (): Promise<ArtoriaPublicTunnelStatus> =>
+    ipcRenderer.invoke('mobile:getPublicTunnelStatus'),
+
+  startPublicTunnel: (): Promise<ArtoriaPublicTunnelStatus> =>
+    ipcRenderer.invoke('mobile:startPublicTunnel'),
+
+  stopPublicTunnel: (): Promise<ArtoriaPublicTunnelStatus> =>
+    ipcRenderer.invoke('mobile:stopPublicTunnel'),
+
+  onPublicTunnelStatusChanged: (
+    callback: (status: ArtoriaPublicTunnelStatus) => void
+  ): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, status: ArtoriaPublicTunnelStatus) =>
+      callback(status)
+    ipcRenderer.on('mobile:publicTunnelStatusChanged', listener)
+    return () => ipcRenderer.removeListener('mobile:publicTunnelStatusChanged', listener)
+  },
 
   listDevices: (): Promise<{
     devices: {

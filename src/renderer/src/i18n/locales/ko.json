@@ -27836,11 +27836,18 @@
     },
     "usageRead": {
       "reading": "사용량 읽는 중…",
-      "failed": "Orca가 이 계정의 사용량을 읽지 못했습니다",
+      "failed": "Artoria가 이 계정의 사용량을 읽지 못했습니다",
       "signInHold": "사용량을 읽으려면 이 계정에 다시 로그인하세요",
       "unsupportedSignIn": "사용량은 Google 로그인에서만 표시됩니다",
       "oldAgy": "이 계정의 사용량을 읽으려면 agy를 업데이트하세요",
-      "notReadInactive": "이 계정이 활성화되면 업데이트됩니다"
+      "notReadInactive": "이 계정이 활성화되면 업데이트됩니다",
+      "waitingRun": "다음 실행 시 업데이트",
+      "waitingRunDetail": "이 계정은 유휴 상태입니다. 다음에 이 계정으로 Claude를 실행하면 사용량이 업데이트됩니다."
+    },
+    "usageSlot": {
+      "reading": "읽는 중…",
+      "waitingRun": "대기 중",
+      "signIn": "로그인"
     }
   },
   "osDocumentOpen": {
@@ -34398,6 +34405,7 @@
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
     "dshProduct": "DeepSeek Harness",
+    "geminiProduct": "Gemini CLI",
     "commandCopied": "명령이 복사됨",
     "commandNotCopied": "명령을 복사할 수 없습니다",
     "copyCommand": "복사",

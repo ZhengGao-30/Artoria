@@ -4,16 +4,17 @@ import type { Translate } from '@/i18n/use-translate'
 
 export type InstallCopy = { ctaLabel: string; url: string }
 
-export const ANDROID_INSTALL_GUIDE_URL = 'https://orca.dev/docs/android-apk'
+/** Browser-direct PWA mode requires zero external APK or App Store link. */
+export const ANDROID_INSTALL_GUIDE_URL = ''
 
 export function getInstallCopy(platform: Platform, t: Translate = translate): InstallCopy {
   return platform === 'ios'
     ? {
-        ctaLabel: t('auto.components.mobile.mobile.platform.copy.openAppStore', 'Open App Store'),
-        url: 'https://apps.apple.com/app/orca-ide/id6766130217'
+        ctaLabel: t('artoria.remote.pwaIosHint', 'Scan QR with Safari · Add to Home Screen'),
+        url: ''
       }
     : {
-        ctaLabel: t('auto.components.mobile.mobile.platform.copy.downloadApk', 'Download APK'),
-        url: 'https://orca.dev/download/android'
+        ctaLabel: t('artoria.remote.pwaAndroidHint', 'Scan QR with Chrome · Add to Home Screen'),
+        url: ''
       }
 }

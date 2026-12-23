@@ -51,4 +51,18 @@ describe('readModelsNeedingCliUpdate', () => {
     ])
     expect(fetch).toHaveBeenCalledTimes(2)
   })
+
+  it('bundled list names the models a Claude or Codex update brings, newest first', async () => {
+    fetch.mockResolvedValue(new Response('unavailable', { status: 503 }))
+    const { readModelsNeedingCliUpdate } = await import('./agent-cli-model-requirements')
+
+    expect(await readModelsNeedingCliUpdate('claude', '2.1.330', '2.1.354')).toEqual([
+      { id: 'claude-opus-5-6', name: 'Opus 5.6', minVersion: '2.1.354' },
+      { id: 'claude-sonnet-5-6', name: 'Sonnet 5.6', minVersion: '2.1.354' }
+    ])
+    expect(await readModelsNeedingCliUpdate('codex', '0.170.0', '0.177.3')).toEqual([
+      { id: 'gpt-6.3-astra', name: 'GPT-6.3 Astra', minVersion: '0.177.3' }
+    ])
+    expect(await readModelsNeedingCliUpdate('gemini', '0.70.0', '0.74.1')).toEqual([])
+  })
 })

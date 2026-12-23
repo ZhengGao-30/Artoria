@@ -7,9 +7,9 @@ import { claudeSystemDefaultRunsAnotherAccount } from './claude-profile-routed-h
 import { claudeProfileSelectionHomes } from './claude-profile-selection-homes'
 import * as profileLifecycle from './claude-profile-launch-preparation'
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { isAgentStatusHooksEnabledForAgent } from '../../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import {
   CLAUDE_PROFILE_POINTER_ENV,
@@ -20,7 +20,7 @@ import { claudeProfileMissing } from './claude-profile-launch-errors'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { ClaudeManagedAccount } from '../../../../shared/agent-accounts/managed-account-types'
 import { probeRecentClaudeCliVersion } from '../../../claude/cli-capabilities/claude-hook-event-versions'
-import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
+import { writeClaudeProfilePointer } from './claude-profile-pointer-file'
 import { resolveClaudeCommand } from '../../../codex-cli/command'
 import {
   describeClaudeProfile,
@@ -169,17 +169,10 @@ export class ClaudeProfileRouter {
   }
 
   private writePointer(): boolean {
-    if (this.args.getSettings().claudeManagedAccounts.length === 0) {
-      rmSync(this.pointerPath, { force: true })
-      return false
-    }
-    const home = this.routedProfile()?.home ?? ''
-    // Avoid rewriting the pointer on every launch.
-    if (!existsSync(this.pointerPath) || readFileSync(this.pointerPath, 'utf8') !== home) {
-      mkdirSync(dirname(this.pointerPath), { recursive: true, mode: 0o700 })
-      writeFileAtomically(this.pointerPath, home, { mode: 0o600 })
-    }
-    return true
+    const accountsSaved = this.args.getSettings().claudeManagedAccounts.length > 0
+    const home = accountsSaved ? (this.routedProfile()?.home ?? '') : null
+    writeClaudeProfilePointer(this.pointerPath, home)
+    return accountsSaved
   }
 
   private setUpInBackground(profile: ClaudeProfileDescriptor): void {
@@ -219,6 +212,19 @@ export class ClaudeProfileRouter {
     if (report?.outcome !== 'prepared') {
       throw new Error(CLAUDE_PROFILE_SETUP_FAILED_MESSAGE)
     }
+    return profile.home
+  }
+
+  /** A launch on a saved account, selected or not, waits for its folder no longer than one on the
+   *  selected account does. */
+  async prepareAccountLaunch(accountId: string): Promise<string> {
+    const profile = this.describe(accountId)
+    await profileLifecycle.prepareClaudeProfileForLaunch(
+      profile,
+      (value) => this.setUp(value),
+      this.args.refreshWaitMs,
+      this.accountLogin(accountId) !== null
+    )
     return profile.home
   }
 

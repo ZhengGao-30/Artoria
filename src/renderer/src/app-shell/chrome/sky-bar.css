@@ -453,6 +453,20 @@
   background: var(--unread);
 }
 
+[data-sky-bar] .sky-icon-btn .sky-dot[data-tone='emerald'] {
+  background: #78d6a6;
+  box-shadow:
+    0 0 0 1.5px var(--art-sky-1),
+    0 0 8px rgb(120 214 166 / 0.55);
+}
+
+[data-sky-bar] .sky-icon-btn .sky-dot[data-tone='gold'] {
+  background: #f2d29b;
+  box-shadow:
+    0 0 0 1.5px var(--art-sky-1),
+    0 0 8px rgb(242 210 155 / 0.5);
+}
+
 /* The update affordance: a neutral outlined pill with its own fixed slot, so it is never clipped. */
 [data-sky-bar] .sky-update {
   display: flex;

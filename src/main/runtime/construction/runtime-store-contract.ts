@@ -137,6 +137,7 @@ export type RuntimeStore = {
   getSettings(): {
     telemetry?: GlobalSettings['telemetry']
     agentModes?: GlobalSettings['agentModes']
+    agentModeProjectBindings?: GlobalSettings['agentModeProjectBindings']
     browserClientHostedRemoteEnabled?: GlobalSettings['browserClientHostedRemoteEnabled']
     autoRenameBranchFromWork?: GlobalSettings['autoRenameBranchFromWork']
     nativeChatAutoName?: GlobalSettings['nativeChatAutoName']

@@ -1,16 +1,17 @@
 import { Activity, CornerDownRight, Zap } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { AgentModeKnightAvatar } from '@/components/settings/agent-modes/agent-mode-knights'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import { AGENT_MODE_SELECTABLE_AGENTS } from '../../../../../shared/agent-modes/agent-mode-presets'
-import {
-  normalizeAgentModesSettings,
-  resolveProjectAgentMode
-} from '../../../../../shared/agent-modes/agent-mode-settings-normalizer'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
+import {
+  formatLiveCrewAgentName,
+  formatLiveCrewModelBadge,
+  resolveActiveDutyDeskMode,
+  resolveLiveCrewAccountSlot,
+  resolveLiveCrewRawModel
+} from './duty-desk-model-label'
 
 const MAX_CREW_ROWS = 8
 
@@ -49,11 +50,7 @@ function childStateText(state: string, t: Translate): string {
   }
 }
 
-function roleLabelForEntry(
-  entry: AgentStatusEntry,
-  frontDeskAgent: string,
-  t: Translate
-): string {
+function roleLabelForEntry(entry: AgentStatusEntry, frontDeskAgent: string, t: Translate): string {
   if (entry.orchestration?.dispatchId) {
     return entry.orchestration.displayName?.trim() || t('dutyDesk.liveCrew.worker', '后台专家')
   }
@@ -79,16 +76,6 @@ function actionSummaryForEntry(entry: AgentStatusEntry, t: Translate): string {
   return t('dutyDesk.liveCrew.standbyDetail', '待命中，等待新指令')
 }
 
-function formatAgentName(agentType: string | undefined): string {
-  if (!agentType) {
-    return formatAgentTypeLabel(null)
-  }
-  return (
-    AGENT_MODE_SELECTABLE_AGENTS.find((item) => item.id === agentType)?.label ??
-    formatAgentTypeLabel(agentType)
-  )
-}
-
 /**
  * Live multi-agent crew monitor inside the Right Sidebar Duty Desk: shows every active
  * Front-Desk coordinator and background specialist worker in the current project, what tool
@@ -96,17 +83,15 @@ function formatAgentName(agentType: string | undefined): string {
  */
 export function DutyDeskLiveCrew(): React.JSX.Element {
   const t = useTranslate()
+  const preferCjk = useIntlLocale().startsWith('zh')
   const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
   const activeRepoId = useAppStore((s) => s.activeRepoId)
   const settings = useAppStore((s) => s.settings)
-  const currentProjectId = activeWorktreeId ? getRepoIdFromWorktreeId(activeWorktreeId) : activeRepoId
-
-  const agentModes = normalizeAgentModesSettings(settings?.agentModes)
-  const boundMode = resolveProjectAgentMode(settings, currentProjectId)
-  const activeMode =
-    boundMode ??
-    agentModes.modes.find((mode) => mode.id === agentModes.activeModeId) ??
-    agentModes.modes[0]
+  const rateLimits = useAppStore((s) => s.rateLimits)
+  const currentProjectId = activeWorktreeId
+    ? getRepoIdFromWorktreeId(activeWorktreeId)
+    : activeRepoId
+  const activeMode = resolveActiveDutyDeskMode(settings, activeWorktreeId, activeRepoId)
 
   const entries = useAppStore(
     useShallow((s) => {
@@ -130,6 +115,19 @@ export function DutyDeskLiveCrew(): React.JSX.Element {
     })
   )
 
+  const accountSlots = new Map(
+    entries.map((entry) => [
+      entry.paneKey,
+      resolveLiveCrewAccountSlot(entry, settings, rateLimits, preferCjk)
+    ])
+  )
+  const workingDistinctAccountCount = new Set(
+    entries.flatMap((entry) => {
+      const slot = entry.state === 'working' ? accountSlots.get(entry.paneKey) : null
+      return slot ? [`${entry.agentType}:${slot.accountId}`] : []
+    })
+  ).size
+
   const handleFocusEntry = (entry: AgentStatusEntry): void => {
     if (!entry.tabId) {
       return
@@ -143,10 +141,7 @@ export function DutyDeskLiveCrew(): React.JSX.Element {
       .flat()
       .find((item) => item.id === entry.tabId || item.entityId === entry.tabId)
     if (unified) {
-      store.activateTab(
-        unified.id,
-        targetWorktreeId ? { worktreeId: targetWorktreeId } : undefined
-      )
+      store.activateTab(unified.id, targetWorktreeId ? { worktreeId: targetWorktreeId } : undefined)
       return
     }
     store.setActiveTab(entry.tabId)
@@ -159,7 +154,19 @@ export function DutyDeskLiveCrew(): React.JSX.Element {
           <Activity className="size-3.5 text-muted-foreground" aria-hidden />
           {t('dutyDesk.liveCrew.title', '实时协作实况')}
         </h3>
-        <span className="duty-desk-count">{entries.length}</span>
+        <span className="flex items-center gap-1.5">
+          {workingDistinctAccountCount >= 2 ? (
+            <span
+              className="duty-desk-live-account-badge"
+              data-testid="duty-desk-live-parallel-accounts"
+            >
+              {t('dutyDesk.liveCrew.parallelAccounts', '{{n}} accts parallel', {
+                n: workingDistinctAccountCount
+              })}
+            </span>
+          ) : null}
+          <span className="duty-desk-count">{entries.length}</span>
+        </span>
       </header>
       {entries.length === 0 ? (
         <p className="duty-desk-empty">
@@ -173,6 +180,9 @@ export function DutyDeskLiveCrew(): React.JSX.Element {
           {entries.map((entry) => {
             const agentId = entry.agentType ?? 'unknown'
             const roleLabel = roleLabelForEntry(entry, activeMode.frontDesk.agent, t)
+            const rawModel = resolveLiveCrewRawModel(entry, activeMode)
+            const modelBadge = formatLiveCrewModelBadge(rawModel)
+            const accountSlot = accountSlots.get(entry.paneKey)
             const actionSummary = actionSummaryForEntry(entry, t)
             const activeTool = entry.state === 'working' && Boolean(entry.toolName)
             const children = entry.children?.slice(0, 3) ?? []
@@ -187,8 +197,30 @@ export function DutyDeskLiveCrew(): React.JSX.Element {
               >
                 <div className="duty-desk-live-row-top">
                   <AgentModeKnightAvatar agent={agentId} size={18} />
-                  <span className="duty-desk-live-agent">{formatAgentName(entry.agentType)}</span>
-                  <span className="duty-desk-mode-badge">{roleLabel}</span>
+                  <span className="duty-desk-live-agent">
+                    {formatLiveCrewAgentName(entry.agentType)}
+                  </span>
+                  {accountSlot?.numbered ? (
+                    <span
+                      className="duty-desk-live-account-badge"
+                      title={accountSlot.tooltip}
+                      data-testid="duty-desk-live-account-badge"
+                    >
+                      {accountSlot.slotLabel}
+                    </span>
+                  ) : null}
+                  {modelBadge ? (
+                    <span
+                      className="duty-desk-live-model-badge"
+                      title={rawModel ?? modelBadge}
+                      data-testid="duty-desk-live-model-badge"
+                    >
+                      {modelBadge}
+                    </span>
+                  ) : null}
+                  <span className="duty-desk-mode-badge" title={roleLabel}>
+                    {roleLabel}
+                  </span>
                   <span className="duty-desk-live-state" data-state={entry.state}>
                     <i aria-hidden />
                     {liveStateText(entry.state, t)}
@@ -204,7 +236,9 @@ export function DutyDeskLiveCrew(): React.JSX.Element {
                       <div key={String(child.id)} className="duty-desk-live-child">
                         <CornerDownRight className="size-3 shrink-0" aria-hidden />
                         <span className="truncate">
-                          {child.name ?? child.description ?? formatAgentName(child.agentType)}
+                          {child.name ??
+                            child.description ??
+                            formatLiveCrewAgentName(child.agentType)}
                         </span>
                         <em>{childStateText(child.state, t)}</em>
                       </div>

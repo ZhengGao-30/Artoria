@@ -97,6 +97,7 @@ describe('formatWorkerStartCommand', () => {
     })
     expect(prompt).toContain('Strict Adherence')
     expect(prompt).toContain('Real Delegation')
+    expect(prompt).toContain('Hard Model Lock')
     expect(prompt).toContain(`Workbench Identity: You are operating inside **${brandAppName()}**`)
     expect(prompt).toContain('ultracode: `on`')
     expect(prompt).toContain('Auto-Report Back')

@@ -609,3 +609,76 @@ it('hops onward on a signed-out continue (A->B->C), stops with :stop when C fail
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+it.each([
+  { order: 'before', ids: ['worker', 'own'] },
+  { order: 'after', ids: ['own', 'worker'] }
+])(
+  'switches for the person own chat when a pinned worker was limited $order it',
+  async ({ ids }) => {
+    const root = mkdtempSync(join(tmpdir(), 'orca-switch-pinned-'))
+    try {
+      let { settings, transcriptPath } = makeCodexFixture(root, ['first', 'second'])
+      const { managedHomePath } = settings.codexManagedAccounts[0]
+      const cuts = ids.map((id) => {
+        const cut = makeCut(managedHomePath, `turn-${id}`, NOW)
+        return {
+          ...cut,
+          id,
+          record: agentSessionRecordFixture({ sessionId: id, provider: 'codex' })
+        }
+      })
+      vi.mocked(fetchCodexRateLimits).mockImplementation(async (options) => ({
+        provider: 'codex',
+        session: {
+          usedPercent: 10,
+          resetsAt: NOW + HOUR,
+          windowMinutes: 300,
+          resetDescription: null
+        },
+        weekly: null,
+        updatedAt: NOW,
+        error: null,
+        status: 'ok',
+        usageMetadata: { readingAccount: options?.readingAccount }
+      }))
+      const result = await switchAccountAfterLimit(
+        { provider: 'codex', cuts, isCurrent: () => true, commitAtCut: async (_cut, run) => run() },
+        {
+          lane: MANAGED_ACCOUNT_LANES.codex,
+          settings: () => settings,
+          saveState: (patch) => {
+            settings = { ...settings, ...patch }
+          },
+          rateLimits: makeRateLimits(settings.codexManagedAccounts, 'first'),
+          launchEnv: () => ({}),
+          // A pinned worker has no home the selection could move it to.
+          launchHome: async (record) =>
+            record.sessionId === 'worker'
+              ? null
+              : { variable: 'CODEX_HOME', path: managedHomePath },
+          transcript: async () => transcriptPath,
+          canPrepare: () => true,
+          select: async (id, beforeCommit) => {
+            beforeCommit(() => true)
+            settings = {
+              ...settings,
+              activeCodexManagedAccountId: id,
+              activeCodexManagedAccountIdsByRuntime: { host: id, wsl: {} }
+            }
+            return { activeAccountId: id }
+          },
+          now: () => NOW
+        }
+      )
+      expect(result).toMatchObject({ movedTo: 'second@example.test' })
+      const own = cuts.find((cut) => cut.id === 'own')!
+      // The worker's own cut stays open: this switch did not move it.
+      expect(settings.automaticAccountSwitchHandledCuts?.codex).toEqual([
+        automaticSwitchCutIdentity('own', own.cut)
+      ])
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  }
+)

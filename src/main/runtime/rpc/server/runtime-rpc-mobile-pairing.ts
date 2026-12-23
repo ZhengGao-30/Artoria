@@ -1,6 +1,5 @@
 import type { MobilePairingConnectionMode } from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import { withTestRelayInvite } from './pairing/runtime-relay-test-invite'
-import { NETWORK_EXPOSURE_FAILED_GUIDANCE } from './pairing/network/network-exposure-guidance'
 import { createOwnerPairingAdminContext } from './pairing/pairing-offer-requests'
 import {
   createDelegatedPhoneServerOffer,
@@ -84,16 +83,9 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
     exposure?: 'widen' | 'as-bound'
   }): Promise<MobilePairingOffer> {
     // Network pairing opts into LAN exposure: widen before advertising QR endpoints; failed widening stays unavailable on loopback (STA-2370).
-    try {
-      if (args.exposure !== 'as-bound') {
-        await this.ensureNetworkExposure()
-      }
-    } catch (error) {
-      console.error(
-        '[runtime] Network exposure failed while creating a mobile pairing offer:',
-        error
-      )
-      return pairingUnavailable('network_exposure_failed', NETWORK_EXPOSURE_FAILED_GUIDANCE)
+    const refused = args.exposure === 'as-bound' ? null : await this.openPortForOffer(args)
+    if (refused) {
+      return refused
     }
     if (args.connectionMode === 'local-only') {
       this.mobilePairingOfferGeneration += 1

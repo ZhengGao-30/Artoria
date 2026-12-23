@@ -130,7 +130,7 @@ export async function runPtySpawn<State extends PtySpawnOperationState>(
         )
       : undefined
     const facts = adapter.facts()
-    const chooseFresh = await prepareSavedPtyResume(ctx, facts)
+    const { chooseFresh, countWorker } = await prepareSavedPtyResume(ctx, facts)
     await executePtySpawn(ctx, facts, chooseFresh)
     if (!ctx.resumeAdmission) {
       ctx.resumeAdmission = await admitColdRestoreReattach(
@@ -176,6 +176,7 @@ export async function runPtySpawn<State extends PtySpawnOperationState>(
           .catch((error: unknown) => console.warn('[pty] refused resume cleanup failed', error))
       }
       if (!ctx.result.isReattach) {
+        countWorker()
         runtime?.rememberSavedTerminalLaunchResult?.(outcome.result.id, outcome.result)
       }
     }

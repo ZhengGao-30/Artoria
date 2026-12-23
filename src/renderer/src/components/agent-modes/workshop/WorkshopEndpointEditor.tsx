@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { useTranslate } from '@/i18n/use-translate'
+import { DraftInput } from '@/components/settings/agent-modes/agent-mode-draft-fields'
 import { AgentModeKnightAvatar } from '@/components/settings/agent-modes/agent-mode-knights'
 import { agentModeEffortLabel } from '@/components/settings/agent-modes/agent-mode-labels'
 import type { AgentModeModelOption } from '@/components/settings/agent-modes/use-agent-mode-model-catalog'
@@ -84,6 +85,17 @@ export function WorkshopEndpointEditor({
             ))}
           </SelectContent>
         </Select>
+        {/* Any model ID the list doesn't name yet, such as one just rolled out. */}
+        <DraftInput
+          value={endpoint.model}
+          onCommit={(next) => onChange({ ...endpoint, model: next.trim() })}
+          placeholder={t(
+            'customBayWorkshop.endpoint.customModelPlaceholder',
+            'e.g. claude-opus-5-6 / gemini-4-neon'
+          )}
+          variant="code"
+          className="h-8"
+        />
       </div>
       <div className="cbw-field">
         <label htmlFor={`${fieldId}-effort`} className="cbw-field-label">

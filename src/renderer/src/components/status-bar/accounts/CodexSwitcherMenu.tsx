@@ -22,6 +22,7 @@ import { ProviderDetailsMenu } from '../usage/ProviderDetailsMenu'
 import { canOfferReset } from '../usage/usage-row-actions'
 import { AccountSwitchSection } from './AccountSwitchList'
 import { AccountSwitchRowItem } from './AccountSwitchRowItem'
+import { useAccountSlotLabel } from './AccountSlotStrip'
 import { useCodexSwitcherController } from './use-codex-switcher-controller'
 import type { OwnerUsageRateLimits } from '../usage/use-owner-usage-rate-limits'
 import { isCodexUsageSignInRequired } from '../../../../../shared/agent-accounts/codex/codex-auth-errors'
@@ -100,6 +101,7 @@ function CodexSwitcherForOwner({
     switchGroups
   } = useCodexSwitcherController(codex, ownerUsage, owner, asSubmenu)
 
+  const slotLabelFor = useAccountSlotLabel('codex', !hasActiveRuntimeEnvironment)
   const isBusy = isSwitching || reauthenticatingAccountId !== null
   const signInRequired = codex.status === 'error' && isCodexUsageSignInRequired(codex)
   const authFailureAccount = codex.usageMetadata?.authFailureAccount
@@ -143,6 +145,7 @@ function CodexSwitcherForOwner({
   }: (typeof rows)[number]): React.JSX.Element => (
     <AccountSwitchRowItem
       label={target.name}
+      slotLabel={slotLabelFor(target.id)}
       detail={target.detail}
       active={target.active}
       key={`${selectedGroup?.key}:${target.id ?? 'system'}`}

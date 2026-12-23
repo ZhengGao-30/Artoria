@@ -108,8 +108,8 @@ export const AgentLaunch = lazyZodSchema(() =>
     /** Desktop-prepared Claude/Codex home for WSL orcad without account services. Terminal-only; chat warns and
      * keeps its host home. Optional forever, outside replay identity; old hosts strip it and use their default. */
     accountEnv: AgentLaunchAccountEnv.optional(),
-    /** `auto`, a saved account id or email on the host; terminal launches of claude/codex only. Outside replay
-     * identity; old hosts strip it and use their selected account. */
+    /** `auto`, a saved account id or email on the host; claude, codex and gemini launches only. Outside
+     * replay identity; old hosts strip it and use their selected account. */
     account: z.string().trim().min(1).max(320).optional(),
     /** Forward the launching user’s chat default when host settings belong to someone else (e.g. relayed phone).
      * Explicit surface overrides it; feasibility still decides. Outside replay identity; old hosts use their own default. */

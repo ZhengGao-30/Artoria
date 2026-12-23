@@ -47,7 +47,7 @@ import type {
 export type { UsageLimitAccountScope, UsageLimitAccountUsage, UsageLimitAccountVerdict }
 type AttributionHost = Pick<
   StructuredAgentSessionHostDeps,
-  'launchAccountHome' | 'usageLimitAutoContinue'
+  'launchAccountHome' | 'keepsLaunchAccount' | 'usageLimitAutoContinue'
 > & { store: Pick<AgentSessionRecordStore, 'getRecord'> }
 
 export class UsageLimitAccountHolds {
@@ -115,13 +115,16 @@ export class UsageLimitAccountHolds {
     try {
       // WSL readings never reach this host, so a WSL launch keeps the cut's own reset.
       if (record && record.location.wslDistro === null) {
-        // Off WSL a launch home follows only the provider's selection, never the chat.
-        const target = JSON.stringify([binding.witness, record.provider])
+        // Off WSL a launch home follows only the provider's selection, unless the chat keeps its own.
+        const held = host.keepsLaunchAccount?.(record) === true
+        const target = JSON.stringify([binding.witness, record.provider, held ? id : null])
         const launch =
           this.launchHomes.get(target) ??
           Promise.resolve(host.launchAccountHome?.(record)).then((h) => h ?? null)
         this.launchHomes.set(target, launch)
-        let home = (await launch) ?? record.accountHome
+        // Its launch names a held chat's folder: the record's may be outdated, which is no move.
+        const heldHome = held ? record.launchedAccount?.accountHome : undefined
+        let home = (await launch) ?? heldHome ?? record.accountHome
         movedTo = hit.home && !sameAccountHome(home, hit.home) ? home : null
         // In the same home, the selected account or sign-in method may differ from the cut's.
         const hitAccount =

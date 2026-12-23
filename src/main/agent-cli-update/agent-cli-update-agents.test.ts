@@ -74,6 +74,20 @@ describe('manual updates clients read from host plans', () => {
     expect(manual('dsh', '0.2.2-rc.1', realPath)).toEqual(expected)
   })
 
+  it('Gemini CLI follows npm and names its npm reinstall', () => {
+    expect(agentCliUpdateDefinition('gemini').latest('0.74.1', '/usr/bin/gemini')).toEqual({
+      kind: 'npm',
+      package: '@google/gemini-cli'
+    })
+    expect(
+      manual(
+        'gemini',
+        '0.74.1',
+        'C:\\Users\\a\\AppData\\Roaming\\npm\\node_modules\\@google\\gemini-cli\\dist\\index.js'
+      )
+    ).toEqual({ command: 'npm install -g @google/gemini-cli@latest' })
+  })
+
   it('Kimi Code names its page where no install line is known', () => {
     Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' })
     expect(manual('kimi', '1.9.0', 'C:\\kimi\\kimi.exe')).toEqual({

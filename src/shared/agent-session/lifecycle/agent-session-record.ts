@@ -131,6 +131,8 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   providerHandleChain: AgentSessionProviderHandleLink[]
   providerContextBoundary?: AgentSessionProviderContextBoundary
   accountHome: AgentSessionAccountHome
+  /** Created with a named account: its launches stay on `accountHome` whatever the host selects. */
+  keepsLaunchAccount?: true
   /** Where the latest proven runtime actually launched; absent before any or from older hosts. */
   launchedAccount?: AgentSessionLaunchedAccount
   /** Where the last run started (in this app or under which daemon start); read through

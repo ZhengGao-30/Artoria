@@ -12,6 +12,7 @@ import { isOptionalUsageLimitContinueCancel } from '../../../../shared/agent-ses
 
 const HIT: LegacyAgentSessionAccountHome = { variable: 'CODEX_HOME', path: '/homes/spent' }
 const NEXT: LegacyAgentSessionAccountHome = { variable: 'CODEX_HOME', path: '/homes/next' }
+const OUTDATED: LegacyAgentSessionAccountHome = { variable: 'CODEX_HOME', path: '/old/spent' }
 const ENDED = 1_000_000
 const SWITCHED = ENDED + 60_000
 // A cut whose reset the provider never said.
@@ -414,3 +415,47 @@ it('keeps a moved cut schedulable when the only room reading is older than a day
   expect(holds.ready('chat', cut, now + 20_000)).toBe(false)
   expect(refreshes).toBe(1)
 })
+
+it.each([
+  { order: 'first', ids: ['worker', 'chat'] },
+  { order: 'last', ids: ['chat', 'worker'] }
+])(
+  'reads a pinned worker and an ordinary chat each on its own account, worker $order',
+  async ({ ids }) => {
+    const holds = new UsageLimitAccountHolds()
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: attribution reads only these fields
+    const host = {
+      store: {
+        getRecord: (sessionId: string) => ({
+          sessionId,
+          provider: 'codex',
+          location: { wslDistro: null },
+          // The worker's record may still name the folder its account had before the data moved.
+          accountHome: sessionId === 'worker' ? OUTDATED : HIT,
+          launchedAccount: { fence: 3, accountHome: HIT },
+          lease: { runtimeFence: 3 }
+        })
+      },
+      keepsLaunchAccount: ({ sessionId }: { sessionId: string }) => sessionId === 'worker',
+      launchAccountHome: async ({ sessionId }: { sessionId: string }) =>
+        sessionId === 'worker' ? null : NEXT,
+      usageLimitAutoContinue: {
+        accountUsage: async (_provider: string, { path }: { path: string }) => ({
+          scope: path,
+          account: {
+            key: path,
+            read: () => reading({ usedPercent: 10, resetsAt: SWITCHED + 3_600_000 }),
+            refresh: () => true
+          }
+        })
+      }
+    } as unknown as Parameters<UsageLimitAccountHolds['attribute']>[1]
+    holds.beginPass(SWITCHED)
+    for (const id of ids) {
+      await holds.attribute(id, host, CUT, SWITCHED)
+    }
+    // Only the ordinary chat moved with the selection, so only it may continue early.
+    expect(holds.withSwitchReset('chat', CUT).resetsAt).toBe(SWITCHED)
+    expect(holds.withSwitchReset('worker', CUT).resetsAt).toBeUndefined()
+  }
+)

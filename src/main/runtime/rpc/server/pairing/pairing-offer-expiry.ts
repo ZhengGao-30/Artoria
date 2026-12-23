@@ -6,6 +6,7 @@ import {
   type DeviceEntry
 } from './device-entry'
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+import type { RuntimePairingReach } from '../../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import type { DeviceScope } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeDeviceGrant } from '../../callers/rpc-method-permission'
 
@@ -24,12 +25,19 @@ export function pendingPairingOffers(
   return devices.filter((d) => isPendingTokenRow(d) && d.scope === scope && !seen.has(d.deviceId))
 }
 
+/** A device paired by a network offer makes every later launch listen on all interfaces, so a
+ *  this-computer offer, such as a public tunnel's, never shares a token with a wider one. */
+function sharesReach(device: DeviceEntry, pairingReach: RuntimePairingReach): boolean {
+  return (device.pairingReach === 'this-computer') === (pairingReach === 'this-computer')
+}
+
 /** Without a TTL only never-expiring offers are reused, so headless output never expires. */
 export function reusablePairingOffer<T extends DeviceEntry>(
   offers: readonly T[],
   grants: readonly RuntimeDeviceGrant[],
   offerTtlMs: number | undefined,
   createdByDeviceId?: string,
+  pairingReach?: RuntimePairingReach,
   now = Date.now()
 ): T | null {
   return (
@@ -37,6 +45,7 @@ export function reusablePairingOffer<T extends DeviceEntry>(
       (d) =>
         d.createdByDeviceId === createdByDeviceId &&
         sameGrants(d, grants) &&
+        (pairingReach === undefined || sharesReach(d, pairingReach)) &&
         (offerTtlMs === undefined
           ? d.offerExpiresAt === undefined
           : d.offerExpiresAt !== undefined &&

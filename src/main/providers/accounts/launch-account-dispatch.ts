@@ -2,12 +2,17 @@ import {
   LAUNCH_ACCOUNT_AUTO,
   LAUNCH_ACCOUNT_PROVIDERS,
   selectAccountForLaunch,
+  type LaunchAccountCandidate,
   type LaunchAccountProvider,
   type LaunchAccountSelection,
   type LaunchAccountSelectionReason,
   type LaunchAccountUnusableReason
 } from '../../../shared/agent-accounts/launch-account-selection'
 import { resolveLocalAccountRuntimeTarget } from '../../../shared/agent-accounts/local-account-runtime'
+import {
+  LOCAL_USAGE_READINGS_HOST_ID,
+  type UsageReadingsSnapshot
+} from '../../../shared/agent-usage/rate-limits/usage-readings-types'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
@@ -15,13 +20,20 @@ import {
   claudeStateFile,
   readClaudeFolderLogin
 } from '../../claude-accounts/sign-in/claude-account-folder'
-import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 import {
   buildLaunchAccountCandidates,
   type LaunchAccountCandidateSettings
 } from './launch-account-candidates'
+import {
+  refreshStaleLaunchUsage,
+  type LaunchAccountDispatchRateLimits
+} from './launch-account-usage-refresh'
 import { hostSelectionId } from './host-account-mutation-queue'
-import { getLaunchAccountInFlight, type InFlightTerminalProbe } from './launch-account-inflight'
+import {
+  getLaunchAccountInFlight,
+  type InFlightTerminalProbe,
+  type LaunchAccountPlacement
+} from './launch-account-inflight'
 import { hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { getManagedDataAccountService } from '../../managed-data-accounts/service'
 import {
@@ -46,22 +58,13 @@ export type LaunchAccountDispatchSettings = LaunchAccountCandidateSettings &
     >
   >
 
-export type LaunchAccountDispatchRateLimits = Pick<RateLimitService, 'cachedAccountUsage'> &
-  Partial<
-    Pick<
-      RateLimitService,
-      'fetchInactiveClaudeAccountsOnOpen' | 'fetchInactiveCodexAccountsOnOpen'
-    >
-  >
+export type { LaunchAccountDispatchRateLimits }
 
 export type LaunchAccountDispatchHost = InFlightTerminalProbe & {
   getSettings: () => LaunchAccountDispatchSettings
   /** Null where this host's desktop owns its accounts (a WSL orcad); dispatch then stays out. */
   getUsageRateLimits: () => LaunchAccountDispatchRateLimits | null
 }
-
-const PRE_DISPATCH_REFRESH_AFTER_MS = 10 * 60 * 1000
-const PRE_DISPATCH_REFRESH_TIMEOUT_MS = 2_500
 
 export type LaunchAccountDispatchRequest = {
   agent: string
@@ -72,14 +75,19 @@ export type LaunchAccountDispatchRequest = {
   workspacePath?: string
   /** The project runs its agents in WSL (or needs a WSL repair), away from host accounts. */
   runsInGuest?: boolean
+  /** An orchestration worker: parallel workers each take their own account. */
+  worker?: boolean
 }
 
 export type LaunchAccountDispatch = {
   provider: LaunchAccountProvider
   accountId: string
   reason: LaunchAccountSelectionReason
-  /** Empty when the pick is the host's selected account: its normal routing already applies. */
+  /** The account's own folder. Empty only for a selected account whose login is System default's:
+   *  it has none, so the launch follows the selection. */
   env: Record<string, string>
+  /** The host had this account selected when it was chosen. */
+  hostSelected: boolean
   warning?: string
   /** Call with the launched terminal's handle so in-flight counting follows its lifetime. */
   attach: (handle: string | undefined) => void
@@ -112,30 +120,42 @@ function claudeFolderUnusable(
   }
 }
 
+function launchCandidates(
+  provider: LaunchAccountProvider,
+  settings: LaunchAccountDispatchSettings,
+  rateLimits: LaunchAccountDispatchRateLimits | null,
+  savedReadings: UsageReadingsSnapshot | undefined,
+  now: number
+): LaunchAccountCandidate[] {
+  const inFlight = getLaunchAccountInFlight()
+  return buildLaunchAccountCandidates(
+    provider,
+    settings,
+    provider === 'gemini' ? undefined : rateLimits?.cachedAccountUsage(provider, true),
+    { inFlight: inFlight.counts(provider), workers: inFlight.workerCounts(provider) },
+    now,
+    provider === 'claude' ? claudeFolderUnusable(hostSelectionId(provider, settings)) : undefined,
+    savedReadings
+  )
+}
+
 function selectWithHost(
   provider: LaunchAccountProvider,
   settings: LaunchAccountDispatchSettings,
   rateLimits: LaunchAccountDispatchRateLimits | null,
+  savedReadings: UsageReadingsSnapshot | undefined,
   now: number,
-  requested: string | undefined,
-  advanceCursor = true
+  request?: Pick<LaunchAccountDispatchRequest, 'requested' | 'worker'>
 ): LaunchAccountSelection {
   return selectAccountForLaunch({
-    candidates: buildLaunchAccountCandidates(
-      provider,
-      settings,
-      provider === 'gemini' ? undefined : rateLimits?.cachedAccountUsage(provider, true),
-      getLaunchAccountInFlight().counts(provider),
-      now,
-      provider === 'claude'
-        ? claudeFolderUnusable(hostSelectionId(provider, settings))
-        : undefined
-    ),
-    ...(requested !== undefined ? { requested } : {}),
+    candidates: launchCandidates(provider, settings, rateLimits, savedReadings, now),
+    ...(request?.requested !== undefined ? { requested: request.requested } : {}),
     autoDispatch: settings.accountAutoDispatch !== false,
+    forWorker: request?.worker === true,
     preferredAccountId: settings.accountDispatchPreferred?.[provider] ?? null,
     now,
-    roundRobinCursor: advanceCursor ? roundRobinCursor++ : roundRobinCursor
+    // Only a launch takes a turn; reading where the next one would go does not.
+    roundRobinCursor: request ? roundRobinCursor++ : roundRobinCursor
   })
 }
 
@@ -154,6 +174,7 @@ export async function readLaunchDispatchState(
   const rateLimits = host.getUsageRateLimits()
   const inFlight = getLaunchAccountInFlight()
   await inFlight.prune(host)
+  const savedReadings = await rateLimits?.getUsageReadings?.(LOCAL_USAGE_READINGS_HOST_ID)
   const now = Date.now()
   const state: LaunchDispatchState = {
     autoDispatch: settings.accountAutoDispatch !== false,
@@ -163,7 +184,7 @@ export async function readLaunchDispatchState(
   for (const provider of LAUNCH_ACCOUNT_PROVIDERS) {
     state.inFlight[provider] = Object.fromEntries(inFlight.counts(provider))
     if (rateLimits || provider === 'gemini') {
-      const selection = selectWithHost(provider, settings, rateLimits, now, undefined, false)
+      const selection = selectWithHost(provider, settings, rateLimits, savedReadings, now)
       state.next[provider] = selection.kind === 'account' ? selection.accountId : null
     }
   }
@@ -215,57 +236,7 @@ function accountEnv(
   return launchAccountClaudeEnv(router.accountHome(accountId))
 }
 
-async function maybeRefreshStaleInactiveAccounts(
-  provider: LaunchAccountProvider,
-  settings: LaunchAccountDispatchSettings,
-  rateLimits: LaunchAccountDispatchRateLimits | null,
-  now: number
-): Promise<void> {
-  if (!rateLimits || (provider !== 'claude' && provider !== 'codex')) {
-    return
-  }
-  const refresh =
-    provider === 'claude'
-      ? rateLimits.fetchInactiveClaudeAccountsOnOpen?.bind(rateLimits)
-      : rateLimits.fetchInactiveCodexAccountsOnOpen?.bind(rateLimits)
-  if (!refresh) {
-    return
-  }
-  const candidates = buildLaunchAccountCandidates(
-    provider,
-    settings,
-    rateLimits.cachedAccountUsage(provider, true),
-    getLaunchAccountInFlight().counts(provider),
-    now,
-    provider === 'claude' ? claudeFolderUnusable(hostSelectionId(provider, settings)) : undefined
-  )
-  const usable = candidates.filter((candidate) => !candidate.unusable)
-  if (usable.length < 2) {
-    return
-  }
-  const needsFreshness = usable.some(
-    (candidate) => !candidate.usage || now - candidate.usage.updatedAt > PRE_DISPATCH_REFRESH_AFTER_MS
-  )
-  if (!needsFreshness) {
-    return
-  }
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    await Promise.race([
-      refresh().catch(() => {}),
-      new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, PRE_DISPATCH_REFRESH_TIMEOUT_MS)
-        timer.unref?.()
-      })
-    ])
-  } finally {
-    if (timer) {
-      clearTimeout(timer)
-    }
-  }
-}
-
-/** Chooses the account a fresh terminal launch on this host runs under. Undefined leaves the
+/** Chooses the account a fresh launch on this host runs under. Undefined leaves the
  *  launch on the host's selected account; an explicit pick that cannot run throws. */
 export async function dispatchLaunchAccount(
   host: LaunchAccountDispatchHost,
@@ -286,7 +257,7 @@ export async function dispatchLaunchAccount(
       `--account applies to claude, codex, and gemini launches, not ${request.agent}.`
     )
   }
-  const settings = host.getSettings()
+  let settings = host.getSettings()
   const rateLimits = host.getUsageRateLimits()
   if (
     request.connectionId ||
@@ -305,32 +276,60 @@ export async function dispatchLaunchAccount(
   }
   const inFlight = getLaunchAccountInFlight()
   await inFlight.prune(host)
-  if (!explicit && settings.accountAutoDispatch !== false) {
-    await maybeRefreshStaleInactiveAccounts(provider, settings, rateLimits, Date.now())
+  const savedReadings = await rateLimits?.getUsageReadings?.(LOCAL_USAGE_READINGS_HOST_ID)
+  if (!explicit && settings.accountAutoDispatch !== false && rateLimits && provider !== 'gemini') {
+    const candidates = launchCandidates(provider, settings, rateLimits, savedReadings, Date.now())
+    await refreshStaleLaunchUsage(provider, candidates, rateLimits, Date.now())
   }
+  // Read again after the waits: an account may have been selected, paused or removed meanwhile.
+  settings = host.getSettings()
   const now = Date.now()
-  const selection = selectWithHost(provider, settings, rateLimits, now, request.requested)
+  // Nothing awaits from here to `begin`, so parallel launches each see the ones before them.
+  const selection = selectWithHost(provider, settings, rateLimits, savedReadings, now, request)
   if (selection.kind === 'refused') {
     throw new LaunchAccountRefusedError(selection.message)
   }
+  const worker = request.worker === true
   if (selection.kind === 'host-selection') {
+    if (worker) {
+      console.info(`[accounts] ${provider} worker keeps the selected account (${selection.why})`)
+    }
     return undefined
   }
-  const isHostSelection = resolvedHostSelectionId(provider, settings) === selection.accountId
-  const env = isHostSelection ? {} : accountEnv(provider, settings, selection.accountId)
+  const { accountId, reason, warning } = selection
+  const hostSelected = resolvedHostSelectionId(provider, settings) === accountId
+  // A worker or a named account is pinned even to the selected account, so a selection change
+  // during setup cannot move it; the person's own terminal there keeps following the selection.
+  const pinned = !hostSelected || worker || request.requested !== undefined
+  const env =
+    (pinned ? accountEnv(provider, settings, accountId) : null) ?? (hostSelected ? {} : null)
+  const named = request.requested?.trim() ?? accountId
   if (!env) {
-    return refuseOrSkip(`Account ${selection.accountId} has no folder of its own to launch from.`)
+    return refuseOrSkip(
+      `Account ${explicit ? named : accountId} has no folder of its own to launch from.`
+    )
   }
-  const key = inFlight.begin(provider, selection.accountId, now)
+  const placement: LaunchAccountPlacement = {
+    provider,
+    accountId,
+    reason,
+    worker,
+    ...(warning ? { warning } : {})
+  }
+  // By id even where the caller named an email: the log keeps no email.
+  const warned = warning ? `; ${warning.replace(named, () => accountId)}` : ''
+  console.info(
+    `[accounts] ${provider} ${worker ? 'worker' : 'launch'} dispatched to account ${accountId} (${reason})${warned}`
+  )
+  const key = inFlight.begin(provider, accountId, now, worker)
   return {
     provider,
-    accountId: selection.accountId,
-    reason: selection.reason,
+    accountId,
+    reason,
+    ...(warning ? { warning } : {}),
     env,
-    ...(selection.warning ? { warning: selection.warning } : {}),
+    hostSelected,
     attach: (handle) =>
-      handle
-        ? inFlight.attachHandle(key, handle, { provider, accountId: selection.accountId })
-        : inFlight.release(key)
+      handle ? inFlight.attachHandle(key, handle, placement) : inFlight.release(key)
   }
 }

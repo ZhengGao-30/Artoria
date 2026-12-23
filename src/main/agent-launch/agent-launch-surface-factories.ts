@@ -21,6 +21,7 @@ import {
   isStructuredOnlyWorkerLaunchPreferences,
   structuredOnlyModelLaunchRefusal
 } from '../../shared/agent-launch/choices/agent-launch-model-preferences'
+import { launchAccountProviderOf } from '../providers/accounts/launch-account-dispatch'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
 import { assertOpenCodeModelLaunchPreferencesAbsent } from '../opencode/model-launch/opencode-model-startup-plan'
 
@@ -38,6 +39,8 @@ export type AgentLaunchSurfaceFactory = {
     /** Keep chat idle until the caller submits its first message. */
     withoutPrompt?: true
     firstMessage?: StructuredAgentSessionFirstMessage
+    /** `auto`, a saved account id or email; resolved on the host that runs the chat. */
+    account?: string
     signal?: AbortSignal
   }): Promise<AgentLaunchStructuredSurface>
   createTerminalAgent(args: {
@@ -173,10 +176,14 @@ export function assertTerminalLaunchAdmissible(
       structuredOnlyModelLaunchRefusal(intent.agent)
     )
   }
-  if (mode === 'structured' && hasExplicitLaunchAccount(intent.account)) {
+  if (
+    mode === 'structured' &&
+    hasExplicitLaunchAccount(intent.account) &&
+    !launchAccountProviderOf(intent.agent)
+  ) {
     throw new OrchestrationError(
       'capability_unsupported',
-      `--account applies to terminal agents, but this ${intent.agent} launch starts a chat on the host's selected account. Omit --account, or start a terminal agent.`
+      `--account applies to claude, codex, and gemini launches, not ${intent.agent}. Omit --account to use the host's selected account.`
     )
   }
   if (intent.reuseTerminal || intent.target.kind === 'create-worktree') {
@@ -188,6 +195,16 @@ export function assertTerminalLaunchAdmissible(
 
 export function hasExplicitLaunchAccount(account: string | undefined): boolean {
   return Boolean(account && account.trim().toLowerCase() !== LAUNCH_ACCOUNT_AUTO)
+}
+
+/** What the caller chose for a new chat, passed on only where it chose something. */
+export function structuredLaunchInputs(intent: AgentLaunchIntent) {
+  return {
+    ...(intent.sessionOptions ? { options: intent.sessionOptions } : {}),
+    ...(intent.chatOptions ? { chatOptions: intent.chatOptions } : {}),
+    ...(intent.sessionId ? { sessionId: intent.sessionId } : {}),
+    ...(intent.account ? { account: intent.account } : {})
+  }
 }
 
 /** What every route that builds a terminal agent passes on, so the startup terminal of a new

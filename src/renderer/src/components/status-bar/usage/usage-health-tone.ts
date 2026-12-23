@@ -26,6 +26,17 @@ const BAR_CLASS: Record<UsageHealthTone, string> = {
   urgent: 'bg-red-500'
 }
 
+const TEXT_CLASS: Record<UsageHealthTone, string> = {
+  healthy: 'text-emerald-700 dark:text-emerald-400',
+  warning: 'text-yellow-700 dark:text-yellow-400',
+  urgent: 'text-red-600 dark:text-red-400'
+}
+
+/** Text in the bar's tone; a step darker in light mode so small digits stay readable. */
+export function usageTextClass(usedPercent: number): string {
+  return TEXT_CLASS[getUsageHealthTone(usedPercent)]
+}
+
 /** Grey fill for bars outside a provider's details card, where usage stays uncolored. */
 export const PLAIN_USAGE_BAR_CLASS = 'bg-muted-foreground/40'
 

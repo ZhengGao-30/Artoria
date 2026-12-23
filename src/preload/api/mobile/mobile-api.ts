@@ -4,6 +4,7 @@ import type { MobilePairingConnectionMode } from '../../../shared/remote-runtime
 import type { RuntimePairingReach } from '../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import type { MobileRelayMintFailure } from '../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import type { RuntimeAccessGrant } from '../../../shared/remote-runtime/host-catalog/runtime-access-grants'
+import type { ArtoriaPublicTunnelStatus } from '../../../shared/remote-runtime/tunnel/artoria-tunnel-types'
 
 export type MobileApi = {
   listNetworkInterfaces: () => Promise<{
@@ -70,6 +71,34 @@ export type MobileApi = {
         expiresAt: number | null
       }
   >
+  getWebPairingQR: (args?: {
+    address?: string
+    rotate?: boolean
+    reach?: RuntimePairingReach
+    usePublicTunnel?: boolean
+  }) => Promise<
+    | {
+        available: false
+        reason?: string
+        guidance?: string
+      }
+    | {
+        available: true
+        qrDataUrl: string | null
+        qrSize: number | null
+        qrError?: 'encoding_failed'
+        webClientUrl: string
+        pairingUrl: string
+        artoriaPairingUrl: string
+        endpoint: string
+        deviceId: string
+        expiresAt: number | null
+      }
+  >
+  getPublicTunnelStatus: () => Promise<ArtoriaPublicTunnelStatus>
+  startPublicTunnel: () => Promise<ArtoriaPublicTunnelStatus>
+  stopPublicTunnel: () => Promise<ArtoriaPublicTunnelStatus>
+  onPublicTunnelStatusChanged: (callback: (status: ArtoriaPublicTunnelStatus) => void) => () => void
   listDevices: () => Promise<{
     devices: {
       deviceId: string

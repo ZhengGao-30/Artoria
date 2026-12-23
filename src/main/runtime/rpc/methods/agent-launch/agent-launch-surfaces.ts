@@ -69,6 +69,7 @@ export function agentLaunchSurfaceFactory(
       tabId,
       withoutPrompt,
       firstMessage,
+      account,
       signal
     }) => {
       const sessionId = requested ?? createOrcaSessionId(randomUUID)
@@ -123,6 +124,7 @@ export function agentLaunchSurfaceFactory(
         ...(tabId ? { tabId } : {}),
         ...(atRest ? { atRest: true as const } : {}),
         ...(firstMessage ? { firstMessage } : {}),
+        ...(account ? { account } : {}),
         ...(signal ? { signal } : {}),
         activate:
           !callerPresentsSurface &&

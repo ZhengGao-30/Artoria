@@ -191,6 +191,9 @@ export function buildAgentStatusLiveEntry(
     ...(turnStartedAt !== undefined ? { turnStartedAt } : {}),
     ...turnEnd,
     agentType: identity.agentType,
+    accountId:
+      payload.accountId ??
+      (existing?.agentType === identity.agentType ? existing.accountId : undefined),
     model:
       payload.model ?? (existing?.agentType === identity.agentType ? existing.model : undefined),
     ...(payload.modelSwitchCommand ? { modelSwitchCommand: payload.modelSwitchCommand } : {}),

@@ -1,9 +1,23 @@
 import { WebSocketTransport } from '../transports/websocket/ws-transport'
 import { writeWsFallbackPort } from '../transports/websocket/ws-fallback-port-store'
+import { NETWORK_EXPOSURE_FAILED_GUIDANCE } from './pairing/network/network-exposure-guidance'
+import {
+  validatePairingOfferPrerequisites,
+  type PairingOfferPrerequisites
+} from './pairing/pairing-offer-prerequisites'
 import { RuntimeRpcLifecycle } from './runtime-rpc-lifecycle'
-import { WS_BIND_HOST_ALL_INTERFACES, WS_BIND_HOST_LOOPBACK } from './runtime-rpc-pairing-types'
+import {
+  DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE,
+  WS_BIND_HOST_ALL_INTERFACES,
+  WS_BIND_HOST_LOOPBACK,
+  pairingUnavailable,
+  type PairingOfferUnavailable
+} from './runtime-rpc-pairing-types'
 
 export class RuntimeRpcNetworkExposure extends RuntimeRpcLifecycle {
+  getWebSocketEndpoint = (): string | null =>
+    this.transports.find((t) => t.kind === 'websocket')?.endpoint ?? null
+
   // Advertise addresses the widened listener will answer, not its current loopback bind.
   getNetworkExposureBindHost(): string {
     return this.pinnedBindHost ?? WS_BIND_HOST_ALL_INTERFACES
@@ -14,17 +28,68 @@ export class RuntimeRpcNetworkExposure extends RuntimeRpcLifecycle {
     return this.wsBoundHost
   }
 
+  getE2EEPublicKey(): string | null {
+    return this.e2eeKeypair?.publicKeyB64 ?? null
+  }
+
+  protected validatePairingOfferPrerequisites(args: {
+    address?: string | null
+    createdByDeviceId?: string
+  }): PairingOfferPrerequisites {
+    return validatePairingOfferPrerequisites(
+      {
+        pairingInitializationFailure: this.pairingInitializationFailure,
+        webSocketEndpoint: this.getWebSocketEndpoint(),
+        deviceRegistry: this.deviceRegistry,
+        e2eePublicKey: this.getE2EEPublicKey()
+      },
+      args
+    )
+  }
+
+  /** Opens the port for an offer, once nothing else can refuse it. Null when the offer can go on. */
+  async openPortForOffer(args: {
+    address?: string | null
+    createdByDeviceId?: string
+  }): Promise<PairingOfferUnavailable | null> {
+    const prerequisites = this.validatePairingOfferPrerequisites(args)
+    if (!prerequisites.available) {
+      return prerequisites
+    }
+    if (this.isNetworkExposurePending()) {
+      try {
+        prerequisites.deviceRegistry.saveUnchanged()
+      } catch (error) {
+        console.error('[runtime] The paired devices cannot be saved, so no port is opened:', error)
+        return pairingUnavailable(
+          'device_registry_unavailable',
+          DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE
+        )
+      }
+    }
+    try {
+      await this.ensureNetworkExposure()
+      return null
+    } catch (error) {
+      console.error('[runtime] Network exposure failed while creating a pairing offer:', error)
+      return pairingUnavailable('network_exposure_failed', NETWORK_EXPOSURE_FAILED_GUIDANCE)
+    }
+  }
+
+  /** Whether `ensureNetworkExposure` would open a port that is closed now. */
+  protected isNetworkExposurePending(): boolean {
+    // A pinned bind is the operator's exposure choice: never widen it; offers advertise only what it answers.
+    return (
+      !this.pinnedBindHost &&
+      this.enableWebSocket &&
+      !this.stopping &&
+      this.wsBoundHost !== WS_BIND_HOST_ALL_INTERFACES
+    )
+  }
+
   // LAN opt-in rebinds loopback and disconnects local clients; reuse their already-issued port so all endpoints can reconnect (STA-2370).
   async ensureNetworkExposure(): Promise<void> {
-    // A pinned bind is the operator's exposure choice: never widen it; offers advertise only what it answers.
-    if (this.pinnedBindHost) {
-      return
-    }
-    if (
-      !this.enableWebSocket ||
-      this.stopping ||
-      this.wsBoundHost === WS_BIND_HOST_ALL_INTERFACES
-    ) {
+    if (!this.isNetworkExposurePending()) {
       return
     }
     // Coalesce pairing rebinds or competing stop/start races can strand the listener on another port.

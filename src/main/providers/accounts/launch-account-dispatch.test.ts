@@ -26,7 +26,11 @@ import {
 } from './launch-account-dispatch'
 import { getLaunchAccountInFlight } from './launch-account-inflight'
 
-function makeReading(accountId: string, usedPercent: number, updatedAt: number): ProviderRateLimits {
+function makeReading(
+  accountId: string,
+  usedPercent: number,
+  updatedAt: number
+): ProviderRateLimits {
   return {
     provider: 'claude',
     status: 'ok',
@@ -35,14 +39,24 @@ function makeReading(accountId: string, usedPercent: number, updatedAt: number):
     usageMetadata: {
       readingAccount: { runtime: 'host', accountId, wslDistro: null }
     },
-    session: { usedPercent, resetsAt: updatedAt + 3_600_000, windowMinutes: 300, resetDescription: null },
-    weekly: { usedPercent, resetsAt: updatedAt + 86_400_000, windowMinutes: 10_080, resetDescription: null }
+    session: {
+      usedPercent,
+      resetsAt: updatedAt + 3_600_000,
+      windowMinutes: 300,
+      resetDescription: null
+    },
+    weekly: {
+      usedPercent,
+      resetsAt: updatedAt + 86_400_000,
+      windowMinutes: 10_080,
+      resetDescription: null
+    }
   }
 }
 
 describe('dispatchLaunchAccount pre-dispatch freshness & concurrent spread', () => {
   const dirs: string[] = []
-  const cleanupHandles: Array<() => void> = []
+  const cleanupHandles: (() => void)[] = []
 
   afterEach(() => {
     for (const release of cleanupHandles) {
@@ -103,7 +117,9 @@ describe('dispatchLaunchAccount pre-dispatch freshness & concurrent spread', () 
         cachedAccountUsage: () =>
           indexAccountUsageObservations(
             makeReading('acct-a', 15, Date.now()),
-            refreshed ? [{ accountId: 'acct-b', rateLimits: makeReading('acct-b', 5, Date.now()) }] : []
+            refreshed
+              ? [{ accountId: 'acct-b', rateLimits: makeReading('acct-b', 5, Date.now()) }]
+              : []
           ),
         fetchInactiveClaudeAccountsOnOpen
       }),
@@ -115,8 +131,7 @@ describe('dispatchLaunchAccount pre-dispatch freshness & concurrent spread', () 
     expect(fetchInactiveClaudeAccountsOnOpen).toHaveBeenCalledTimes(1)
     expect(first?.accountId).toBe('acct-b')
 
-    // Keep acct-b active in-flight (+20 penalty -> 95 - 20 = 75 < acct-a's 85).
-    // Concurrent launch spreads to acct-a!
+    // acct-b still has more headroom, but it is busy, so the concurrent launch goes to acct-a.
     const handleB = `term-b-${Date.now()}`
     first?.attach(handleB)
     cleanupHandles.push(() => getLaunchAccountInFlight().release(handleB))

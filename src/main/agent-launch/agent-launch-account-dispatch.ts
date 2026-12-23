@@ -28,6 +28,8 @@ export type TerminalLaunchAccountArgs = {
   requested?: string | undefined
   /** A desktop-prepared account env (WSL orcad) already decided the account. */
   explicitAccountEnv?: Readonly<Record<string, string>>
+  /** An orchestration worker takes its own account and stays on it. */
+  worker?: boolean
 } & ({ worktreeId: string; repo?: never } | { repo: Repo; worktreeId?: never })
 
 /** What dispatch reads from this runtime: its settings, usage and the lifetimes of its terminals. */
@@ -89,20 +91,15 @@ export async function dispatchTerminalLaunchAccount(
       : await runtime.showTerminalWorkspaceLaunchScope(`id:${args.worktreeId}`)
     const owner = scope.repo?.executionHostId
     const connectionId = scope.connectionId ?? (owner && owner !== 'local' ? owner : null)
-    const dispatched = await dispatchLaunchAccount(terminalLaunchAccountHost(runtime), {
+    return await dispatchLaunchAccount(terminalLaunchAccountHost(runtime), {
       agent: args.agent,
       ...(args.requested ? { requested: args.requested } : {}),
       connectionId,
       workspacePath: scope.path,
       // A WSL pane cannot use a host account's folder.
-      runsInGuest: !connectionId && launchRunsInGuest(runtime.requireStore(), scope, args.agent)
+      runsInGuest: !connectionId && launchRunsInGuest(runtime.requireStore(), scope, args.agent),
+      ...(args.worker ? { worker: true } : {})
     })
-    if (dispatched) {
-      console.info(
-        `[accounts] ${args.agent} launch dispatched to account ${dispatched.accountId} (${dispatched.reason})`
-      )
-    }
-    return dispatched
   } catch (error) {
     if (error instanceof LaunchAccountRefusedError) {
       throw error
@@ -140,9 +137,13 @@ export async function launchWithDispatchedAccount<T>(
   runtime: TerminalLaunchAccountRuntime,
   args: TerminalLaunchAccountArgs | null,
   launch: (accountEnv: Record<string, string> | undefined) => Promise<T>,
-  handleOf: (result: T) => string | undefined
+  handleOf: (result: T) => string | undefined,
+  onDispatched?: (dispatched: LaunchAccountDispatch) => void
 ): Promise<T> {
   const dispatched = args ? await dispatchTerminalLaunchAccount(runtime, args) : undefined
+  if (dispatched) {
+    onDispatched?.(dispatched)
+  }
   try {
     const result = await launch(withDispatchedAccountEnv(args?.explicitAccountEnv, dispatched))
     dispatched?.attach(handleOf(result))

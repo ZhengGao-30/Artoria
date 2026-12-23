@@ -30,6 +30,9 @@ export type DirectSocketSource = {
   sourceClass?: NetworkSourceClass
   offComputer?: boolean
   hasUpgradeOrigin?: boolean
+  // Both come from the client, so they may only choose a label.
+  upgradeOrigin?: string
+  hasCloudflareHeader?: boolean
 }
 // Allow many remote-desktop streams so stale ones cannot starve control RPCs.
 const WEBSOCKET_TRANSPORT_MAX_CONNECTIONS = 128
@@ -270,7 +273,9 @@ export class WebSocketTransport implements RpcTransport {
             sourceClass !== null &&
             sourceClass !== 'loopback' &&
             normalizeSourceAddress(remoteAddress) !== normalizeSourceAddress(localAddress),
-          hasUpgradeOrigin: request.headers.origin !== undefined
+          hasUpgradeOrigin: request.headers.origin !== undefined,
+          upgradeOrigin: request.headers.origin,
+          hasCloudflareHeader: request.headers['cf-connecting-ip'] !== undefined
         }
       })
       if (wss.clients.size > WEBSOCKET_TRANSPORT_MAX_CONNECTIONS) {

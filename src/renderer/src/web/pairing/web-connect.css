@@ -1,0 +1,267 @@
+/* Artoria Web Connect Portal — Style 1 · 星冕棱镜 (Astral Chamfer & Silk Spring) */
+
+.art-web-connect-root {
+  --art-remote-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --art-remote-dur: 260ms;
+  --art-remote-radius: 10px;
+  --art-remote-border: linear-gradient(
+    135deg,
+    #b69cff,
+    rgba(182, 156, 255, 0.18) 36%,
+    rgba(242, 210, 155, 0.2) 64%,
+    #f2d29b
+  );
+  --art-remote-stagger: 60ms;
+  --art-remote-clip: polygon(
+    10px 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px),
+    0 10px
+  );
+  --art-remote-clip-sm: polygon(
+    6px 0,
+    100% 0,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    0 100%,
+    0 6px
+  );
+
+  --awc-bg-0: #0d0a17;
+  --awc-bg-1: #161224;
+  --awc-fill: linear-gradient(160deg, #1b1530, #141021 72%);
+  --awc-lilac: #b69cff;
+  --awc-gold: #f2d29b;
+  --awc-emerald: #78d6a6;
+  --awc-err: #ff8a9a;
+  --awc-tx-1: #f1ecff;
+  --awc-tx-2: #c6bce0;
+  --awc-tx-3: #9388b0;
+  --awc-tx-4: #5f5680;
+  --awc-line: rgba(182, 156, 255, 0.16);
+  --awc-line-2: rgba(182, 156, 255, 0.3);
+  --awc-line-gold: rgba(242, 210, 155, 0.42);
+  --awc-brand-font: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Songti SC', serif;
+  --awc-mono: 'SF Mono', 'Cascadia Mono', Menlo, Consolas, ui-monospace, monospace;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  color: var(--awc-tx-1);
+  background:
+    radial-gradient(60% 50% at 12% -6%, rgba(182, 156, 255, 0.18), transparent 70%),
+    radial-gradient(46% 42% at 96% 4%, rgba(242, 210, 155, 0.11), transparent 70%),
+    radial-gradient(70% 60% at 60% 110%, rgba(120, 80, 190, 0.16), transparent 70%), var(--awc-bg-0);
+}
+
+.art-web-connect-card {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 22px;
+  background: var(--art-remote-border);
+  clip-path: var(--art-remote-clip);
+  box-shadow: 0 28px 68px -28px #000000;
+}
+
+.art-web-connect-card::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--awc-fill);
+  clip-path: var(--art-remote-clip);
+}
+
+.art-web-connect-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.art-web-connect-head-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.art-web-connect-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.art-web-connect-title {
+  margin: 0;
+  font: 600 19px var(--awc-brand-font);
+  letter-spacing: 0.05em;
+  color: var(--awc-tx-1);
+}
+
+.art-web-connect-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 23px;
+  padding: 0 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--awc-emerald);
+  background: rgba(120, 214, 166, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(120, 214, 166, 0.34);
+  clip-path: var(--art-remote-clip-sm);
+}
+
+.art-web-connect-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.art-web-connect-subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--awc-tx-3);
+}
+
+.art-web-connect-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.art-web-connect-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--awc-tx-2);
+}
+
+.art-web-connect-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 13px;
+  border: 0;
+  outline: none;
+  font-size: 13px;
+  color: var(--awc-tx-1);
+  background: #0b0814;
+  box-shadow: inset 0 0 0 1px var(--awc-line-2);
+  clip-path: var(--art-remote-clip-sm);
+  transition: box-shadow var(--art-remote-dur) var(--art-remote-ease);
+}
+
+.art-web-connect-input.is-mono {
+  font-family: var(--awc-mono);
+  font-size: 12px;
+}
+
+.art-web-connect-input:focus {
+  box-shadow: inset 0 0 0 1.5px var(--awc-lilac);
+}
+
+.art-web-connect-input::placeholder {
+  color: var(--awc-tx-4);
+}
+
+.art-web-connect-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--awc-tx-2);
+  background: rgba(13, 10, 23, 0.72);
+  box-shadow: inset 0 0 0 1px var(--awc-line);
+  clip-path: var(--art-remote-clip-sm);
+}
+
+.art-web-connect-notice.is-gold {
+  color: var(--awc-gold);
+  background: rgba(242, 210, 155, 0.08);
+  box-shadow: inset 0 0 0 1px var(--awc-line-gold);
+}
+
+.art-web-connect-notice.is-error {
+  color: var(--awc-err);
+  background: rgba(255, 138, 154, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 138, 154, 0.35);
+}
+
+.art-web-connect-endpoint {
+  font-family: var(--awc-mono);
+  color: var(--awc-gold);
+  word-break: break-all;
+}
+
+.art-web-connect-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+}
+
+@media (min-width: 480px) {
+  .art-web-connect-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.art-web-connect-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--awc-tx-1);
+  background: rgba(182, 156, 255, 0.12);
+  box-shadow: inset 0 0 0 1px var(--awc-line-2);
+  clip-path: var(--art-remote-clip-sm);
+  transition:
+    transform var(--art-remote-dur) var(--art-remote-ease),
+    background-color var(--art-remote-dur) var(--art-remote-ease);
+}
+
+.art-web-connect-btn:hover:not(:disabled) {
+  background: rgba(182, 156, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.art-web-connect-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.art-web-connect-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.art-web-connect-btn.is-cta {
+  color: #1c1408;
+  background: linear-gradient(180deg, #f7dfb4, var(--awc-gold));
+  box-shadow: none;
+}
+
+.art-web-connect-btn.is-cta:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fbe9c8, #f5d9a8);
+}

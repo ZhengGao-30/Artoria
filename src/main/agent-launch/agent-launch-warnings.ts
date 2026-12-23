@@ -1,4 +1,5 @@
 import type { AgentLaunchIntent } from '../../shared/agent-launch/contracts/agent-launch-intent'
+import { launchAccountProviderOf } from '../providers/accounts/launch-account-dispatch'
 import { hasExplicitLaunchAccount } from './agent-launch-surface-factories'
 import { STRUCTURED_ACCOUNT_ENV_IGNORED_WARNING } from '../../shared/agent-launch/startup/agent-launch-account-env'
 
@@ -22,8 +23,8 @@ export function ignoredStructuredLaunchInputsWarning(
     // Credential directories stay host-derived.
     intent.accountEnv
       ? STRUCTURED_ACCOUNT_ENV_IGNORED_WARNING
-      : hasExplicitLaunchAccount(intent.account)
-        ? `Started a chat on the host's selected account; --account ${intent.account} applies to terminal agents only.`
+      : hasExplicitLaunchAccount(intent.account) && !launchAccountProviderOf(intent.agent)
+        ? `Started a chat on the host's selected account; --account ${intent.account} does not apply to ${intent.agent}.`
         : undefined
   )
   return warning ? { warning } : undefined

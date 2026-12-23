@@ -80,6 +80,7 @@ export function commitAgentSessionProviderSwitch(
   const {
     providerHandoff: previousHandoff,
     providerContextBoundary: _previousBoundary,
+    keepsLaunchAccount: _keepsLaunchAccount,
     launchedAccount: _launchedAccount,
     acquiredAccount: _acquiredAccount,
     launchArgs: _launchArgs,

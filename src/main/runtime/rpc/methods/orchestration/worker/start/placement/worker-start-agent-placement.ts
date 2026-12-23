@@ -1,5 +1,6 @@
 import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import { launchWithDispatchedAccount } from '../../../../../../../agent-launch/agent-launch-account-dispatch'
+import type { LaunchAccountPlacement } from '../../../../../../../providers/accounts/launch-account-inflight'
 /** Use the shared executor for new workers; structured worktrees omit startup agent, then resolve host support before chat creation.
  * Keep worker lineage/effects and background presentation in factories; caller passes the pre-decided mode.
  * Structured create refusals fail start through the worker error contract instead of silently downgrading. */
@@ -19,8 +20,11 @@ import { createWorkerWorktree, type WorkerWorktreeCreationTarget } from './worke
 import { workerSurfaceFactory, type WorkerStructuredSession } from './worker-surface-factory'
 import type { ReopenedWorker, WorkerFollowUp } from '../../follow-up/worker-follow-up-placement'
 import {
-  joinWorkerStartWarnings,
   structuredWorkerLaunchReceipt,
+  withWorkerLaunchAccount
+} from '../launch/placed-worker-launch-receipt'
+import {
+  joinWorkerStartWarnings,
   type OrchestrationWorkerLaunchReceipt
 } from '../launch/worker-launch-preferences'
 import { recordWorkerLaunchObservation } from '../../../../../../orchestration/workers/launch/worker-launch-observation'
@@ -30,6 +34,8 @@ import { resolveWorkerPlacementStartupPrompt } from '../launch/windows-worker-st
 type PlacedWorktree = { id: string; repoId: string }
 
 export type WorkerAgentPlacement = {
+  /** The agent this start launched; absent for one it only took over or brought back. */
+  launchedAgent?: TuiAgent
   /** The mode that actually ran; a created worktree can settle it later than the caller could. */
   mode: WorkerStartModeReceipt
   /** What launched; a chat worker runs the model and effort its session seeded. */
@@ -145,6 +151,8 @@ async function launchWorkerAgent(
   let created: Awaited<ReturnType<typeof createWorkerWorktree>> | undefined
   let structuredSession: WorkerStructuredSession | null = null
   let terminalCreation: RuntimeTerminalCreate | undefined
+  const placed: { account?: LaunchAccountPlacement } = {}
+  const onAccount = (account: LaunchAccountPlacement): void => void (placed.account = account)
   let startupPromptCarried = false
   const onStartupPromptCarry = startupPrompt
     ? (carried: boolean) => void (startupPromptCarried = carried)
@@ -188,7 +196,12 @@ async function launchWorkerAgent(
         }) => {
           const target = requirePlacement(args.creationTarget)
           const launchAccount = startupAgent
-            ? { agent, repo: await args.runtime.showRepo(target.repoSelector), requested: account }
+            ? {
+                agent,
+                repo: await args.runtime.showRepo(target.repoSelector),
+                requested: account,
+                worker: true
+              }
             : null
           const create = (startupAccountEnv: Record<string, string> | undefined) =>
             createWorkerWorktree({
@@ -217,7 +230,8 @@ async function launchWorkerAgent(
             args.runtime,
             launchAccount,
             create,
-            (result) => result.terminalHandle
+            (result) => result.terminalHandle,
+            onAccount
           )
           return {
             worktreeId: created.worktree.id,
@@ -227,7 +241,7 @@ async function launchWorkerAgent(
         }
       },
       surfaces: workerSurfaceFactory(
-        args,
+        { ...args, onAccount },
         agent,
         (terminal) => {
           terminalCreation = terminal
@@ -249,10 +263,15 @@ async function launchWorkerAgent(
     })
     throw error
   }
-  const warning = joinWorkerStartWarnings(created?.warning, launched.warning)
+  const warning = joinWorkerStartWarnings(
+    created?.warning,
+    launched.warning,
+    placed.account?.warning
+  )
   return {
+    launchedAgent: agent,
     mode: launched.receipt,
-    launch: launchedWorkerReceipt(args, structuredSession),
+    launch: withWorkerLaunchAccount(launchedWorkerReceipt(args, structuredSession), placed.account),
     worktree: existing ?? requirePlacement(created?.worktree),
     terminalHandle: launched.outcome.handle,
     terminalCreation: created?.terminalCreation ?? terminalCreation,

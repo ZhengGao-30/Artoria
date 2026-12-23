@@ -28,7 +28,9 @@ function isAttentionNotice(notification: DesktopPairingNotification): boolean {
   return (
     notification.kind === 'cli-offer-created' ||
     notification.source === 'loopback' ||
-    notification.source === 'public'
+    notification.source === 'public' ||
+    notification.source === 'public-tunnel' ||
+    notification.source === 'loopback-or-tunnel'
   )
 }
 
@@ -149,7 +151,17 @@ export function DesktopPairingNotificationCard({
             ? t('auto.components.mobile.DesktopPairingNotificationToast.relayBadge', 'Relay')
             : notification.source === 'tailnet'
               ? t('auto.components.mobile.DesktopPairingNotificationToast.tailnetBadge', 'Tailnet')
-              : null
+              : notification.source === 'public-tunnel'
+                ? t(
+                    'auto.components.mobile.DesktopPairingNotificationToast.tunnelBadge',
+                    'Public tunnel'
+                  )
+                : notification.source === 'loopback-or-tunnel'
+                  ? t(
+                      'auto.components.mobile.DesktopPairingNotificationToast.unknownOriginBadge',
+                      'Origin unclear'
+                    )
+                  : null
 
   const description =
     notification.kind === 'cli-offer-created' ? (
@@ -157,7 +169,7 @@ export function DesktopPairingNotificationCard({
         i18n={i18n}
         defaults={t(
           'auto.components.mobile.DesktopPairingNotificationToast.cliBody',
-          'Created from the command line on this computer. Revoke it if you did not run <code>orca pair</code>.'
+          'Created from the command line on this computer. Revoke it if you did not create this pairing link.'
         )}
         components={{
           code: (
@@ -180,13 +192,25 @@ export function DesktopPairingNotificationCard({
     ) : notification.source === 'relay' ? (
       t(
         'auto.components.mobile.DesktopPairingNotificationToast.pairedRelayBody',
-        '{{deviceName}} connected via Orca Relay.',
+        '{{deviceName}} connected via Artoria Relay.',
         { deviceName }
       )
     ) : notification.source === 'tailnet' ? (
       t(
         'auto.components.mobile.DesktopPairingNotificationToast.pairedTailnetBody',
         '{{deviceName}} connected over Tailnet.',
+        { deviceName }
+      )
+    ) : notification.source === 'public-tunnel' ? (
+      t(
+        'auto.components.mobile.DesktopPairingNotificationToast.pairedTunnelBody',
+        '{{deviceName}} connected through the public tunnel. Revoke access if you did not expect this.',
+        { deviceName }
+      )
+    ) : notification.source === 'loopback-or-tunnel' ? (
+      t(
+        'auto.components.mobile.DesktopPairingNotificationToast.pairedUnknownOriginBody',
+        '{{deviceName}} connected while the public tunnel was running. Artoria cannot tell whether it came through the tunnel or from this computer. Revoke access if you did not expect this.',
         { deviceName }
       )
     ) : (

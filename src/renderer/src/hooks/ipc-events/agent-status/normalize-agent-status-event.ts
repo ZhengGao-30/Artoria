@@ -13,6 +13,7 @@ export function normalizeAgentStatusEvent(
     workingMode: data.workingMode,
     prompt: data.prompt,
     agentType: data.agentType,
+    accountId: data.accountId,
     model: data.model,
     toolName: data.toolName,
     toolInput: data.toolInput,

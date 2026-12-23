@@ -1,3 +1,5 @@
+import { Radio } from 'lucide-react'
+import { Button } from '../../ui/button'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
@@ -16,10 +18,6 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
-import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-
-const ORCA_IOS_APP_STORE_URL = 'https://apps.apple.com/app/orca-ide/id6766130217'
-const ORCA_ANDROID_APK_URL = 'https://orca.dev/download/android'
 
 export function MobileSettingsPane({
   hostScope = LOCAL_SETTINGS_HOST_SCOPE
@@ -29,47 +27,46 @@ export function MobileSettingsPane({
   const t = useTranslate()
   const showMobileButton = useAppStore((s) => s.settings?.showMobileButton === true)
   const updateSettings = useAppStore((s) => s.updateSettings)
+  const openMobilePage = useAppStore((s) => s.openMobilePage)
+  const isDesktop = !isPairedWebClientWindow()
   const remoteEnvironmentId =
-    hostScope.target.kind === 'environment' && !isPairedWebClientWindow()
-      ? hostScope.target.environmentId
-      : null
+    hostScope.target.kind === 'environment' && isDesktop ? hostScope.target.environmentId : null
 
   return (
     <div className="space-y-8">
       <SettingsGroup>
         <SearchableSetting
-          title={t('auto.components.settings.MobileSettingsPane.e7a3ae8c4e', 'Mobile')}
+          title={t(
+            'auto.components.settings.MobileSettingsPane.e7a3ae8c4e',
+            'Artoria Remote · 星穹远程'
+          )}
           description={t(
             'auto.components.settings.MobileSettingsPane.174f4a3c6d',
-            'Control terminals and agents from your phone.'
+            'Connect your phone or remote browser directly via QR scan with X25519 end-to-end encryption.'
           )}
           keywords={getMobileOverviewSearchEntry().keywords}
           className="py-3"
         >
-          <div className="space-y-2 text-xs text-muted-foreground">
+          <div className="space-y-3 text-xs text-muted-foreground">
             <p>
               {t(
-                'auto.components.settings.MobileSettingsPane.installIntro',
-                'Install Orca Mobile from the'
-              )}{' '}
-              <button
-                type="button"
-                onClick={(event) => openAppHttpLink(ORCA_IOS_APP_STORE_URL, { event })}
-                className="cursor-pointer underline underline-offset-2 hover:text-foreground"
-              >
-                {t('auto.components.settings.MobileSettingsPane.b5a2ed83ff', 'App Store')}
-              </button>
-              {' · '}
-              <button
-                type="button"
-                // Link the pinned release APK until Android distribution moves to Google Play.
-                onClick={(event) => openAppHttpLink(ORCA_ANDROID_APK_URL, { event })}
-                className="cursor-pointer underline underline-offset-2 hover:text-foreground"
-              >
-                {t('auto.components.settings.MobileSettingsPane.androidApkLabel', 'Android APK')}
-              </button>
-              {t('auto.components.settings.MobileSettingsPane.installOutro', ', then pair below.')}
+                'artoria.remote.settingsOverviewBody',
+                'No App Store or APK installation required. Scan a pairing QR from Safari or Chrome over Public HTTPS Tunnel, LAN, or Tailscale.'
+              )}
             </p>
+            {isDesktop ? (
+              <div>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => openMobilePage()}
+                  data-testid="open-artoria-remote-hub-btn"
+                >
+                  <Radio className="size-3.5" aria-hidden />
+                  {t('artoria.remote.openHubFromSettings', '打开 Artoria 星穹远程连线中心')}
+                </Button>
+              </div>
+            ) : null}
             <MobileRelayBetaNotice />
           </div>
         </SearchableSetting>
@@ -77,23 +74,22 @@ export function MobileSettingsPane({
         <SearchableSetting
           title={t(
             'auto.components.settings.MobileSettingsPane.49089c92b3',
-            'Show Orca Mobile button'
+            'Show Artoria Remote Button'
           )}
           description={t(
             'auto.components.settings.MobileSettingsPane.682293cadf',
-            'Show the Orca Mobile button at the top of the left sidebar.'
+            'Show the Artoria Remote button at the top of the left sidebar.'
           )}
           keywords={getMobileSidebarShortcutSearchEntry().keywords}
         >
-          {/* Why: the in-page removal toast points users to Settings > Mobile. */}
           <SettingsSwitchRow
             label={t(
               'auto.components.settings.MobileSettingsPane.49089c92b3',
-              'Show Orca Mobile button'
+              'Show Artoria Remote Button'
             )}
             description={t(
               'auto.components.settings.MobileSettingsPane.d4f2b65f30',
-              'Show the Orca Mobile shortcut in the sidebar.'
+              'Show the Artoria Remote shortcut in the sidebar.'
             )}
             checked={showMobileButton}
             onChange={() => updateSettings({ showMobileButton: !showMobileButton })}

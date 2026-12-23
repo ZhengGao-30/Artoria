@@ -251,6 +251,29 @@ describe('RateLimitService provider refresh races', () => {
     expect(fetchZcodeRateLimits).toHaveBeenCalledTimes(1)
   })
 
+  it('re-reads every unselected saved account on a manual refresh, whichever one fails', async () => {
+    const service = new RateLimitService()
+    wirePolicy(service, { disabledTuiAgents: [] })
+    service.setInactiveClaudeAccountsResolver(() => [{ id: 'second' }, { id: 'third' }])
+    await service.refresh()
+    vi.mocked(fetchInactiveClaudeAccountUsage).mockClear()
+    const failedCodexRead = vi
+      .spyOn(service, 'fetchInactiveCodexAccountsOnOpen')
+      .mockRejectedValue(new Error('codex read failed'))
+    const antigravityRead = vi.spyOn(service, 'fetchInactiveAntigravityAccountsOnOpen')
+
+    // Seconds later, so only a forced read gets past the menu-open debounce.
+    vi.setSystemTime(START_MS + 5_000)
+    const state = await service.refresh()
+    expect(fetchInactiveClaudeAccountUsage).toHaveBeenCalledTimes(2)
+    expect(failedCodexRead).toHaveBeenCalledWith(true)
+    expect(antigravityRead).toHaveBeenCalledWith(true)
+    expect(state.inactiveClaudeAccounts).toMatchObject([
+      { accountId: 'second', rateLimits: { session: { usedPercent: 12 } } },
+      { accountId: 'third', rateLimits: { session: { usedPercent: 12 } } }
+    ])
+  })
+
   it('does not probe hidden native-chat previews with the Claude TUI and paired stream enabled', async () => {
     const service = new RateLimitService()
     wirePolicy(service, { disabledTuiAgents: [], statusBarVisible: false })

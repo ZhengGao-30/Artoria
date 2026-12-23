@@ -4,9 +4,8 @@ import {
   captureStructuredAgentCliSource,
   structuredAgentCliSourceFromEvidence
 } from '../../../native-chat/conversation-adoption/structured-agent-cli-source'
-import type { OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce as RestoreStructuredAgentSessionTabsOnceMethods } from './structured-session-tab-restoration'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
-import { OrcaRuntimeWithStructuredResumeFolderCheck } from './structured-session-resume-folder-check'
+import { OrcaRuntimeWithStructuredSessionStartupRestore } from './structured-session-startup-restore'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   resolveCommittedStructuredAgentSessionAdoptionIntent,
@@ -20,16 +19,13 @@ import { resolveHostStructuredAgentLaunchEnvironment } from '../../agent-session
 import { structuredAgentCreateSupportAt } from '../../agent-session/launch/structured-agent-create-support-at'
 import { effectiveStructuredEndpointOptions } from '../../../../shared/agent-modes/agent-mode-routing-compiler'
 import { resolveWorkspaceAgentModeForWorktree } from '../../agent-session/launch/workspace-agent-mode-instructions'
+import { mergeModeFrontDeskSeedOptions } from '../../agent-session/launch/workspace-mode-front-desk-sync'
 import { structuredWorkerIdentities } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import {
   structuredAgentRuntimeMetadata,
   supportedStructuredSeedOptions
 } from '../../agent-session/installation/structured-agent-runtime-metadata'
 import { structuredLaunchSeedOptions } from '../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
-import { hasPersistedStructuredAgentSessionStore as hasPersistedStructuredAgentSessionStoreOnDisk } from '../../agent-session/records/agent-session-record-store-slot'
-import { ensureStructuredAgentSessionHostUnlessRefused } from '../../agent-session/installation/structured-agent-session-host-refusal'
-import { ensureStructuredAgentSessionHostAfterStartupOpen } from '../../agent-session/installation/structured-agent-session-runtime'
-import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import { isFloatingWorkspaceSelector } from '../../../../shared/workspace/identity/floating-workspace-worktree'
 import { folderIdOfSelector } from '../../../../shared/workspace/identity/workspace-scope'
 import {
@@ -38,30 +34,14 @@ import {
 } from '../../../workspaces/cleanup/chat-history/deleted-bot-home-paths'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import {
-  dispatchLaunchAccount,
-  type LaunchAccountDispatch,
-  type LaunchAccountDispatchHost
-} from '../../../providers/accounts/launch-account-dispatch'
-import {
-  CHAT_INFLIGHT_PREFIX,
-  getLaunchAccountInFlight
-} from '../../../providers/accounts/launch-account-inflight'
+import { createdChatAccount, resolveDispatchedChatHome } from './structured-session-launch-account'
 
 type CreateSupportOptions = Pick<
   Parameters<typeof structuredAgentCreateSupportAt>[0],
   'requireInstalledChatProgram' | 'requireChatToolIdentity'
 >
 
-export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport extends OrcaRuntimeWithStructuredResumeFolderCheck {
-  protected abstract restoreStructuredAgentSessionTabsOnce(
-    ...args: Parameters<
-      RestoreStructuredAgentSessionTabsOnceMethods['restoreStructuredAgentSessionTabsOnce']
-    >
-  ): ReturnType<
-    RestoreStructuredAgentSessionTabsOnceMethods['restoreStructuredAgentSessionTabsOnce']
-  >
-
+export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport extends OrcaRuntimeWithStructuredSessionStartupRestore {
   /** A workspace, or a repo a workspace is about to be created in, which runs where the repo does. */
   async getStructuredAgentSessionCreateSupport(
     place: string | { repo: string },
@@ -220,10 +200,7 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
             effectiveStructuredEndpointOptions(activeMode.frontDesk)
           )
         : undefined
-    const mergedOptions =
-      modeFrontDeskSeed && Object.keys(modeFrontDeskSeed).length > 0
-        ? { ...baseOptions, ...modeFrontDeskSeed }
-        : baseOptions
+    const mergedOptions = mergeModeFrontDeskSeedOptions(baseOptions, modeFrontDeskSeed)
     const options =
       mergedOptions && Object.keys(mergedOptions).length > 0 ? mergedOptions : undefined
     const definition = this.requireRegisteredStructuredAgent(input.agent)
@@ -245,51 +222,37 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
       )
     }
     const permissionMode = options?.[AGENT_CHAT_PERMISSION_MODE_OPTION_ID]
-    let effectiveLaunchEnv = launchEnv
-    let dispatched: LaunchAccountDispatch | undefined
-    if (!resumeFrom && settings.accountAutoDispatch !== false) {
-      try {
-        const dispatchHost: LaunchAccountDispatchHost = {
-          getSettings: () => settings,
-          getUsageRateLimits: () => this.accounts.usageRateLimits(),
-          isTerminalRunningAgent: (handle) =>
-            'isTerminalRunningAgent' in this && typeof this.isTerminalRunningAgent === 'function'
-              ? (this.isTerminalRunningAgent as (h: string) => Promise<boolean>)(handle)
-              : Promise.resolve(false),
-          terminalExists: (handle) => {
-            const ptyId = this.getTerminalPtyIdForHandle(handle)
-            return ptyId !== null && this.getPtyLivenessVerdict(ptyId)?.status !== 'exited'
-          }
-        }
-        dispatched = await dispatchLaunchAccount(dispatchHost, {
-          agent: input.agent,
-          connectionId: location.executionHostId.startsWith('ssh:')
-            ? location.executionHostId.slice(4)
-            : null,
-          workspacePath: workspaceCwd || undefined,
-          runsInGuest: Boolean(location.wslDistro)
-        })
-        if (dispatched && Object.keys(dispatched.env).length > 0) {
-          effectiveLaunchEnv = { ...launchEnv, ...dispatched.env }
-        }
-      } catch {
-        // Never block creating a chat if auto-dispatch declines or throws.
-      }
-    }
-    let selectedAccountHome: AgentSessionAccountHome
-    try {
-      selectedAccountHome = await resolveAccountHome(
-        { launchEnv: effectiveLaunchEnv, location },
-        permissionMode
-      )
-      if (dispatched) {
-        getLaunchAccountInFlight().markDispatchedSession(input.envelope.sessionId)
-        dispatched.attach(`${CHAT_INFLIGHT_PREFIX}${input.envelope.sessionId}`)
-      }
-    } catch (error) {
-      dispatched?.attach(undefined)
-      throw error
-    }
+    const resolveHome = async (env: NodeJS.ProcessEnv): Promise<AgentSessionAccountHome> =>
+      resolveAccountHome({ launchEnv: env, location }, permissionMode)
+    // Only a worker's chat, or one with a named account, leaves the host's selected account.
+    const selectedAccountHome =
+      !resumeFrom && (isWorker || input.account)
+        ? await resolveDispatchedChatHome(
+            {
+              getSettings: () => this.requireStore().getSettings(),
+              getUsageRateLimits: () => this.accounts.usageRateLimits(),
+              isTerminalRunningAgent: (handle) =>
+                'isTerminalRunningAgent' in this &&
+                typeof this.isTerminalRunningAgent === 'function'
+                  ? (this.isTerminalRunningAgent as (h: string) => Promise<boolean>)(handle)
+                  : Promise.resolve(false),
+              terminalExists: (handle) => {
+                const ptyId = this.getTerminalPtyIdForHandle(handle)
+                return ptyId !== null && this.getPtyLivenessVerdict(ptyId)?.status !== 'exited'
+              }
+            },
+            {
+              sessionId: input.envelope.sessionId,
+              agent: input.agent,
+              ...(input.account ? { account: input.account } : {}),
+              worker: isWorker,
+              location,
+              workspacePath: workspaceCwd,
+              launchEnv
+            },
+            resolveHome
+          )
+        : await resolveHome(launchEnv)
     // Adoption pins the transcript's actual account home; fresh-create defaults may open a blank conversation under the old name.
     const adoption =
       resumeFrom && transcriptImport
@@ -321,7 +284,7 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
       location,
       provider: input.agent,
       agent: input.agent,
-      accountHome: adoption ? adoption.accountHome : selectedAccountHome,
+      ...createdChatAccount(input, adoption ? adoption.accountHome : selectedAccountHome),
       ...(options ? { options } : {}),
       ...(input.resumeFrom && adoption
         ? {
@@ -349,56 +312,5 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
         : {}),
       runtimeKind: 'native'
     }
-  }
-
-  restoreStructuredAgentSessionTabs(): Promise<void> {
-    this.structuredAgentSessionTabRestorePromise ??=
-      this.restoreStructuredAgentSessionTabsOnce().then(
-        () => {
-          // Only host answers finalize restoration; without one, retry so journals opened later can publish.
-          if (
-            this.structuredAgentSessionInventoryUnverifiable ||
-            !getStructuredAgentSessionHost()
-          ) {
-            this.structuredAgentSessionTabRestorePromise = null
-          }
-        },
-        (error) => {
-          this.structuredAgentSessionTabRestorePromise = null
-          throw error
-        }
-      )
-    return this.structuredAgentSessionTabRestorePromise
-  }
-
-  prepareStructuredAgentSessionStartupRestoration(): Promise<void> {
-    this.structuredAgentSessionStartupRestorePromise ??= this.continueAfterStartupRestoration(
-      this.prepareStructuredAgentSessionStartupRestorationOnce()
-    ).catch((error) => {
-      this.structuredAgentSessionStartupRestorePromise = null
-      throw error
-    })
-    return this.structuredAgentSessionStartupRestorePromise
-  }
-
-  protected async prepareStructuredAgentSessionStartupRestorationOnce(): Promise<void> {
-    const startup = this.structuredAgentSessionStartupOpen
-    this.structuredAgentSessionStartupOpen = undefined
-    if (!(startup ? startup.persisted : this.hasPersistedStructuredAgentSessionStore())) {
-      return
-    }
-    // Load durable agent records before reconciling daemon inventory; refused hosts block only structured requests, not app startup.
-    // This startup's refused open is its answer; a later chat request retries the install.
-    await ensureStructuredAgentSessionHostUnlessRefused(() =>
-      ensureStructuredAgentSessionHostAfterStartupOpen(startup?.opened, (request) =>
-        this.ensureStructuredAgentSessionHost(request)
-      )
-    )
-    await this.refreshMobileSessionPtyRecords()
-    await getStructuredAgentSessionHost()?.reconcileRestartLeases()
-  }
-
-  protected hasPersistedStructuredAgentSessionStore(): boolean {
-    return hasPersistedStructuredAgentSessionStoreOnDisk(getProfileUserDataPath())
   }
 }

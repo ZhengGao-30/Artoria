@@ -11,6 +11,7 @@ import type { AgentStatusRowFacets } from './agent-status-observation'
 import type { AgentChildWorkView } from '../child-work/agent-status-child-work-view'
 import type { TerminalAgent } from '../identity/terminal-agent'
 import {
+  AGENT_ACCOUNT_ID_MAX_LENGTH,
   AGENT_MODEL_MAX_LENGTH,
   AGENT_STATUS_TOOL_INPUT_MAX_LENGTH,
   AGENT_TYPE_MAX_LENGTH,
@@ -77,6 +78,8 @@ export type AgentStatusEntry = {
   /** How the host identified that end; see `TurnEndDisposition`. */
   turnEndDisposition?: TurnEndDisposition
   agentType?: AgentType
+  /** Saved account this session runs on; absent on a system login, a terminal row or an older host. */
+  accountId?: string
   /** Provider model currently used by this session. */
   model?: string
   /** Command installed by the running OMP extension; absent on older hosts. */
@@ -158,6 +161,8 @@ export type AgentStatusPayload = {
   workingMode?: AgentWorkingMode
   prompt?: string
   agentType?: AgentType
+  /** See the AgentStatusEntry field. */
+  accountId?: string
   model?: string
   modelSwitchCommand?: 'orca-model'
   toolName?: string
@@ -198,6 +203,7 @@ export function pickParsedAgentStatusPayload(
     ...(row.workingMode !== undefined ? { workingMode: row.workingMode } : {}),
     prompt: row.prompt,
     ...(row.agentType !== undefined ? { agentType: row.agentType } : {}),
+    ...(row.accountId !== undefined ? { accountId: row.accountId } : {}),
     ...(row.model !== undefined ? { model: row.model } : {}),
     ...(row.modelSwitchCommand ? { modelSwitchCommand: row.modelSwitchCommand } : {}),
     ...(row.toolName !== undefined ? { toolName: row.toolName } : {}),
@@ -326,6 +332,7 @@ function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload |
     prompt: normalizePromptField(obj.prompt),
     // Why: normalize like the other single-line fields so embedded newlines (e.g. `agentType: "claude\nrogue"`) can't break single-line UI and equality checks.
     agentType: normalizeOptionalField(obj.agentType, AGENT_TYPE_MAX_LENGTH),
+    accountId: normalizeOptionalField(obj.accountId, AGENT_ACCOUNT_ID_MAX_LENGTH),
     model: normalizeOptionalField(obj.model, AGENT_MODEL_MAX_LENGTH),
     ...(obj.modelSwitchCommand === 'orca-model'
       ? { modelSwitchCommand: 'orca-model' as const }

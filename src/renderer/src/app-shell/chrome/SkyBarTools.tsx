@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import type React from 'react'
-import { Bell, Search, Settings } from 'lucide-react'
+import { Bell, Search, Settings, Smartphone } from 'lucide-react'
 import { useAppStore } from '@/store/index'
+import { isPairedWebClientWindow } from './desktop-window-chrome'
+import {
+  useArtoriaAuthorizedDevices,
+  useArtoriaPublicTunnelStatus
+} from '@/components/mobile/use-artoria-remote-status'
 import { useTranslate } from '@/i18n/use-translate'
 import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
@@ -178,7 +183,46 @@ function GearButton(): React.JSX.Element {
   )
 }
 
-/** 搜索 · 跳转, 新对话, restart-to-update, bell and gear. This cluster never folds, so each control stays reachable. */
+/** Desktop-only one-click trigger for Artoria Remote Hub (星穹远程连线中心) with live tunnel/device dot. */
+function RemoteHubButton(): React.JSX.Element | null {
+  const t = useTranslate()
+  const remoteActive = useAppStore((s) => s.activeView === 'mobile')
+  const desktop = !isPairedWebClientWindow()
+  const { status: tunnelStatus } = useArtoriaPublicTunnelStatus({ enabled: desktop })
+  const { devices } = useArtoriaAuthorizedDevices({ enabled: desktop })
+  if (!desktop) {
+    return null
+  }
+  const publicTunnelRunning = tunnelStatus.state === 'running'
+  const connectedDevicesCount = devices.length
+  const showLiveDot = publicTunnelRunning || connectedDevicesCount > 0
+  return (
+    <SkyIconButton
+      label={t('artoria.remote.skyButton', 'Artoria Remote · 星穹远程')}
+      pressed={remoteActive}
+      onClick={() => {
+        const state = useAppStore.getState()
+        if (state.activeView === 'mobile') {
+          state.closeMobilePage()
+        } else {
+          state.openMobilePage()
+        }
+      }}
+    >
+      <Smartphone size={17} strokeWidth={1.7} aria-hidden />
+      {showLiveDot ? (
+        <span
+          className="sky-dot"
+          data-tone={publicTunnelRunning ? 'emerald' : 'gold'}
+          data-testid="skybar-remote-live-dot"
+          aria-hidden
+        />
+      ) : null}
+    </SkyIconButton>
+  )
+}
+
+/** 搜索 · 跳转, 新对话, restart-to-update, 星穹远程, bell and gear. This cluster never folds, so each control stays reachable. */
 export function SkyBarTools(): React.JSX.Element {
   const t = useTranslate()
   const activityActive = useAppStore(
@@ -189,6 +233,7 @@ export function SkyBarTools(): React.JSX.Element {
       <JumpField />
       <NewChatButton />
       <TitlebarUpdatePill />
+      <RemoteHubButton />
       <SkyIconButton
         label={t('appRail.activity', 'Activity')}
         pressed={activityActive}

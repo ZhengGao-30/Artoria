@@ -200,7 +200,7 @@ export function MobileHeroPairingStep({
             i18n={i18n}
             defaults={t(
               'auto.components.mobile.MobileHero.openAppAndScan',
-              'Open Orca Mobile, tap <strong>Pair Desktop</strong>, and scan the code.'
+              'Scan the QR code with your phone camera or mobile browser to connect directly to Artoria.'
             )}
             components={{ strong: <strong /> }}
           />
@@ -276,7 +276,7 @@ export function MobileHeroPairingStep({
             <span className="min-w-0">
               {t(
                 'auto.components.mobile.MobileHero.pairingQrError',
-                'This pairing code couldn’t be rendered as a QR code. Copy it into Orca Mobile instead.'
+                'This pairing code couldn’t be rendered as a QR code. Copy the link into your mobile browser instead.'
               )}
             </span>
           </p>

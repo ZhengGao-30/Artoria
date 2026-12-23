@@ -103,6 +103,11 @@ export function isPairedMobileDevice(device: DeviceEntry): boolean {
   return device.scope === 'mobile' && device.lastSeenAt > 0
 }
 
+/** Paired for the network and used since. A spent link admits nobody, so only its devices count. */
+export function hasConnectedOverNetwork(device: DeviceEntry): boolean {
+  return device.lastSeenAt > 0 && device.pairingReach === 'network' && device.bearerRetired !== true
+}
+
 // Hide a mobile bearer anchor once one or more persistent mobile key forks replace it.
 export function isSupersededMobileTokenRow(
   device: DeviceEntry,

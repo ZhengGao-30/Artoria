@@ -6,12 +6,12 @@ const WORKTREE = 'feat/mobile-page'
 const TABS = { agent: 'claude', shell: 'shell', plan: 'PLAN.md' }
 const TRANSCRIPT = {
   user: 'dev@mac',
-  cwd: 'orca/feat-mobile-page',
+  cwd: 'artoria/feat-remote-hub',
   command: 'claude',
   readTool: 'Read',
   editTool: 'Edit',
   bashTool: 'Bash',
-  editedFile: 'mobile/orca-mobile-sidebar-mock-v3.html',
+  editedFile: 'src/renderer/src/components/mobile/MobilePage.tsx',
   readOutput: '⎿ Read 2103 lines',
   editOutput: '⎿ Replaced pair-scan slide with terminal session',
   testCommand: 'pnpm test --filter mobile',

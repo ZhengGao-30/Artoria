@@ -1,6 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import { encodePairingQrDataUrl } from '@/lib/remote-pairing/pairing-qr-data-url'
 import type { PreloadApi } from '../../../../../preload/api-types'
+import type { ArtoriaPublicTunnelStatus } from '../../../../../shared/remote-runtime/tunnel/artoria-tunnel-types'
 import {
   PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
   PAIRED_DESKTOP_LIST_MOBILE_METHOD,
@@ -81,6 +82,16 @@ const revokeDevice: MobileApi['revokeDevice'] = async ({ deviceId }) => {
     : { revoked: status === 'revoked' }
 }
 
+const IDLE_WEB_TUNNEL_STATUS: ArtoriaPublicTunnelStatus = {
+  state: 'idle',
+  publicUrl: null,
+  localTargetUrl: null,
+  binarySource: null,
+  downloadProgressPercent: null,
+  errorMessage: null,
+  startedAt: null
+}
+
 export function createWebMobileApi(): Partial<PreloadApi> {
   return {
     mobile: {
@@ -90,6 +101,16 @@ export function createWebMobileApi(): Partial<PreloadApi> {
       repairWindowsFirewall: () => Promise.resolve({ ok: false, reason: 'unsupported' }),
       openWindowsNetworkSettings: () => Promise.resolve(false),
       getRuntimePairingUrl: () => Promise.resolve({ available: false }),
+      getWebPairingQR: () => Promise.resolve({ available: false, reason: 'unsupported_in_web' }),
+      getPublicTunnelStatus: () => Promise.resolve(IDLE_WEB_TUNNEL_STATUS),
+      startPublicTunnel: () =>
+        Promise.resolve({
+          ...IDLE_WEB_TUNNEL_STATUS,
+          state: 'error',
+          errorMessage: 'Public tunnel management is only available on the Artoria desktop host.'
+        }),
+      stopPublicTunnel: () => Promise.resolve(IDLE_WEB_TUNNEL_STATUS),
+      onPublicTunnelStatusChanged: () => noopUnsubscribe,
       listDevices,
       revokeDevice,
       listRuntimeAccessGrants: () => Promise.resolve({ grants: [] }),

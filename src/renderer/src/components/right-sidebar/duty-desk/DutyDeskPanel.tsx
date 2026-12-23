@@ -13,6 +13,11 @@ import type { AgentStatusEntry } from '../../../../../shared/agent-status/contra
 import { useDutyDeskAgent, useDutyDeskChanges } from './use-duty-desk-agent'
 import { DutyDeskLiveCrew } from './DutyDeskLiveCrew'
 import { DutyDeskModeFormation } from './DutyDeskModeFormation'
+import {
+  formatLiveCrewModelBadge,
+  resolveActiveDutyDeskMode,
+  resolveLiveCrewRawModel
+} from './duty-desk-model-label'
 
 function deskMood(entry: AgentStatusEntry): AnimeMascotMood {
   return entry.state === 'working'
@@ -42,7 +47,9 @@ export function DutyDeskPanel(): React.JSX.Element {
   const entry = useDutyDeskAgent()
   const changes = useDutyDeskChanges()
   const openModal = useAppStore((s) => s.openModal)
+  const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
   const activeRepoId = useAppStore((s) => s.activeRepoId)
+  const settings = useAppStore((s) => s.settings)
   const hasProjects = useAppStore((s) => s.repos.length > 0)
   if (!entry) {
     return (
@@ -83,6 +90,13 @@ export function DutyDeskPanel(): React.JSX.Element {
     )
   }
   const agent = entry.agentType ?? null
+  const activeMode = resolveActiveDutyDeskMode(settings, activeWorktreeId, activeRepoId)
+  const rawModel = resolveLiveCrewRawModel(entry, activeMode)
+  const prettyModel = formatLiveCrewModelBadge(rawModel)
+  const domeModelText =
+    prettyModel && rawModel && prettyModel !== rawModel
+      ? `${prettyModel} · ${rawModel}`
+      : (rawModel ?? t('astralChat.desk.modelUnknown', 'Model not reported'))
   return (
     <div className="duty-desk scrollbar-sleek" data-astral-agent={astralAgentKey(agent)}>
       <DomeWindow
@@ -103,8 +117,8 @@ export function DutyDeskPanel(): React.JSX.Element {
           <>
             <span className="min-w-0">
               <b className="duty-desk-name">{formatAgentTypeLabel(agent)}</b>
-              <small className="duty-desk-model">
-                {entry.model ?? t('astralChat.desk.modelUnknown', 'Model not reported')}
+              <small className="duty-desk-model" title={domeModelText}>
+                {domeModelText}
               </small>
             </span>
             <span className="duty-desk-state" data-state={entry.state}>

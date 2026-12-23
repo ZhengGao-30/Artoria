@@ -33,6 +33,16 @@ export type WebPairingStartupDecision =
   | { kind: 'confirm-replace-saved-server'; initialPairingInput: string }
   | { kind: 'use-stored-environment' }
 
+function isPairingDeepLinkScheme(value: string): boolean {
+  const lower = value.toLowerCase()
+  return lower.startsWith('orca://') || lower.startsWith('artoria://')
+}
+
+function isHttpWebUrl(value: string): boolean {
+  const lower = value.toLowerCase()
+  return lower.startsWith('http://') || lower.startsWith('https://')
+}
+
 export function parseWebPairingInput(input: string): WebPairingOffer | null {
   if (input.length > PAIRING_INPUT_MAX_CHARACTERS) {
     return null
@@ -43,11 +53,33 @@ export function parseWebPairingInput(input: string): WebPairingOffer | null {
   }
 
   try {
-    if (trimmed.toLowerCase().startsWith('orca://')) {
-      const code = extractPairingCodeFromUrl(trimmed)
+    let candidate = trimmed
+    if (isHttpWebUrl(candidate)) {
+      const parsedWebUrl = new URL(candidate)
+      const fromLocation = readPairingInputFromLocation({
+        search: parsedWebUrl.search,
+        hash: parsedWebUrl.hash
+      })
+      if (!fromLocation) {
+        return null
+      }
+      candidate = fromLocation
+    } else if (candidate.startsWith('#') || candidate.startsWith('?')) {
+      const fromLocation = readPairingInputFromLocation({
+        search: candidate.startsWith('?') ? candidate : '',
+        hash: candidate.startsWith('#') ? candidate : ''
+      })
+      if (!fromLocation) {
+        return null
+      }
+      candidate = fromLocation
+    }
+
+    if (isPairingDeepLinkScheme(candidate)) {
+      const code = extractPairingCodeFromUrl(candidate)
       return code ? decodePairingPayload(code) : null
     }
-    return decodePairingPayload(trimmed)
+    return decodePairingPayload(candidate)
   } catch {
     return null
   }
@@ -71,7 +103,8 @@ export function readPairingInputFromLocation(
   if (!hash) {
     return null
   }
-  if (hash.startsWith('orca://pair')) {
+  const lowerHash = hash.toLowerCase()
+  if (lowerHash.startsWith('orca://pair') || lowerHash.startsWith('artoria://pair')) {
     return hash
   }
   const hashParams = new URLSearchParams(hash)
@@ -181,7 +214,10 @@ function extractPairingCodeFromUrl(url: string): string | null {
   }
   // Why: prefix checks accepted routes like `orca://pairing?...`; only the
   // pairing deep-link host may carry runtime auth material.
-  if (parsed.protocol !== 'orca:' || parsed.hostname !== 'pair') {
+  if (
+    (parsed.protocol !== 'orca:' && parsed.protocol !== 'artoria:') ||
+    parsed.hostname !== 'pair'
+  ) {
     return null
   }
   if (parsed.pathname !== '' && parsed.pathname !== '/') {

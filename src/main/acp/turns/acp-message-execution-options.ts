@@ -7,6 +7,7 @@ import type { AgentSessionExecutionOptions } from '../../../shared/agent-session
 import { AgentSessionOptionRejectedError } from '../../native-chat/agent-session-wire/options/structured-agent-session-option-error'
 import { StructuredAgentSessionInputNotAdmitted } from '../../native-chat/agent-session-wire/delivery/structured-agent-session-input-admission'
 import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
+import { antigravityCarriedLevel } from '../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
 import { confirmsListedEffortAtSend } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { AcpAgentError } from '../transport/acp-errors'
 import { AcpModelCommandRefusedError } from './acp-model-command'
@@ -248,12 +249,23 @@ function withListedModel(
   return session.options.replacedBackend && listed.length > 0 ? rest : options
 }
 
-/** The running model's own spelling of an effort it lists under another name. */
+/** The running model's own spelling of an effort it lists under another name, or Antigravity's
+ *  nearest offered ceiling when a bay endpoints defaults to `xhigh` on a `high`-max family. */
 function offeredEffort(session: AcpStructuredSession, effort: string | undefined) {
   const alias = effort && session.spec.dialect.chatEffortIds?.get(effort)
-  return alias && !session.options.offersEffort(effort) && session.options.offersEffort(alias)
-    ? alias
-    : effort
+  if (alias && !session.options.offersEffort(effort) && session.options.offersEffort(alias)) {
+    return alias
+  }
+  if (effort && !session.options.offersEffort(effort) && session.spec.agent === 'antigravity') {
+    const menu = session.options.read()
+    const activeModel = menu.models.find((entry) => entry.id === menu.current.model)
+    const offered = activeModel?.efforts.map((choice) => choice.value) ?? []
+    const clamped = offered.length > 0 ? antigravityCarriedLevel(effort, offered) : undefined
+    if (clamped && session.options.offersEffort(clamped)) {
+      return clamped
+    }
+  }
+  return effort
 }
 
 /** Orca's own words name the agent and the next step; the agent's reply stays a diagnostic. */

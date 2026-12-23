@@ -18,8 +18,8 @@ import { createStructuredChatNamingHandler } from '../../../native-chat/structur
 import { structuredChatNamingDeps } from '../naming/structured-chat-naming-runtime'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { chatWorkerTurnStopReporter } from '../../orchestration/workers/turn-stops/chat-worker-turn-stops'
-import { createSupervisorCheckInWatchdog } from '../../orchestration/coordinator/supervisor-check-in-watchdog'
+import type { chatWorkerTurnStopReporter } from '../../orchestration/workers/turn-stops/chat-worker-turn-stops'
+import { structuredChatTurnAttention } from './structured-chat-turn-attention'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   isStructuredWorkerChat,
@@ -39,9 +39,18 @@ import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { hostAntigravityChatCanSwitchAccount } from '../../../antigravity/antigravity-chat-can-switch-account'
-import { getLaunchAccountInFlight } from '../../../providers/accounts/launch-account-inflight'
+import {
+  noteChatConversationClosed,
+  noteChatLaunchAccountStatus
+} from '../../../providers/accounts/launch-account-chat-lifecycle'
+import {
+  chatKeepsLaunchAccount,
+  installSavedWorkerLookup,
+  savedAccountRemoved
+} from '../../../providers/accounts/launch-account-retention'
 import { acpAutoVersionFallbackAllowed } from '../../../acp/launch/acp-launch-registry'
 import type { StructuredAgentSessionStatusSink } from '../../../native-chat/agent-session-wire/observations/structured-agent-session-status-ownership'
+import { installWorkspaceModeFrontDeskSettingsSync } from '../launch/workspace-mode-front-desk-sync'
 import { workspaceModeSessionDeps } from './workspace-mode-session-instructions'
 
 type StructuredHostDeps = Exclude<
@@ -147,10 +156,26 @@ export async function ensureRuntimeStructuredAgentSessionHost(
   context: RuntimeStructuredAgentSessionHostBootstrapContext,
   request?: StructuredAgentSessionHostRequest
 ): Promise<void> {
+  const modeSyncStore = context.requireStore()
+  installWorkspaceModeFrontDeskSettingsSync({
+    dedupeToken: modeSyncStore,
+    subscribeSettingsChanged: modeSyncStore.onSettingsChanged
+      ? (listener) => modeSyncStore.onSettingsChanged!(listener)
+      : undefined,
+    getHost: () => getStructuredAgentSessionHost(),
+    getSettings: () => context.requireStore().getSettings(),
+    getRepos: () => context.requireStore().getRepos(),
+    getExistingOrchestrationDb: () => context.getExistingOrchestrationDb(),
+    isBotHomeWorkspace: (workspaceId) => context.botAttentionDeliveryDeps().isBotHome(workspaceId)
+  })
   let installs = false
   // Built only when this call installs: deps run install-time work such as each bot's tool-secret sweep.
   await installStructuredAgentSessionHost(() => {
     installs = true
+    installSavedWorkerLookup(
+      () => context.getExistingOrchestrationDb(),
+      (...account) => savedAccountRemoved(context.requireStore().getSettings(), ...account)
+    )
     const logger = createStructuredAgentSessionLogger()
     const nameChat = createStructuredChatNamingHandler(
       structuredChatNamingDeps(
@@ -211,6 +236,7 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       },
       launchAccountHome: (record, purpose) =>
         context.resolveStructuredAgentLaunchAccountHome(record, purpose),
+      keepsLaunchAccount: chatKeepsLaunchAccount,
       resolveSwitchAccountHome: (agent, record, permissionMode) =>
         context.resolveStructuredAgentSwitchAccountHome(agent, record, permissionMode),
       canSwitchAntigravityAccount: (record) =>
@@ -224,17 +250,13 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       codexSystemDefaultHomeSelected: () => context.codexSystemDefaultHomeSelected(),
       onRequestFailure: (failure) => context.onStructuredRequestFailureForErrorMail(failure),
       onIdleProviderDeath: (death) => context.onStructuredIdleProviderDeathForMail(death),
-      onUserClosedProvider: (closed) => {
-        getLaunchAccountInFlight().unmarkDispatchedSession(closed.sessionId)
-        context.onStructuredUserClosedProviderForMail(closed)
-      },
+      onUserClosedProvider: (closed) => context.onStructuredUserClosedProviderForMail(closed),
+      onConversationClosed: noteChatConversationClosed,
       readWorkerDockPresence: (sessionId) =>
         context.readWorkerDockSource(workerDockSourceOfSession(sessionId)),
       // Structured chat has no CLI hooks; this projection drives first-work renaming.
       onSessionStatusChanged: (summary, options) => {
-        if (summary.status !== 'working') {
-          getLaunchAccountInFlight().releaseChatTurn(summary.sessionId)
-        }
+        noteChatLaunchAccountStatus(summary)
         context.notifyCrewChanges(crewChatStatusChange(summary.sessionId))
         context.onStructuredSessionStatusForMail(summary)
         context.observeWorkerAutoReleaseChat(summary)
@@ -262,29 +284,7 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         dispatch: (event) => context.dispatchMobileNotification(event),
         reconcile: (state) => context.reconcileStructuredPromptAttention(state)
       }),
-      createTurnAttention: () => {
-        const turnReporter = chatWorkerTurnStopReporter({
-          ...context.workerTurnStopReportDeps,
-          openExistingDb: () => context.getExistingOrchestrationDb()
-        })
-        const watchdog = createSupervisorCheckInWatchdog({
-          getDb: context.getOrchestrationDbIfAvailable,
-          getHost: () => getStructuredAgentSessionHost(),
-          getSettings: () => context.requireStore().getSettings(),
-          getRepos: () => context.requireStore().getRepos()
-        })
-        return {
-          onTurnAttention: turnReporter.onTurnAttention,
-          start: () => {
-            turnReporter.start()
-            watchdog.start()
-          },
-          stop: () => {
-            watchdog.stop()
-            turnReporter.stop()
-          }
-        }
-      },
+      createTurnAttention: () => structuredChatTurnAttention(context),
       // Re-read dispatch ownership each sweep; absence of a database cannot keep the worker alive.
       hasOpenDispatch: (record) =>
         structuredWorkerOwesWork(context.getOrchestrationDbIfAvailable(), record),

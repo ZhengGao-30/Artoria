@@ -73,6 +73,9 @@ export function buildRouteDispatchPrompt(input: RouteDispatchPromptInput): strin
       when ? `何时路由：${when}` : '',
       instructions ? `角色说明：${instructions}` : '',
       goal ? `任务目标参考：${goal}` : '',
+      model
+        ? `子模型硬锁要求：必须严格锁死调用子模型 \`${model}\`（严禁替换成其他型号或省略 \`--model ${model}\`）。`
+        : '',
       `请务必使用该环节的 Dispatch Command 派发上述配置的智能体与子模型（以当前配置为准，不要改用其他智能体或模型）；Worker 完成后须自觉调用 worker_done 上报，你收到后立刻用人话向我汇报结果。`
     ]
       .filter(Boolean)
@@ -88,6 +91,9 @@ export function buildRouteDispatchPrompt(input: RouteDispatchPromptInput): strin
     when ? `When to route: ${when}` : '',
     instructions ? `Role: ${instructions}` : '',
     goal ? `Goal context: ${goal}` : '',
+    model
+      ? `Hard Model Lock: Strictly lock and invoke exact model \`${model}\` (never omit \`--model ${model}\` or substitute another model).`
+      : '',
     `Dispatch exactly this configured agent and model with the route's Dispatch Command (the current configuration wins; do not switch to another agent or model). The worker must report worker_done when it finishes; as soon as it does, report the results back to me in plain language.`
   ]
     .filter(Boolean)

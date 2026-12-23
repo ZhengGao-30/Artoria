@@ -52,6 +52,8 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
       launchConfig?: SleepingAgentLaunchConfig
       /** Explicit launch model/effort to apply on resume (e.g. worker follow-up). */
       launchPreferences?: AgentLaunchPreferences
+      /** The account the resume runs on; without it, the host's selection. */
+      accountEnv?: Record<string, string>
       signal?: AbortSignal
     }
   ): Promise<AgentSessionResumeResult> {
@@ -102,6 +104,7 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
       mutationId: string
       launchConfig?: SleepingAgentLaunchConfig
       launchPreferences?: AgentLaunchPreferences
+      accountEnv?: Record<string, string>
       signal?: AbortSignal
     },
     create: {
@@ -189,7 +192,7 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
         // A resume the user asked for (a vault or external-conversation reopen).
         wslUserAct: true,
         command: resume.command,
-        env: resume.env,
+        env: request.accountEnv ? { ...resume.env, ...request.accountEnv } : resume.env,
         startupCommandDelivery: resume.startupCommandDelivery,
         launchConfig: resume.launchConfig,
         launchAgent: resume.launchAgent,

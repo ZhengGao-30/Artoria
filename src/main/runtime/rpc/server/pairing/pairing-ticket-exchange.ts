@@ -110,6 +110,25 @@ export function promoteExchangedTicket(row: DeviceEntry): DeviceEntry {
   }
 }
 
+/** The row once its pairing token admits nobody: it stays only for the devices that hang on it. */
+export function retirePairingTicket(row: DeviceEntry): DeviceEntry {
+  const {
+    token: _token,
+    ticket: _ticket,
+    exchangeToken: _exchange,
+    exchangeTokenHash: _exchangeHash,
+    ...rest
+  } = row
+  return {
+    ...rest,
+    // Nobody holds this preimage.
+    tokenHash: hashPairingToken(mintDeviceCredential().token),
+    bearerRetired: true,
+    callerFingerprint: devicePrincipalOf(row).callerFingerprint,
+    credentialRevision: (row.credentialRevision ?? 0) + 1
+  }
+}
+
 export function isExchangeSignIn(device: DeviceEntry, token: string): boolean {
   return matchesExchangeToken(device, token)
 }
@@ -139,21 +158,7 @@ export function planForkedTicketRetirement(
   ) {
     return null
   }
-  const {
-    token: _token,
-    ticket: _ticket,
-    exchangeToken: _exchange,
-    exchangeTokenHash: _exchangeHash,
-    ...rest
-  } = ticket
-  const retired: DeviceEntry = {
-    ...rest,
-    // Nobody holds this preimage; the row stays only as the fork's anchor.
-    tokenHash: hashPairingToken(mintDeviceCredential().token),
-    bearerRetired: true,
-    callerFingerprint: devicePrincipalOf(ticket).callerFingerprint,
-    credentialRevision: (ticket.credentialRevision ?? 0) + 1
-  }
+  const retired = retirePairingTicket(ticket)
   return devices.map((device) => (device === ticket ? retired : device))
 }
 

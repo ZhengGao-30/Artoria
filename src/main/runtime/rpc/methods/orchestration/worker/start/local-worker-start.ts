@@ -213,7 +213,7 @@ export async function startLocalWorker(args: {
       setup: setupReceipt,
       effects
     }
-    recordCreatedWorkerTerminalCustody(runtime, setupStage, created && !structuredSession)
+    recordCreatedWorkerTerminalCustody(runtime, setupStage, created && !structuredSession && placed)
     if (persistGatedSetupSpawnFailure(setupStage)) {
       failedStage = 'setup_start'
       throw new Error('Setup terminal failed to start before the gated agent launch.')

@@ -41,7 +41,8 @@ export function UsageRow({
   noteId,
   onRefresh,
   isRefreshing = false,
-  action
+  action,
+  accountStrip
 }: {
   p: ProviderRateLimits
   display: UsagePercentageDisplay
@@ -53,6 +54,8 @@ export function UsageRow({
   onRefresh?: () => void
   isRefreshing?: boolean
   action?: React.ReactNode
+  /** Every saved account's usage, under the row's own reading. */
+  accountStrip?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -181,6 +184,7 @@ export function UsageRow({
           <PrepaidBalanceRosterSummary balance={p.prepaidBalance} />
         </div>
       ) : null}
+      {accountStrip}
     </div>
   )
 }
@@ -201,7 +205,8 @@ export function UsageRosterPanel({
   onManageAccounts,
   onUsageDetails,
   actionsAvailable = true,
-  renderRow
+  renderRow,
+  renderAccountStrip
 }: {
   providers: ProviderRateLimits[]
   display: UsagePercentageDisplay
@@ -223,6 +228,7 @@ export function UsageRosterPanel({
     row: React.ReactNode,
     renderRowWithAction: (action: React.ReactNode) => React.ReactNode
   ) => React.ReactNode
+  renderAccountStrip?: (provider: ProviderId) => React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const panelId = React.useId()
@@ -332,6 +338,7 @@ export function UsageRosterPanel({
             onRefresh={showRowRefresh ? () => onRefreshProvider?.(p.provider) : undefined}
             isRefreshing={providerRefreshing}
             action={action}
+            accountStrip={renderAccountStrip?.(p.provider)}
           />
         )
         const rowNode = buildRow()

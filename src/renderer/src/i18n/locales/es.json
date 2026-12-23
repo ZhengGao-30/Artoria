@@ -27522,11 +27522,18 @@
     },
     "usageRead": {
       "reading": "Leyendo uso…",
-      "failed": "Orca no pudo leer el uso de esta cuenta",
+      "failed": "Artoria no pudo leer el uso de esta cuenta",
       "signInHold": "Vuelve a iniciar sesión en esta cuenta para leer su uso",
       "unsupportedSignIn": "El uso solo se muestra para inicios de sesión de Google",
       "oldAgy": "Actualiza agy para leer el uso de esta cuenta",
-      "notReadInactive": "Se actualiza cuando esta cuenta está activa"
+      "notReadInactive": "Se actualiza cuando esta cuenta está activa",
+      "waitingRun": "Se actualiza en la próxima ejecución",
+      "waitingRunDetail": "Esta cuenta está inactiva. Su uso se actualizará la próxima vez que Claude se ejecute con ella."
+    },
+    "usageSlot": {
+      "reading": "Leyendo…",
+      "waitingRun": "Pendiente",
+      "signIn": "Iniciar sesión"
     }
   },
   "osDocumentOpen": {
@@ -34974,6 +34981,7 @@
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
     "dshProduct": "DeepSeek Harness",
+    "geminiProduct": "Gemini CLI",
     "commandCopied": "Comando copiado",
     "commandNotCopied": "No se pudo copiar el comando",
     "copyCommand": "Copiar",

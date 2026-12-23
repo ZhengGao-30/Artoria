@@ -5,7 +5,8 @@ import {
 import {
   EXPIRING_AGENT_MODEL_LISTING_TTL_MS,
   expiresAgentModelListing,
-  independentAgentModelCatalog
+  independentAgentModelCatalog,
+  keepsRicherAgentModelListing
 } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { seenAgentModelRows, seenRowsTiebreak, withSeenRows } from './agent-model-catalog-seen-rows'
 import type { AgentModelCatalogFailures } from './agent-model-catalog-failures'
@@ -26,7 +27,10 @@ function agentModelListingExpired(entry: AgentModelCatalogEntry, now: number): b
     return false
   }
   const age = now - (entry.verifiedAt ?? entry.discovered.at)
-  return age < 0 || age >= EXPIRING_AGENT_MODEL_LISTING_TTL_MS
+  // A richer-listing agent stamps each write after the last one, so after the clock steps back
+  // every re-list lands ahead of it; its short-listing relist clock covers that window instead.
+  const steppedBack = age < 0 && !keepsRicherAgentModelListing(entry.agent)
+  return steppedBack || age >= EXPIRING_AGENT_MODEL_LISTING_TTL_MS
 }
 
 export function agentModelCatalogEntryIsStale(

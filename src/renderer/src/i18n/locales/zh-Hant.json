@@ -1076,6 +1076,13 @@
     "refreshingDetails": "正在重新整理檢查詳情…"
   },
   "settings": {
+    "agentModes": {
+      "route": {
+        "scope": "權限範圍",
+        "agent": "代理程式 CLI",
+        "effort": "思考強度"
+      }
+    },
     "chat": {
       "permissionsAgentsLink": "設定 → 代理程式",
       "permissionsTitle": "新聊天的權限",
@@ -18739,7 +18746,11 @@
           "defaultDeviceName": "某台裝置",
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} 已透過 Tailnet 連線。",
-          "okay": "好"
+          "okay": "好",
+          "tunnelBadge": "公網隧道",
+          "unknownOriginBadge": "來源不明",
+          "pairedTunnelBody": "{{deviceName}} 已透過公網隧道連線。若非你預期的連線，請撤銷存取權限。",
+          "pairedUnknownOriginBody": "{{deviceName}} 在公網隧道執行期間連線。Artoria 無法判斷它來自公網隧道還是這台電腦。若非你預期的連線，請撤銷存取權限。"
         }
       },
       "gitlab": {
@@ -28040,11 +28051,22 @@
     },
     "usageRead": {
       "reading": "正在讀取用量…",
-      "failed": "Orca 無法讀取此帳號的用量",
+      "failed": "Artoria 無法讀取此帳號的用量",
       "signInHold": "請重新登入此帳號以讀取其用量",
       "unsupportedSignIn": "僅 Google 登入會顯示用量",
       "oldAgy": "請更新 agy 以讀取此帳號的用量",
-      "notReadInactive": "此帳號處於使用中狀態時更新"
+      "notReadInactive": "此帳號處於使用中狀態時更新",
+      "waitingRun": "待執行重新整理",
+      "waitingRunDetail": "此帳號目前閒置，下次用它執行 Claude 時會自動更新用量。"
+    },
+    "usageSlot": {
+      "reading": "讀取中…",
+      "waitingRun": "待更新",
+      "signIn": "需登入"
+    },
+    "dispatch": {
+      "title": "按額度分配啟動",
+      "description": "新啟動的編排 worker、代理程式終端機，以及在終端機中執行的自動化任務，會使用各供應商剩餘額度最多的已儲存帳戶；同時執行的 worker 會分散到不同帳戶。已達上限、已暫停或已登出的帳戶會略過。聊天使用你選取的帳戶。"
     }
   },
   "fileSearch": {
@@ -34409,6 +34431,7 @@
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
     "dshProduct": "DeepSeek Harness",
+    "geminiProduct": "Gemini CLI",
     "commandCopied": "已複製指令",
     "commandNotCopied": "無法複製指令",
     "copyCommand": "複製",
@@ -34807,11 +34830,236 @@
       "pairServerFirst": "請先將此網頁用戶端與 Orca 伺服器配對。"
     }
   },
+  "agShell": {
+    "sidebar": {
+      "newConversation": "新對話"
+    }
+  },
+  "dutyDesk": {
+    "liveCrew": {
+      "title": "即時協作實況",
+      "empty": "目前沒有執行中的 Agent。在聊天中提出需求，或在下方分工按「指派」，即可在這裡看到即時進度。",
+      "working": "工作中",
+      "waiting": "等你確認",
+      "idle": "待命中",
+      "childRunning": "執行中",
+      "childDone": "已完成",
+      "worker": "背景專家",
+      "frontDesk": "前台主控",
+      "session": "協作工作階段",
+      "standbyDetail": "待命中，等待新指示",
+      "parallelAccounts": "{{n}} 個帳戶同時執行"
+    },
+    "modeFormation": {
+      "aiAssist": "AI 調整分工",
+      "editInWorkshop": "在工坊中編輯",
+      "title": "艙內分工",
+      "selectMode": "切換模式",
+      "enforcedStatus": "{{mode}}已強制生效 · 已啟用 {{count}} 條",
+      "reset": "還原預設分工",
+      "openSettings": "在設定中詳細調整",
+      "checkInLabel": "定時審查",
+      "checkInInterval": "定時審查週期",
+      "checkInOff": "關閉",
+      "checkInMinutes": "每 {{n}} 分鐘",
+      "reviewNow": "立即巡檢",
+      "reviewTriggered": "已請前台檢查工作者的進度",
+      "reviewCopied": "已複製巡檢提示詞，貼到聊天即可執行",
+      "unbound": "目前專案未綁定艙，聊天暫未啟用此分工",
+      "bindNow": "立即綁定",
+      "frontDesk": "前台對話",
+      "frontDeskTag": "唯一對話窗口",
+      "frontDeskAgent": "前台代理程式",
+      "frontDeskEffort": "前台思考強度",
+      "frontDeskSubModel": "前台子模型",
+      "defaultModel": "預設子模型 (Auto)",
+      "ultracodeTitle": "Ultracode 深度程式碼模式（預設開啟，Claude 聊天會自動開啟 Ultracode 與極高思考強度）",
+      "dispatchRoute": "指派「{{route}}」",
+      "dispatched": "已向 {{agent}} 指派「{{route}}」",
+      "copiedDispatch": "已複製「{{route}}」的指派提示詞，貼到聊天即可執行",
+      "copyFailed": "無法複製指派提示詞",
+      "routeEffort": "{{route}} 思考強度",
+      "routeSubModel": "{{route}} 子模型",
+      "deleteRoute": "刪除「{{route}}」",
+      "routeDeleted": "已刪除「{{route}}」",
+      "undo": "復原",
+      "addRoute": "新增分工",
+      "addRouteTitle": "新增分工環節",
+      "routeNamePlaceholder": "環節名稱，例如：基準對比實驗",
+      "routeWhenPlaceholder": "何時觸發（選填）",
+      "routeNameRequired": "請填寫分工環節名稱",
+      "confirmAddRoute": "確認新增",
+      "routeAdded": "已新增分工「{{route}}」",
+      "hint": "變更會立即儲存。工作者完成後會自動回報，定時審查也會按週期檢查進度。"
+    }
+  },
   "artoria": {
+    "mobileDeck": {
+      "tabChat": "對話",
+      "tabDuty": "值班室",
+      "tabTerminal": "終端機",
+      "tabWorkspaces": "工作區",
+      "switchDesktop": "⇄ 切換完整桌面三欄檢視",
+      "returnMobile": "📱 返回行動指揮艙",
+      "navLabel": "Artoria 星穹行動指揮艙導覽",
+      "keyCopiedFallback": "目前沒有使用中的終端機，已複製控制序列 {{key}}",
+      "terminalKeysLabel": "終端機快速鍵",
+      "newTerminalBtn": "新終端機",
+      "selectWorkspace": "選擇工作區"
+    },
+    "wp2": {
+      "bay": {
+        "switchLabel": "艙位",
+        "research": "科研",
+        "engineering": "工程"
+      }
+    },
     "g1": {
       "preview": {
         "title": "預覽"
       }
+    },
+    "remote": {
+      "tunnelError": {
+        "localPort": "Artoria 沒有在監聽本機連接埠，隧道沒有可連接的目標。請重新啟動 Artoria 後再試。",
+        "unsupportedPlatform": "Artoria 無法為此系統下載 cloudflared。請自行安裝 cloudflared 後再試。",
+        "downloadFailed": "無法下載 cloudflared。請檢查網路或代理後再試。",
+        "downloadMismatch": "下載到的 cloudflared 與預期檔案不一致，Artoria 沒有安裝或執行它。",
+        "installFailed": "無法在本機儲存 cloudflared。請檢查磁碟空間後再試。",
+        "extractFailed": "無法解壓縮 cloudflared。請執行「brew install cloudflared」後再試。",
+        "launchFailed": "無法啟動 cloudflared。",
+        "startupTimeout": "Cloudflare 沒有及時分配隧道位址，請重試。",
+        "rateLimited": "Cloudflare 正在限制新建隧道，請過幾分鐘再試。",
+        "edgeUnreachable": "cloudflared 連不上 Cloudflare。請檢查網路或代理後再試。",
+        "exited": "cloudflared 意外結束，隧道已不再執行。",
+        "stopFailed": "無法關閉隧道。它可能仍在執行，已發出的連結可能仍然有效。請重試，或在系統的工作管理員中結束 cloudflared。"
+      },
+      "linkError": {
+        "noWebClient": "此版本的 Artoria 缺少網頁用戶端，因此沒有產生連結。",
+        "tunnelNotRunning": "公網隧道沒有執行，因此沒有產生連結。",
+        "portNotOpened": "Artoria 無法向網路開放連接埠，因此沒有產生連結。",
+        "invalidAddress": "此位址無法用於產生連結，請檢查後再試。",
+        "notSaved": "Artoria 無法在本機儲存連結，請檢查資料目錄是否可寫入。",
+        "failed": "無法產生連結。請檢查位址或隧道後再試。",
+        "refreshFailed": "{{reason}}連結沒有重新整理，之前的連結可能仍然有效。"
+      },
+      "linkReplaced": "已產生新連結。先前在這裡產生且從未使用的連結已失效；已連線的裝置在下方撤銷之前仍可存取。",
+      "tunnelStartFailed": "無法啟動公網隧道。",
+      "tunnelStopFailed": "Artoria 無法確認隧道已關閉，它可能仍在執行。",
+      "devicesOutdated": "裝置清單未能更新。這裡顯示的是上次成功讀取的清單，可能缺少裝置。",
+      "devicesUnreadable": "無法讀取裝置清單。可能仍有裝置可以存取。",
+      "devicesPartlyUnread": "裝置清單有一部分無法讀取，因此未能更新。這裡缺少的裝置可能仍可存取。",
+      "retryDevicesBtn": "重試",
+      "devicesLoading": "正在讀取裝置清單…",
+      "networkConsent": {
+        "port": "這會在本機的所有網路介面上開放 Artoria 的連接埠，不只是你選擇的位址，直到你結束 Artoria 為止。如果有裝置以此方式配對，之後每次啟動 Artoria 都會再次開放連接埠，直到你在下方清單中撤銷所有以此方式配對的裝置。",
+        "control": "任何拿到連結的人都能完全控制這台電腦。",
+        "button": "開放連接埠並產生連結"
+      },
+      "useAddressBtn": "使用此位址",
+      "linkAddress": "連結將使用 {{address}}",
+      "noLinkShown": "目前未顯示連結",
+      "statusTunnelMayRun": "隧道可能仍在執行",
+      "statusTunnelStopping": "正在關閉隧道",
+      "tunnelStopFailedPrompt": "隧道未能關閉，請先重試關閉。",
+      "tunnelStoppingHeading": "正在關閉公網隧道…",
+      "refreshLinkPrompt": "刷新二維碼即可取得新連結。",
+      "createLinkPrompt": "選擇位址後，在上方產生連結。",
+      "linkInUse": "使用中，撤銷後失效",
+      "linkUnused": "尚未使用",
+      "linkExpired": "已過期。已連線的裝置在下方撤銷之前仍可存取。",
+      "linkEnded": "此連結已失效",
+      "tunnelMayRunHeading": "公網隧道可能仍在執行",
+      "retryStopTunnelBtn": "重試關閉",
+      "authorizedCount": "{{count}} 台已授權",
+      "authorizedDevicesTitle": "已授權裝置與使用中的工作階段",
+      "awaitingFirstConnect": "等待首次連線",
+      "awaitingTunnelUrl": "等待公網 HTTPS 隧道啟動…",
+      "closeHub": "關閉 Artoria 星穹遠端連線中心",
+      "configureInSettingsToast": "可隨時在 設定 › 星穹遠端 中重新顯示側邊欄入口。",
+      "connectionModesLabel": "遠端連線方式",
+      "copyArtoriaCode": "複製配對碼 (artoria://)",
+      "copyFailed": "複製失敗，請手動複製連結",
+      "copyWebLink": "複製網頁直連連結",
+      "customDomainLabel": "自訂網域或虛擬網路 IP",
+      "customDomainPlaceholder": "輸入 https://artoria.example.com 或 100.x.y.z…",
+      "desktopCap": "桌面端連線中樞",
+      "desktopSubcap": "免安裝 App · 用手機瀏覽器掃描即可連上 Artoria 工作台",
+      "deviceRevokeFailed": "撤銷裝置失敗，請重試",
+      "deviceRevoked": "已中斷 {{name}} 的連線並撤銷其存取權",
+      "directPortalTitle": "網頁直連傳送門 · 免安裝 App",
+      "downloadingPctBtn": "下載元件 {{pct}}%",
+      "downloadingTunnel": "正在下載安全隧道元件 {{pct}}%…",
+      "firstDownloadNote": "首次使用，正在自動取得官方 cloudflared 安全隧道用戶端 ({{pct}}%)…",
+      "generatingQr": "正在簽發星鑰…",
+      "hideSidebarBtn": "隱藏側邊欄入口",
+      "keyTtl": "星鑰有效",
+      "lanDesc": "手機與電腦位於同一區域網路時延遲最低（約 2~5 ms），不經過任何外部節點。",
+      "lanHeading": "選擇區域網路介面卡 (Wi‑Fi / 乙太網路)",
+      "lastSeenLabel": "上次使用",
+      "legacyE2ee": "舊版加密",
+      "noAuthorizedDevices": "尚無已配對的手機或遠端瀏覽器 · 掃描後裝置會顯示在這裡，可隨時撤銷",
+      "noLanInterfaces": "未偵測到可用的區域網路介面卡，請檢查 Wi‑Fi 或網路連線。",
+      "pairedAtLabel": "配對",
+      "pairingCodeCopied": "配對碼 (artoria://) 已複製",
+      "preview": {
+        "aiMsg": "收到。Claude 已更新設定，Gemini 正在核對基準表。執行前請確認：",
+        "approveBtn": "核准執行",
+        "approvedBtn": "已核准 ✓",
+        "approvedTitle": "已核准 · 正在執行",
+        "ariaLabel": "Artoria 星穹行動指揮艙預覽",
+        "badge": "行動 Web 即時互動預覽",
+        "bayCustom": "自訂艙 ·「星穹評審團」多位專員編隊待命",
+        "bayEngineering": "工程艙 · 前台 AI 已就緒，正在守護主幹分支",
+        "bayGroup": "三艙切換",
+        "bayResearch": "科研艙 · 前台 AI 已就緒，正在跟進論文實驗復現",
+        "bottomNav": "行動指揮艙導覽",
+        "customBay": "自訂",
+        "dutyHeader": "星穹值班室 · 2 位專員即時執勤中",
+        "subtitle": "Artoria 星穹行動指揮艙",
+        "userMsg": "把 ablation 第 3 組重新跑一遍，學習率換成 3e-4。",
+        "viewDutyBtn": "查看值班室",
+        "waitApproval": "等待你的遠端核准",
+        "wsNote": "專案與工作樹 · 輕點即可切換"
+      },
+      "pwaAndroidHint": "用 Chrome 掃描二維碼 · 加入主畫面",
+      "pwaIosHint": "用 Safari 掃描二維碼 · 加入主畫面",
+      "qrAlt": "Artoria 星穹遠端配對二維碼",
+      "refreshNics": "重新整理介面卡",
+      "refreshQr": "刷新二維碼",
+      "revokeDeviceBtn": "中斷連線並撤銷",
+      "scanInstruction": "用手機相機 / Safari / Chrome 掃描即可使用 · X25519 端對端加密 · 可加入主畫面全螢幕執行",
+      "showSidebarBtn": "釘選到側邊欄",
+      "sidebarPinHint": "切換左側邊欄的捷徑（也可在 設定 › 星穹遠端 中調整）",
+      "startTunnelBtn": "一鍵啟動 HTTPS 隧道",
+      "startTunnelCta": "開啟公網隧道",
+      "startingBtn": "正在建立隧道…",
+      "startingTunnel": "正在建立 HTTPS 邊緣隧道…",
+      "statusLanReady": "區域網路直連就緒",
+      "statusTailscaleReady": "虛擬網路 / 自訂網域模式",
+      "statusTunnelDownloading": "正在下載隧道元件",
+      "statusTunnelIdle": "公網隧道待命",
+      "statusTunnelLive": "HTTPS 隧道已連通",
+      "statusTunnelStarting": "正在連線到邊緣節點",
+      "stopTunnelBtn": "關閉隧道",
+      "tabLan": "📶 區域網路直連",
+      "tabTailscale": "🛡️ Tailscale / 自訂網域",
+      "tabTunnel": "🌐 公網隨行 (HTTPS 隧道)",
+      "tailscaleDesc": "自動辨識 100.x.y.z / WireGuard 虛擬介面卡，也支援填入自訂 HTTPS 網域或公網 IP。",
+      "tailscaleHeading": "Tailscale 位址或自訂反向代理網域",
+      "tunnelActiveHeading": "公網 HTTPS 隧道執行中",
+      "tunnelDesc": "透過 Cloudflare Quick Tunnel 建立加密 HTTPS 入口，資料全程受本機 X25519 端對端金鑰保護。",
+      "tunnelPrompt": "開啟公網隧道後會自動簽發掃描直連的二維碼",
+      "tunnelTitle": "免公網 IP · 4G/5G 與任意 Wi‑Fi 皆可直連",
+      "webUrlCopied": "網頁直連連結已複製到剪貼簿",
+      "linkUsedUp": "已使用過。請刷新以取得新連結。",
+      "plainHttpBadge": "非 https",
+      "plainHttpWarning": "此位址使用一般 http，同一網路中的人可能竄改網頁並盜用連結。請只在你信任的網路中使用此連結；其他網路請使用公網隧道，它使用 https。",
+      "skyButton": "Artoria Remote · 星穹遠端",
+      "hubTitle": "Artoria 星穹遠端連線中心",
+      "hubSubtitle": "掃描即可把指揮艙帶在身邊",
+      "openHubFromSettings": "開啟 Artoria 星穹遠端連線中心",
+      "settingsOverviewBody": "無需從應用程式商店安裝任何 App 或 APK。支援透過公網 HTTPS 隧道、區域網路直連或 Tailscale，用手機 Safari / Chrome 掃描即可使用。"
     }
   }
 }

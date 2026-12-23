@@ -15,6 +15,7 @@ import { StatusBarUsageChangeNotices } from './usage/StatusBarUsageChangeNotices
 import { ClaudeSwitcherMenu } from './accounts/ClaudeSwitcherMenu'
 import { CodexSwitcherMenu } from './accounts/CodexSwitcherMenu'
 import { AntigravitySwitcherMenu } from './accounts/AntigravitySwitcherMenu'
+import { AccountSlotStrip } from './accounts/AccountSlotStrip'
 import { isUsageDialogTarget, ProviderDetailsMenu } from './usage/ProviderDetailsMenu'
 import {
   ClippedRowProviderSegment,
@@ -201,6 +202,18 @@ export function StatusBarUsageArea({
                   canSignIn={canSignInFromUsageRow}
                   onManageAccounts={handleManageAccounts}
                   onUsageDetails={handleUsageDetails}
+                  // Why local only: this device's settings number only its own accounts.
+                  renderAccountStrip={
+                    remoteOwner === null
+                      ? (provider) => (
+                          <AccountSlotStrip
+                            provider={provider}
+                            rateLimits={ownerUsage.rateLimits}
+                            display={usagePercentageDisplay}
+                          />
+                        )
+                      : undefined
+                  }
                   renderRow={(p, rowNode, renderRowWithAction) => {
                     // Why: a placeholder has nothing to drill into; its row opens the host's accounts.
                     if (isOwnerNotSetUpPlaceholder(p)) {

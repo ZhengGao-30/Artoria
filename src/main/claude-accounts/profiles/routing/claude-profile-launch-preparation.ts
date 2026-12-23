@@ -5,13 +5,18 @@ import type { ClaudeProfileSetupReport } from '../setup/claude-profile-setup'
 import { claudeProfileSetupFailed } from './claude-profile-launch-errors'
 import { isDirectory } from '../claude-profile-homes'
 
-/** First construction requires setup; a prepared profile keeps its existing bounded refresh behavior. */
+/** First construction requires setup; a prepared profile keeps its existing bounded refresh behavior.
+ *  `holdsLogin`: this folder's own login is enough to launch on, so its setup is a refresh too. */
 export async function prepareClaudeProfileForLaunch(
   profile: ClaudeProfileDescriptor,
   setUp: (profile: ClaudeProfileDescriptor) => Promise<ClaudeProfileSetupReport>,
-  waitMs = 5_000
+  waitMs = 5_000,
+  holdsLogin = false
 ): Promise<void> {
-  if (!isDirectory(profile.home) || !existsSync(claudeProfileMarkerPath(profile))) {
+  if (
+    !holdsLogin &&
+    (!isDirectory(profile.home) || !existsSync(claudeProfileMarkerPath(profile)))
+  ) {
     const report = await setUp(profile).catch(() => null)
     if (report?.outcome !== 'prepared') {
       throw claudeProfileSetupFailed()

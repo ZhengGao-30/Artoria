@@ -7,7 +7,11 @@ import { registerLazyIpcHandleGroup } from './lazy-ipc-handle-group'
 const LAZY_MOBILE_CHANNELS = [
   'mobile:listNetworkInterfaces',
   'mobile:getPairingQR',
+  'mobile:getWebPairingQR',
   'mobile:getRuntimePairingUrl',
+  'mobile:getPublicTunnelStatus',
+  'mobile:startPublicTunnel',
+  'mobile:stopPublicTunnel',
   'mobile:listDevices',
   'mobile:listRuntimeAccessGrants',
   'mobile:revokeDevice',

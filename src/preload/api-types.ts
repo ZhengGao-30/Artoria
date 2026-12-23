@@ -221,7 +221,7 @@ export type PreloadApi = {
   agentStatus: AgentStatusApi
   mobile: MobileApi
   speech: SpeechApi
-  /** Desktop only: the tool-free AI team architect. */
+  /** The tool-free AI team architect (Desktop IPC and paired Web RPC). */
   agentModes?: AgentModesApi
 }
 

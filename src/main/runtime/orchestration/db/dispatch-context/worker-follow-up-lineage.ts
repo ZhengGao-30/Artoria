@@ -30,7 +30,11 @@ export type WorkerResumeSession = {
   captureHostId: ExecutionHostId
   /** The recipe the worker launched with; its pane's own record is gone once it closes (#37693). */
   launchConfig?: SleepingAgentLaunchConfig
+  /** The Claude account it was started on: null is the System default login, absent is not known. */
+  launchAccountId?: string | null
 }
+
+type SavedResume = Pick<WorkerTerminalResourceRow, 'resume_session'>
 
 export function getFollowUpDispatch(
   db: Pick<OrchestrationDb, 'db'>,
@@ -117,8 +121,25 @@ export function resolveWorkerLineage(
   )
 }
 
+function savedResumeFields(resource: SavedResume | undefined): Record<string, unknown> {
+  try {
+    const parsed: unknown = JSON.parse(resource?.resume_session ?? 'null')
+    return typeof parsed === 'object' && parsed !== null ? { ...parsed } : {}
+  } catch {
+    return {}
+  }
+}
+
+/** A worker's saved account, which its row names from its start: before any conversation. */
+export function savedWorkerLaunchAccount(
+  resource: SavedResume | undefined
+): Pick<WorkerResumeSession, 'launchAccountId'> {
+  const { launchAccountId } = savedResumeFields(resource)
+  return typeof launchAccountId === 'string' || launchAccountId === null ? { launchAccountId } : {}
+}
+
 export function readWorkerResumeSession(
-  resource: Pick<WorkerTerminalResourceRow, 'resume_session'> | undefined
+  resource: SavedResume | undefined
 ): WorkerResumeSession | null {
   if (!resource?.resume_session) {
     return null
@@ -143,7 +164,8 @@ export function readWorkerResumeSession(
           agent,
           providerSession,
           captureHostId: getConnectionExecutionHostId(connectionId),
-          ...(launchConfig ? { launchConfig } : {})
+          ...(launchConfig ? { launchConfig } : {}),
+          ...savedWorkerLaunchAccount(resource)
         }
       : null
   } catch {
@@ -166,18 +188,41 @@ export function recordWorkerResumeSession(
     : (session.connectionId ?? null)
   const launchConfig =
     session.launchConfig ?? recordedLaunchConfigOf(db, resourceId, session, connectionId)
-  const value = JSON.stringify({
+  writeResumeSession(db, resourceId, {
     agent: session.agent,
     providerSession: session.providerSession,
     connectionId,
-    ...(launchConfig ? { launchConfig } : {})
+    ...(launchConfig ? { launchConfig } : {}),
+    ...(session.agent === 'claude' && connectionId === null
+      ? savedWorkerLaunchAccount(db.getWorkerTerminalResource(resourceId))
+      : {})
   })
+}
+
+function writeResumeSession(
+  db: OrchestrationDb,
+  resourceId: string,
+  fields: Record<string, unknown>
+): void {
+  const value = JSON.stringify(fields)
   // A repeat of the stored conversation writes nothing.
   db.db
     .prepare(
       'UPDATE worker_terminal_resources SET resume_session = ? WHERE id = ? AND resume_session IS NOT ?'
     )
     .run(value, resourceId, value)
+}
+
+/** Saves the account a worker's new terminal was started on, for a resume that no transcript names. */
+export function recordWorkerLaunchAccount(
+  db: OrchestrationDb,
+  dispatchId: string,
+  launchAccountId: string | null
+): void {
+  const resource = db.getWorkerTerminalResourceByOwner(dispatchId)
+  if (resource) {
+    writeResumeSession(db, resource.id, { ...savedResumeFields(resource), launchAccountId })
+  }
 }
 
 /** The recipe this row already holds for the same conversation: a capture after the agent exited no
@@ -201,14 +246,20 @@ function recordedLaunchConfigOf(
 export function carryWorkerResumeSession(
   db: OrchestrationDb,
   toDispatchId: string,
-  from: Pick<WorkerTerminalResourceRow, 'resume_session'>
+  from: SavedResume
 ): void {
-  db.db
-    .prepare(
-      `UPDATE worker_terminal_resources SET resume_session = COALESCE(resume_session, ?)
-        WHERE owner_dispatch_id = ?`
-    )
-    .run(from.resume_session, toDispatchId)
+  const to = db.getWorkerTerminalResourceByOwner(toDispatchId)
+  if (!to) {
+    return
+  }
+  const fields = {
+    ...savedResumeFields(readWorkerResumeSession(to) ? to : from),
+    ...savedWorkerLaunchAccount(from),
+    ...savedWorkerLaunchAccount(to)
+  }
+  if (Object.keys(fields).length > 0) {
+    writeResumeSession(db, to.id, fields)
+  }
 }
 
 /** Mail a coordinator sends a working worker, and so what continues one once it has reported. */

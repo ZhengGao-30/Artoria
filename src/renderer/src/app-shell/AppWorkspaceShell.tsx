@@ -23,6 +23,16 @@ import { SkyBar } from './chrome/SkyBar'
 import { NarrowStarStrip, useNarrowStarmap } from '../components/sidebar/narrow/NarrowStarStrip'
 import { StageHeadLead } from './chrome/StageHead'
 import './chrome/sky-shell.css'
+import '@/web/mobile-deck/artoria-mobile-deck.css'
+import { ArtoriaMobileBottomNav } from '@/web/mobile-deck/ArtoriaMobileBottomNav'
+import { ArtoriaMobileDutyPane } from '@/web/mobile-deck/ArtoriaMobileDutyPane'
+import { ArtoriaMobileTerminalKeyStrip } from '@/web/mobile-deck/ArtoriaMobileTerminalKeyStrip'
+import { ArtoriaMobileTopBar } from '@/web/mobile-deck/ArtoriaMobileTopBar'
+import {
+  DesktopToMobileDeckButton,
+  MobileDeckToDesktopButton
+} from '@/web/mobile-deck/ArtoriaMobileViewSwitch'
+import { useMobileWebDeckMode } from '@/web/mobile-deck/use-mobile-web-deck-mode'
 import { ActivityTitlebarControls } from '../components/activity/ActivityTitlebarControls'
 import { useActiveBay } from '../components/sidebar/worktree-list/listing/use-agent-mode-sidebar-catalog'
 import { useBayFollowsWorkspace } from '../components/sidebar/bay/use-bay-follows-workspace'
@@ -212,6 +222,7 @@ export function AppWorkspaceShell(props: {
   )
   const bay = useActiveBay()
   useBayFollowsWorkspace()
+  const mobileDeck = useMobileWebDeckMode()
 
   // Settings and the landing page float on the canvas; every other view sits in the stage pane.
   const landing =
@@ -251,25 +262,43 @@ export function AppWorkspaceShell(props: {
         data-sky-shell=""
         data-active-bay={bay ?? undefined}
         data-shell-petals={petalsShown ? '' : undefined}
+        data-mobile-deck={mobileDeck.isMobileDeckActive ? mobileDeck.activeTab : undefined}
       >
         {/* Lively motion with ambient on only: petals drift behind the panes, below the sky bar's glass. */}
         {petalsShown ? (
           <ShellPetals className="pointer-events-none absolute inset-x-0 top-(--sky-bar-height) bottom-0 -z-10" />
         ) : null}
-        <SkyBar />
+        {mobileDeck.isMobileDeckActive ? (
+          <ArtoriaMobileTopBar
+            activeTab={mobileDeck.activeTab}
+            onToggleWorkspaces={() =>
+              mobileDeck.setActiveTab(mobileDeck.activeTab === 'workspaces' ? 'chat' : 'workspaces')
+            }
+          />
+        ) : (
+          <SkyBar />
+        )}
         <div data-sky-deck="">
           <aside
             className={sidebarShown ? 'art-glass' : undefined}
             data-sky-starmap=""
-            data-collapsed={sidebarShown ? undefined : ''}
-            data-narrow={narrowStrip ? '' : undefined}
+            data-collapsed={sidebarShown || mobileDeck.isMobileDeckActive ? undefined : ''}
+            data-narrow={narrowStrip && !mobileDeck.isMobileDeckActive ? '' : undefined}
             aria-label={t('artoria.wp2.starmap.label', 'Star map')}
           >
-            {narrowStrip ? <NarrowStarStrip onExpand={() => setNarrowExpanded(true)} /> : null}
-            {layout.showSidebar ? (
+            {narrowStrip && !mobileDeck.isMobileDeckActive ? (
+              <NarrowStarStrip onExpand={() => setNarrowExpanded(true)} />
+            ) : null}
+            {layout.showSidebar || mobileDeck.isMobileDeckActive ? (
               <WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />
             ) : null}
+            {mobileDeck.isMobileDeckActive && mobileDeck.activeTab === 'workspaces' ? (
+              <MobileDeckToDesktopButton setOverrideMode={mobileDeck.setOverrideMode} />
+            ) : null}
           </aside>
+          {mobileDeck.isMobileDeckActive && mobileDeck.activeTab === 'duty' ? (
+            <ArtoriaMobileDutyPane />
+          ) : null}
           <div
             className={floatingStage ? undefined : 'art-read'}
             data-workspace-shell-content=""
@@ -336,7 +365,7 @@ export function AppWorkspaceShell(props: {
                     title={t('auto.App.b7a714db1e', 'This page hit an error.')}
                     description={t(
                       'auto.App.03a14f6b5b',
-                      'Retry the page or navigate to another Orca surface.'
+                      'Retry the page or navigate to another Artoria surface.'
                     )}
                   >
                     <ActivePage layout={layout} />
@@ -347,7 +376,7 @@ export function AppWorkspaceShell(props: {
             </div>
           </div>
           {/* Retain the shell for stable layout while heavy panels disconnect; tasks can unmount it. */}
-          {layout.showRightSidebarControls ? (
+          {layout.showRightSidebarControls && !mobileDeck.isMobileDeckActive ? (
             <RecoverableRenderErrorBoundary
               boundaryId="right-sidebar"
               surface="right-sidebar"
@@ -366,14 +395,28 @@ export function AppWorkspaceShell(props: {
             </RecoverableRenderErrorBoundary>
           ) : null}
         </div>
+        {mobileDeck.isMobileDeckActive && mobileDeck.activeTab === 'terminal' ? (
+          <ArtoriaMobileTerminalKeyStrip />
+        ) : null}
+        {mobileDeck.isMobileDeckActive ? (
+          <ArtoriaMobileBottomNav
+            activeTab={mobileDeck.activeTab}
+            onSelectTab={mobileDeck.setActiveTab}
+          />
+        ) : null}
       </div>
       {/* Why: outside the frame so the parked launcher (z-46) stays above the right sidebar and the floating panel
           (z-45, outside the frame), whatever stacking context the frame forms. */}
-      {floatingWorkspace.showToggleButton && !capturingPluginShot ? (
+      {floatingWorkspace.showToggleButton &&
+      !capturingPluginShot &&
+      !mobileDeck.isMobileDeckActive ? (
         <MemoFloatingTerminalToggleButton
           open={floatingWorkspace.open}
           onToggle={toggleFloatingWorkspace}
         />
+      ) : null}
+      {mobileDeck.isForceDesktopOnMobile ? (
+        <DesktopToMobileDeckButton setOverrideMode={mobileDeck.setOverrideMode} />
       ) : null}
     </RecoverableRenderErrorBoundary>
   )

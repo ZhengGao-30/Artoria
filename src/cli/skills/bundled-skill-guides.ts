@@ -281,7 +281,7 @@ const ORCA_CLI_MARKDOWN = [
   "",
   "Read what started from `result.launch`: `outcome.kind` is `structured` (a chat) or `terminal`, `outcome.handle` is the agent handle, `receipt.detail` says why, and `prompt.outcome` says whether the brief arrived. An Orca host older than this returns the terminal handle in `result.agentTerminalHandle` and refuses `--model`/`--effort`.",
   "",
-  "For a fresh agent in a worktree that already exists, use `agent launch`, which takes the same `--prompt`, `--model` and `--effort`. Pass `--account <id|email|auto>` only when the user named a Claude or Codex account; otherwise the host picks the saved account with the most quota left when its Auto-dispatch setting is on:",
+  "For a fresh agent in a worktree that already exists, use `agent launch`, which takes the same `--prompt`, `--model` and `--effort`. Pass `--account <id|email|auto>` only when the user named a Claude or Codex account; otherwise a terminal runs on the saved account with the most quota left when the host's Auto-dispatch setting is on, and a chat on the account selected there:",
   "",
   "```text",
   "ORCA agent launch --agent codex --worktree id:<repoId>::<worktreePath> --prompt \"<task brief>\" --json",

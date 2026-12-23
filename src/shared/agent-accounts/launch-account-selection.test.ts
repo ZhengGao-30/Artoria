@@ -34,7 +34,7 @@ describe('selectAccountForLaunch', () => {
     // A nearly spent week caps a fresh 5h window.
     expect(pick([account('b', 0, 97), busy])).toBe('c')
 
-    // Every launch already running on b costs it headroom, so the next one goes to c.
+    // An account with a launch already running waits its turn, so the next one goes to c.
     const inFlight = new Map<string, number>()
     const picks: string[] = []
     for (let launch = 0; launch < 4; launch++) {
@@ -47,6 +47,36 @@ describe('selectAccountForLaunch', () => {
     }
     expect(picks).not.toContain('a')
     expect(new Set(picks)).toEqual(new Set(['b', 'c']))
+  })
+
+  it('gives four concurrent launches four different accounts, most headroom first', () => {
+    const saved = [
+      account('acct-1', 46, 10),
+      account('acct-2', 0, 0),
+      account('acct-3', 13, 5),
+      account('acct-4', 0, 0)
+    ]
+    const inFlight = new Map<string, number>()
+    const launch = (): string => {
+      const id = pick(saved.map((c) => ({ ...c, inFlight: inFlight.get(c.id) ?? 0 })))
+      expect(id).not.toBeNull()
+      inFlight.set(id!, (inFlight.get(id!) ?? 0) + 1)
+      return id!
+    }
+    expect([launch(), launch(), launch(), launch()]).toEqual([
+      'acct-2',
+      'acct-4',
+      'acct-3',
+      'acct-1'
+    ])
+    // A fifth launch doubles up on the roomiest account again.
+    expect(launch()).toBe('acct-2')
+  })
+
+  it('doubles up on a healthy account before using one that is nearly spent', () => {
+    expect(pick([account('spent', 95, 10), account('healthy', 40, 10, { inFlight: 2 })])).toBe(
+      'healthy'
+    )
   })
 
   it('refuses an --account email that names several saved accounts', () => {

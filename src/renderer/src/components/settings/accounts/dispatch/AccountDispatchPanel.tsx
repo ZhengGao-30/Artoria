@@ -117,7 +117,7 @@ export function AccountDispatchPanel({
             label={title}
             description={t(
               'accounts.dispatch.description',
-              'New parallel chats, terminals, orchestration workers and automations run on each provider’s saved account with the most quota left. Limited, paused and signed-out accounts are skipped, and concurrent launches spread across accounts automatically.'
+              'New orchestration workers, agent terminals and automations that run in a terminal use each provider’s saved account with the most quota left, and workers running at the same time spread across accounts. Limited, paused and signed-out accounts are skipped. Chats use the account you selected.'
             )}
             setting="accountAutoDispatch"
             checked={enabled}

@@ -19,4 +19,5 @@ export async function stopClosedChat(
   if (cause === 'user-close' && running && ended?.cause === 'user-close') {
     context.deps.onUserClosedProvider?.({ sessionId, fence: ended.fence })
   }
+  context.deps.onConversationClosed?.({ sessionId, chatEnded: true })
 }

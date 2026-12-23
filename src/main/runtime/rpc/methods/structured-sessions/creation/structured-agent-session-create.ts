@@ -39,6 +39,7 @@ import { resolveUncommittedStructuredCreate } from './structured-agent-session-p
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { structuredAgentSessionClosedBeforeCreate } from './structured-agent-session-close-before-create'
 import type { ChatTabPlacement } from '../../../../session-tabs/chat/agent-session-tab-layout'
+import { releasingUncreatedChatAccount } from '../../../../session-tabs/chat/structured-session-launch-account'
 
 export type PreparedStructuredAgentSessionCreate = {
   host: StructuredAgentSessionHost
@@ -72,6 +73,8 @@ export async function prepareStructuredAgentSessionCreateForWorktree(args: {
   /** Use the caller-reserved tab id at publication; absent, derive the legacy id. Keep it outside launch fingerprints. */
   tabId?: string
   firstMessage?: StructuredAgentSessionFirstMessage
+  /** `auto`, a saved account id or email; absent follows the host's auto-dispatch setting. */
+  account?: string
   atRest?: boolean
   userConversationName?: string
   beforeFirstMessage?: () => void | Promise<void>
@@ -101,7 +104,8 @@ export async function prepareStructuredAgentSessionCreateForWorktree(args: {
     callerKey: args.caller.callerKey,
     structuredAgentCliSourceEvidence,
     ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {}),
-    ...(args.forkFrom ? { forkFrom: args.forkFrom } : {})
+    ...(args.forkFrom ? { forkFrom: args.forkFrom } : {}),
+    ...(args.account ? { account: args.account } : {})
   })
   const attachFingerprint = computeAgentSessionPayloadFingerprint({
     method: 'agentSession.attach',
@@ -281,29 +285,29 @@ export async function commitStructuredAgentSessionCreate(args: {
   return tabId ? { ...result, value: { ...result.value, tabId } } : result
 }
 
-export async function createStructuredAgentSessionForWorktree(args: {
-  runtime: OrcaRuntimeService
-  ensureHost: () => Promise<StructuredAgentSessionHost>
-  caller: StructuredAgentSessionCaller
-  envelope: AgentSessionMutationEnvelope
-  worktree: string
-  agent: StructuredAgentId
+type StructuredAgentSessionForWorktreeArgs = Omit<
+  Parameters<typeof prepareStructuredAgentSessionCreateForWorktree>[0],
+  'atRest' | 'forkFrom' | 'resumeFrom' | 'structuredAgentCliSourceEvidence'
+> & {
   activate: boolean
-  optionsMode?: 'replace-model-selection'
-  options?: Readonly<Record<string, string>>
-  tabId?: string
   /** Create without starting the agent; its first message starts it. */
   atRest?: true
   /** Whom the chat's tab is for, decided by the creator (`commitStructuredAgentSessionCreate`). */
   person: NewChatTabPerson
   stampsActsFor?: true
   author?: ChatAuthor
-  firstMessage?: StructuredAgentSessionFirstMessage
   signal?: AbortSignal
-  userConversationName?: string
-  beforeFirstMessage?: () => void | Promise<void>
-  beforeDelivery?: () => boolean
-}): Promise<AgentSessionMutationResult<AgentSessionAttachResult>> {
+}
+
+export async function createStructuredAgentSessionForWorktree(
+  args: StructuredAgentSessionForWorktreeArgs
+): Promise<AgentSessionMutationResult<AgentSessionAttachResult>> {
+  return releasingUncreatedChatAccount(args.envelope.sessionId, () => createForWorktree(args))
+}
+
+async function createForWorktree(
+  args: StructuredAgentSessionForWorktreeArgs
+): Promise<AgentSessionMutationResult<AgentSessionAttachResult>> {
   // An at-rest create's ledger row is keyed by its intent, as a client's create is.
   const envelope = args.atRest
     ? { ...args.envelope, payloadFingerprint: structuredAgentSessionCreateIntentFingerprint(args) }

@@ -7,4 +7,6 @@ export type RuntimeAccessGrant = {
   usesLegacyEncryption?: boolean
   // Signed in with the link but never swapped it for its own credential (an older Orca).
   olderPairingMethod?: true
+  /** A device replaced the link's own token, so the link lets nobody else in. */
+  linkUsedUp?: true
 }

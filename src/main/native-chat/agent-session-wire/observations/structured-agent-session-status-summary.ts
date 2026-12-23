@@ -23,6 +23,7 @@ import type {
   StructuredAgentSessionStatusFeedDeps,
   StatusPublication
 } from './structured-agent-session-status-feed-deps'
+import { structuredSummaryAccount } from './structured-agent-session-status-account'
 import { structuredStatusSummariesEqual } from './structured-agent-session-status-summary-equality'
 import { structuredAgentRuntimeMetadata } from '../../../runtime/agent-session/installation/structured-agent-runtime-metadata'
 import { structuredAgentSessionAwaitsAnswer } from '../../../../shared/agent-session/view/structured-agent-session-async-questions'
@@ -81,6 +82,7 @@ export function structuredAgentSessionStatusSummary({
     ...(usageLimitContinue ? { usageLimitContinue } : {}),
     workspaceId: session.params.location.workspaceId,
     agent: session.params.provider,
+    ...structuredSummaryAccount(record),
     ...(session.child || starting
       ? {
           hostExecutionOwned: true as const,
@@ -196,6 +198,7 @@ export function renamedStructuredStatusSummary(
     fastMode: prevFastMode,
     serviceTier: prevServiceTier,
     interactionMode: prevInteractionMode,
+    accountId: prevAccountId,
     ...rest
   } = previous
   const model = record
@@ -209,8 +212,10 @@ export function renamedStructuredStatusSummary(
       ? record.options.interactionMode
       : undefined
     : prevInteractionMode
+  const { accountId } = record ? structuredSummaryAccount(record) : { accountId: prevAccountId }
   const summary: AgentSessionStatusSummary = {
     ...rest,
+    ...(accountId ? { accountId } : {}),
     ...structuredSummaryConversationNaming(record, deps.namingFailure?.(sessionId)),
     ...(typeof record?.sleptAt === 'number' ? { sleptAt: record.sleptAt } : {}),
     ...(model ? { model } : {}),

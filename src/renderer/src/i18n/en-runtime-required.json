@@ -34,6 +34,11 @@
     "rowCount_one": "{{count}} item",
     "rowCount_other": "{{count}} items"
   },
+  "agShell": {
+    "sidebar": {
+      "newConversation": "New Conversation"
+    }
+  },
   "agentCliUpdate": {
     "antigravityProduct": "Antigravity CLI",
     "auggieProduct": "Auggie",
@@ -45,6 +50,7 @@
     "cursorProduct": "Cursor CLI",
     "devinProduct": "Devin CLI",
     "dshProduct": "DeepSeek Harness",
+    "geminiProduct": "Gemini CLI",
     "gooseProduct": "Goose CLI",
     "grokProduct": "Grok Build",
     "hermesProduct": "Hermes Agent",
@@ -116,7 +122,109 @@
         "projects_other": "{{count}} projects"
       }
     },
+    "mobileDeck": {
+      "keyCopiedFallback": "No active terminal, so the {{key}} control sequence was copied",
+      "navLabel": "Artoria mobile command deck navigation",
+      "newTerminalBtn": "New Terminal",
+      "returnMobile": "Return to Mobile Command Deck",
+      "selectWorkspace": "Select workspace",
+      "switchDesktop": "Switch to full desktop 3-pane view",
+      "tabChat": "Chat",
+      "tabDuty": "Duty Desk",
+      "tabTerminal": "Terminal",
+      "tabWorkspaces": "Workspaces",
+      "terminalKeysLabel": "Terminal shortcut keys"
+    },
+    "remote": {
+      "authorizedCount": "{{count}} authorized",
+      "authorizedDevicesTitle": "Authorized devices and active sessions",
+      "awaitingFirstConnect": "Not connected yet",
+      "awaitingTunnelUrl": "Waiting for the public HTTPS tunnel to start…",
+      "closeHub": "Close Artoria Remote Hub",
+      "configureInSettingsToast": "You can show the sidebar button again at any time in Settings › Artoria Remote.",
+      "connectionModesLabel": "Remote connection methods",
+      "copyArtoriaCode": "Copy pairing code (artoria://)",
+      "copyFailed": "Could not copy. Copy the link by hand.",
+      "copyWebLink": "Copy web link",
+      "customDomainLabel": "Custom domain or private network IP",
+      "customDomainPlaceholder": "Enter https://artoria.example.com or 100.x.y.z…",
+      "desktopCap": "Desktop connection hub",
+      "desktopSubcap": "No app to install · Scan with a phone browser to open your Artoria workspace",
+      "deviceRevokeFailed": "Could not revoke the device. Try again.",
+      "deviceRevoked": "Disconnected {{name}} and revoked its access",
+      "directPortalTitle": "Direct web link · No app needed",
+      "downloadingPctBtn": "Downloading {{pct}}%",
+      "downloadingTunnel": "Downloading the tunnel component {{pct}}%…",
+      "firstDownloadNote": "First use: downloading the official cloudflared tunnel client ({{pct}}%)…",
+      "generatingQr": "Creating the link…",
+      "hideSidebarBtn": "Hide from sidebar",
+      "hubSubtitle": "Carry your command deck anywhere with one scan",
+      "hubTitle": "Artoria Remote Hub",
+      "keyTtl": "Valid for",
+      "lanDesc": "Fastest when the phone and this computer are on the same local network (about 2–5 ms). Nothing passes through an outside server.",
+      "lanHeading": "Choose a local network adapter (Wi‑Fi / Ethernet)",
+      "lastSeenLabel": "Last active",
+      "legacyE2ee": "Older encryption",
+      "noAuthorizedDevices": "No paired phones or remote browsers yet · Devices appear here after they scan the code, and you can revoke them at any time",
+      "noLanInterfaces": "No local network adapter found. Check your Wi‑Fi or network connection.",
+      "openHubFromSettings": "Open Artoria Remote Hub",
+      "pairedAtLabel": "Paired",
+      "pairingCodeCopied": "Pairing code (artoria://) copied",
+      "preview": {
+        "aiMsg": "Got it. Claude has updated the config, and Gemini is checking the baseline table. Please confirm before I run it:",
+        "approveBtn": "Approve",
+        "approvedBtn": "Approved ✓",
+        "approvedTitle": "Approved · Running",
+        "ariaLabel": "Artoria mobile command deck preview",
+        "badge": "Interactive mobile web preview",
+        "bayCustom": "Custom bay · The Starlight Review Board specialists are standing by",
+        "bayEngineering": "Engineering bay · The front-desk AI is ready and watching the main branch",
+        "bayGroup": "Switch between the three bays",
+        "bayResearch": "Research bay · The front-desk AI is ready and following the experiment reproduction",
+        "bottomNav": "Mobile command deck navigation",
+        "customBay": "Custom",
+        "dutyHeader": "Duty Desk · 2 specialists on duty now",
+        "subtitle": "Artoria mobile command deck",
+        "userMsg": "Rerun ablation group 3 with a learning rate of 3e-4.",
+        "viewDutyBtn": "View Duty Desk",
+        "waitApproval": "Waiting for your remote approval",
+        "wsNote": "Projects and worktrees · Tap to switch"
+      },
+      "qrAlt": "Artoria Remote pairing QR code",
+      "refreshNics": "Refresh adapters",
+      "refreshQr": "Refresh QR code",
+      "revokeDeviceBtn": "Disconnect and revoke",
+      "scanInstruction": "Scan with your phone camera, Safari or Chrome · X25519 end-to-end encryption · Add to the home screen to use it full screen",
+      "showSidebarBtn": "Pin to sidebar",
+      "sidebarPinHint": "Show or hide the shortcut in the left sidebar (also in Settings › Artoria Remote)",
+      "startTunnelBtn": "Start HTTPS tunnel",
+      "startTunnelCta": "Start public tunnel",
+      "startingBtn": "Starting the tunnel…",
+      "startingTunnel": "Setting up the HTTPS tunnel…",
+      "statusLanReady": "Local network link ready",
+      "statusTailscaleReady": "Private network / custom domain",
+      "statusTunnelDownloading": "Downloading the tunnel component",
+      "statusTunnelIdle": "Public tunnel not running",
+      "statusTunnelLive": "HTTPS tunnel connected",
+      "statusTunnelStarting": "Connecting to Cloudflare",
+      "stopTunnelBtn": "Close tunnel",
+      "tabLan": "📶 Local network",
+      "tabTailscale": "🛡️ Tailscale / custom domain",
+      "tabTunnel": "🌐 Anywhere (HTTPS tunnel)",
+      "tailscaleDesc": "Finds 100.x.y.z and WireGuard adapters by itself. You can also enter a custom HTTPS domain or a public IP.",
+      "tailscaleHeading": "Tailscale address or custom reverse proxy domain",
+      "tunnelActiveHeading": "Public HTTPS tunnel is running",
+      "tunnelDesc": "Opens an encrypted HTTPS address through Cloudflare Quick Tunnel. Your data is protected end to end with X25519 keys.",
+      "tunnelPrompt": "Start the public tunnel to get a QR code for direct access",
+      "tunnelTitle": "No public IP needed · Connect over 4G/5G or any Wi‑Fi",
+      "webUrlCopied": "Web link copied to the clipboard"
+    },
     "wp2": {
+      "bay": {
+        "engineering": "Engineering",
+        "research": "Research",
+        "switchLabel": "Bay"
+      },
       "otherBay": {
         "waiting_one": "{{count}} trail waiting",
         "waiting_other": "{{count}} trails waiting"
@@ -133,6 +241,11 @@
         "system": "System",
         "workspace": "Workspace"
       }
+    }
+  },
+  "astralChat": {
+    "desk": {
+      "stateWorking": "Working"
     }
   },
   "auto": {
@@ -759,6 +872,9 @@
         "McpConfigSection": {
           "detectedServers_one": "{{detected}} detected · {{count}} server",
           "detectedServers_other": "{{detected}} detected · {{count}} servers"
+        },
+        "MobileSettingsPane": {
+          "e7a3ae8c4e": "Artoria Remote"
         },
         "OrchestrationPane": {
           "coordinatorApprovalsKeywordApprove": "approve",
@@ -2663,6 +2779,9 @@
       "repoNotFound": "Repo not found"
     }
   },
+  "common": {
+    "cancel": "Cancel"
+  },
   "components": {
     "RepositoryBrowserProfileSection": {
       "keywordCookies": "cookies",
@@ -3646,6 +3765,61 @@
       "subagents_other": "{{count}} subagents"
     }
   },
+  "dutyDesk": {
+    "liveCrew": {
+      "childDone": "Done",
+      "childRunning": "Running",
+      "empty": "No agents are running right now. Ask in a chat or dispatch a bay role below to see live progress here.",
+      "frontDesk": "Front-Desk",
+      "idle": "Standing by",
+      "session": "Session",
+      "standbyDetail": "Standing by for new instructions",
+      "title": "Live crew",
+      "waiting": "Needs you",
+      "worker": "Specialist",
+      "working": "Working"
+    },
+    "modeFormation": {
+      "addRoute": "Add role",
+      "addRouteTitle": "New role",
+      "bindNow": "Bind now",
+      "checkInInterval": "Check-in interval",
+      "checkInLabel": "Scheduled check-in",
+      "checkInMinutes": "Every {{n}} min",
+      "checkInOff": "Off",
+      "confirmAddRoute": "Add",
+      "copiedDispatch": "Copied the \"{{route}}\" dispatch prompt. Paste it into a chat to run it.",
+      "copyFailed": "Could not copy the dispatch prompt",
+      "defaultModel": "Default sub-model (Auto)",
+      "deleteRoute": "Delete \"{{route}}\"",
+      "dispatchRoute": "Dispatch \"{{route}}\"",
+      "dispatched": "Sent \"{{route}}\" to {{agent}}",
+      "enforcedStatus": "{{mode}} enforced · {{count}} enabled",
+      "frontDesk": "Front-Desk",
+      "frontDeskAgent": "Front-Desk agent",
+      "frontDeskEffort": "Front-Desk thinking effort",
+      "frontDeskSubModel": "Front-Desk sub-model",
+      "frontDeskTag": "You talk here",
+      "hint": "Changes save instantly. Workers report back when done, and scheduled check-ins review progress.",
+      "openSettings": "Configure in Settings",
+      "reset": "Restore default roles",
+      "reviewCopied": "Copied the check-in prompt. Paste it into a chat to run it.",
+      "reviewNow": "Check in now",
+      "reviewTriggered": "Asked the Front-Desk to check on the workers",
+      "routeAdded": "Added \"{{route}}\"",
+      "routeDeleted": "Deleted \"{{route}}\"",
+      "routeEffort": "{{route}} thinking effort",
+      "routeNamePlaceholder": "Role name, e.g. Baseline comparison",
+      "routeNameRequired": "Enter a role name",
+      "routeSubModel": "{{route}} sub-model",
+      "routeWhenPlaceholder": "When to dispatch (optional)",
+      "selectMode": "Switch mode",
+      "title": "Bay roles",
+      "ultracodeTitle": "Ultracode deep-code mode (on by default; Claude chats get Ultracode plus extra-high thinking)",
+      "unbound": "This project is not bound to a bay, so chats do not use these roles yet",
+      "undo": "Undo"
+    }
+  },
   "editor": {
     "pdfExport": {
       "errors": {
@@ -3895,6 +4069,13 @@
     }
   },
   "settings": {
+    "agentModes": {
+      "route": {
+        "agent": "Agent CLI",
+        "effort": "Thinking effort",
+        "scope": "Permission scope"
+      }
+    },
     "agents": {
       "cliUpdateCheck": {
         "keywordCheck": "check",

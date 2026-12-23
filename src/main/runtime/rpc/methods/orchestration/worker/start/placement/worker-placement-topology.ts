@@ -1,10 +1,4 @@
-import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
-import { launchWithDispatchedAccount } from '../../../../../../../agent-launch/agent-launch-account-dispatch'
-import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
-import {
-  homeTabListOf,
-  type NewChatTabPerson
-} from '../../../../../../../bots/team-share/teammate-rules'
+import type { NewChatTabPerson } from '../../../../../../../bots/team-share/teammate-rules'
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import {
   narrowStructuredLaunchSeedOptions,
@@ -86,56 +80,7 @@ export function requireWorkerAuthority(runtime: OrcaRuntimeService, terminalHand
   }
 }
 
-export async function createExistingWorktreeWorkerTerminal(args: {
-  runtime: OrcaRuntimeService
-  worktreeId: string
-  agent: TuiAgent
-  launchPreferences?: AgentLaunchPreferences
-  startupPrompt?: string
-  onStartupPromptCarry?: (carried: boolean) => void
-  taskId: string
-  effects: WorkerEffect[]
-  /** Whom the worker's tab is for (`workerTabPerson`): a teammate's joins their own workspace. */
-  person: NewChatTabPerson
-  /** `--account`; absent follows the host's auto-dispatch setting. */
-  account?: string
-}): Promise<RuntimeTerminalCreate> {
-  // A terminal is its tab. The owner's work always names him, so no one here is a starter who is no
-  // teammate of this agent (or a worker chat with no Run): their terminal has nowhere to open.
-  if (args.person === 'no-one') {
-    throw new OrchestrationError(
-      'worker_starter_unknown',
-      "This worker's starter doesn't share this agent, so Orca can't open its terminal in the agent's Home. Start it from a chat or terminal of someone the agent is shared with."
-    )
-  }
-  const list = homeTabListOf(args.person, args.worktreeId, args.runtime.bots.list())
-  const account = { agent: args.agent, worktreeId: args.worktreeId, requested: args.account }
-  const create = (accountEnv: Record<string, string> | undefined) =>
-    args.runtime.createTerminal(`id:${args.worktreeId}`, {
-      ...(list !== 'host' ? { holder: list } : {}),
-      // Resolve ids through agent config; cursor alone opens the desktop app, its CLI is cursor-agent.
-      startupAgent: args.agent,
-      launchSource: 'orchestration',
-      suppressStartupUpdatePrompt: true,
-      ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
-      ...(args.onStartupPromptCarry ? { onStartupPromptCarry: args.onStartupPromptCarry } : {}),
-      ...(args.launchPreferences ? { launchPreferences: args.launchPreferences } : {}),
-      title: `worker-${args.taskId}`,
-      ...(accountEnv ? { accountEnv } : {}),
-      // Worker creation is background work and must not pull the sidebar away.
-      surfaceOwner: false
-    })
-  const terminal = await launchWithDispatchedAccount(args.runtime, account, create, (t) => t.handle)
-  args.effects.push({
-    kind: 'terminal',
-    role: 'agent',
-    action: 'created',
-    id: terminal.handle,
-    surface: terminal.surface,
-    warning: terminal.warning
-  })
-  return terminal
-}
+export { createExistingWorktreeWorkerTerminal } from './existing-worktree-worker-terminal'
 
 /** Return structured workers in the terminal authority shape; registry-backed pane/incarnation getters keep requireWorkerAuthority mode-independent. */
 export async function createStructuredWorkerSessionForWorktree(args: {
@@ -146,6 +91,8 @@ export async function createStructuredWorkerSessionForWorktree(args: {
   parentPermission: CoordinatorChatPermission | undefined
   /** `--model`/`--effort`, matching a new chat picked onto that model; without `--model`, overlays the new-chat seed. */
   launchPreferences?: AgentLaunchPreferences
+  /** `--account`; absent follows the host's auto-dispatch setting. */
+  account?: string
   effects: WorkerEffect[]
   person: NewChatTabPerson
 }): Promise<Awaited<ReturnType<typeof createStructuredWorkerSession>>> {
@@ -158,7 +105,9 @@ export async function createStructuredWorkerSessionForWorktree(args: {
     settings,
     store.getRepos?.() ?? []
   )
-  const modeEndpoint = activeMode ? resolveModeEndpointForWorkerAgent(activeMode, args.agent) : null
+  const modeEndpoint = activeMode
+    ? resolveModeEndpointForWorkerAgent(activeMode, args.agent, requested?.model)
+    : null
   const modeSeed = modeEndpoint
     ? supportedStructuredSeedOptions(args.agent, effectiveStructuredEndpointOptions(modeEndpoint))
     : undefined
@@ -206,7 +155,8 @@ export async function createStructuredWorkerSessionForWorktree(args: {
     agent: args.agent,
     dispatchId: args.dispatchId,
     person: args.person,
-    ...(options ? { options } : {})
+    ...(options ? { options } : {}),
+    ...(args.account ? { account: args.account } : {})
   })
   args.effects.push({
     kind: 'terminal',

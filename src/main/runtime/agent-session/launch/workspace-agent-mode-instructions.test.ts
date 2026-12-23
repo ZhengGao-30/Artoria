@@ -153,6 +153,49 @@ describe('resolveWorkspaceAgentModeInstructions', () => {
       )
     }
     expect(resolveModeEndpointForWorkerAgent(sameModel, 'claude').model).toBe('opus')
+
+    const splitClaude = {
+      ...research,
+      routes: research.routes.map((route) =>
+        route.id === 'frontier-research'
+          ? {
+              ...route,
+              endpoint: {
+                agent: 'claude',
+                model: 'claude-opus-5-6',
+                effort: 'xhigh' as const,
+                ultracode: true
+              }
+            }
+          : route.id === 'idea-generation'
+            ? {
+                ...route,
+                endpoint: {
+                  agent: 'claude',
+                  model: 'claude-fable-5-2',
+                  effort: 'high' as const,
+                  ultracode: false
+                }
+              }
+            : route
+      )
+    }
+    expect(
+      resolveModeEndpointForWorkerAgent(splitClaude, 'claude', 'claude-fable-5-2')
+    ).toMatchObject({
+      agent: 'claude',
+      model: 'claude-fable-5-2',
+      effort: 'high',
+      ultracode: false
+    })
+    expect(
+      resolveModeEndpointForWorkerAgent(splitClaude, 'claude', 'claude-opus-5-6')
+    ).toMatchObject({
+      agent: 'claude',
+      model: 'claude-opus-5-6',
+      effort: 'xhigh',
+      ultracode: true
+    })
   })
 
   it('compiles a turned-off primary agent to its route fallback', () => {
@@ -162,8 +205,7 @@ describe('resolveWorkspaceAgentModeInstructions', () => {
         location: {
           executionHostId: 'local' as const,
           wslDistro: null,
-          workspaceId:
-            'f0fa1367-8f2f-4160-b226-de1c35ee3a92::C:\\work\\auto-research',
+          workspaceId: 'f0fa1367-8f2f-4160-b226-de1c35ee3a92::C:\\work\\auto-research',
           workspaceKind: 'git-worktree' as const
         }
       },
@@ -195,8 +237,7 @@ describe('resolveWorkspaceAgentModeInstructions', () => {
         location: {
           executionHostId: 'local' as const,
           wslDistro: null,
-          workspaceId:
-            'f0fa1367-8f2f-4160-b226-de1c35ee3a92::C:\\work\\auto-research',
+          workspaceId: 'f0fa1367-8f2f-4160-b226-de1c35ee3a92::C:\\work\\auto-research',
           workspaceKind: 'git-worktree' as const
         }
       },
@@ -241,8 +282,7 @@ describe('resolveWorkspaceAgentModeInstructions', () => {
         location: {
           executionHostId: 'local' as const,
           wslDistro: null,
-          workspaceId:
-            'f0fa1367-8f2f-4160-b226-de1c35ee3a92::C:\\work\\auto-research',
+          workspaceId: 'f0fa1367-8f2f-4160-b226-de1c35ee3a92::C:\\work\\auto-research',
           workspaceKind: 'git-worktree' as const
         }
       },

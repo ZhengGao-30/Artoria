@@ -2,12 +2,16 @@ import type { RuntimeTerminalCreate } from '../../../../../../../../shared/termi
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { workerTabPerson } from '../../../../../../../bots/team-share/chat-tab-person'
+import {
+  getLaunchAccountInFlight,
+  type LaunchAccountPlacement
+} from '../../../../../../../providers/accounts/launch-account-inflight'
 import type { AgentLaunchSurfaceFactory } from '../../../../../../../agent-launch/agent-launch-surface-factories'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import type { CoordinatorChatPermission } from '../worker-chat-permission'
+import { createExistingWorktreeWorkerTerminal } from './existing-worktree-worker-terminal'
 import {
-  createExistingWorktreeWorkerTerminal,
   createStructuredWorkerSessionForWorktree,
   type WorkerEffect
 } from './worker-placement-topology'
@@ -24,6 +28,8 @@ type WorkerSurfaceFactoryArgs = {
   parentPermission?: CoordinatorChatPermission
   launch: { preferences?: AgentLaunchPreferences }
   effects: WorkerEffect[]
+  /** The saved account this worker was put on; never called when it follows the host's selection. */
+  onAccount: (account: LaunchAccountPlacement) => void
 }
 
 /** Create worker-specific background chat/redrive/mailbox or worker-task terminal without moving the sidebar. */
@@ -44,7 +50,7 @@ export function workerSurfaceFactory(
     })
   }
   return {
-    createStructuredSession: async ({ worktreeId }) => {
+    createStructuredSession: async ({ worktreeId, account }) => {
       recordSurfaceStage(worktreeId)
       const dispatch = args.db.getDispatchContextById(args.dispatchId)
       const session = await createStructuredWorkerSessionForWorktree({
@@ -54,10 +60,15 @@ export function workerSurfaceFactory(
         dispatchId: args.dispatchId,
         parentPermission: args.parentPermission,
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+        ...(account ? { account } : {}),
         effects: args.effects,
         person: workerTabPerson(args.runtime.bots.list(), dispatch, worktreeId)
       })
       onStructuredSession(session)
+      const placed = getLaunchAccountInFlight().chatPlacement(session.identity.sessionId)
+      if (placed) {
+        args.onAccount(placed)
+      }
       return {
         sessionId: session.identity.sessionId,
         handle: session.identity.handle,
@@ -77,6 +88,7 @@ export function workerSurfaceFactory(
         taskId: args.taskId,
         effects: args.effects,
         ...(account ? { account } : {}),
+        onAccount: args.onAccount,
         person: workerTabPerson(args.runtime.bots.list(), dispatch, worktreeId)
       })
       onTerminalCreation(terminal)

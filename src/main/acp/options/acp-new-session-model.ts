@@ -3,6 +3,7 @@ import {
   providerDiagnostic
 } from '../../../shared/agent-session/failures/agent-session-failure'
 import { AgentSessionStartFailure } from '../../native-chat/agent-session-wire/startup/structured-agent-session-start-failure'
+import { antigravityCarriedLevel } from '../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
 import type { AgentSessionModelOption } from '../../../shared/agent-session/options/model-catalog/agent-session-model-option'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import type { ModelInfo } from '../generated/acp-protocol.generated'
@@ -91,12 +92,24 @@ export async function restoreReplacementModel(
   }
   if (targetEffort !== undefined) {
     // The switched model's live menu decides; the listed efforts only stand in without one.
-    const offered = options.offersEffort(targetEffort)
-    if (options.refusesEffort(targetEffort) || (!offered && listedRefusesEffort)) {
+    let effectiveEffort = targetEffort
+    let offered = options.offersEffort(effectiveEffort)
+    if (!offered && launch.spec.agent === 'antigravity') {
+      const liveEntry = options.read().models.find((model) => model.id === targetModel) ?? entry
+      const clamped = antigravityCarriedLevel(
+        effectiveEffort,
+        liveEntry.efforts.map((choice) => choice.value)
+      )
+      if (clamped && options.offersEffort(clamped)) {
+        effectiveEffort = clamped
+        offered = true
+      }
+    }
+    if (options.refusesEffort(effectiveEffort) || (!offered && listedRefusesEffort)) {
       throw unavailable()
     }
-    if (offered && options.read().current.effort !== targetEffort) {
-      await apply('effort', targetEffort)
+    if (offered && options.read().current.effort !== effectiveEffort) {
+      await apply('effort', effectiveEffort)
     }
   }
   // A saved model with no level of its own resumes at the level it last ran, or the one a switch

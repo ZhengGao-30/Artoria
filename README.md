@@ -4,13 +4,13 @@
 
 <p align="center">
   <a href="https://github.com/ZhengGao-30/Artoria/releases/latest"><img src="https://img.shields.io/github/v/release/ZhengGao-30/Artoria?style=for-the-badge&color=b69cff&labelColor=161224&label=RELEASE" alt="Latest Release" /></a>
-  <a href="https://github.com/ZhengGao-30/Artoria/releases/download/v0.1.0/artoria-windows-setup.exe"><img src="https://img.shields.io/badge/Windows_x64-Download_Installer-f2d29b?style=for-the-badge&labelColor=161224&logo=windows11&logoColor=f2d29b" alt="Download Windows Installer" /></a>
+  <a href="https://github.com/ZhengGao-30/Artoria/releases/latest/download/artoria-windows-setup.exe"><img src="https://img.shields.io/badge/Windows_x64-Download_Installer-f2d29b?style=for-the-badge&labelColor=161224&logo=windows11&logoColor=f2d29b" alt="Download Windows Installer" /></a>
   <a href="https://github.com/ZhengGao-30/Artoria/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-78d6a6?style=for-the-badge&labelColor=161224" alt="MIT License" /></a>
   <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/badge/Fork_of-stablyai%2Forca-d5bdff?style=for-the-badge&labelColor=161224" alt="Fork of stablyai/orca" /></a>
 </p>
 
 <p align="center">
-  <strong>English</strong> &nbsp;·&nbsp; <a href="docs/readme/README.zh-CN.md"><strong>简体中文</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ZhengGao-30/Artoria/releases/download/v0.1.0/artoria-windows-setup.exe"><strong>⬇ Download Windows Installer (.exe)</strong></a> &nbsp;·&nbsp; <a href="https://zhenggao-30.github.io/Artoria/"><strong>🌐 Official Launch Site</strong></a>
+  <strong>English</strong> &nbsp;·&nbsp; <a href="docs/readme/README.zh-CN.md"><strong>简体中文</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ZhengGao-30/Artoria/releases/latest/download/artoria-windows-setup.exe"><strong>⬇ Download Windows Installer (.exe)</strong></a> &nbsp;·&nbsp; <a href="https://zhenggao-30.github.io/Artoria/"><strong>🌐 Official Launch Site</strong></a>
 </p>
 
 <br />
@@ -25,6 +25,14 @@
 
 ---
 
+## 🆕 New in v0.2.0
+
+- **Artoria Remote** — open your workbench in a phone or tablet browser by scanning a QR code; there is no app to install. Connect over your local network, over Tailscale or your own domain, or from anywhere through a Cloudflare Quick Tunnel. Links are single-use and expire, every connected device is listed, and you can revoke any of them at once. Whoever holds a valid link controls your computer, so treat it like a password.
+- **Real multi-account parallelism** — workers that start together spread over different saved accounts, and each stays on its own account when it resumes or Artoria restarts. An account that has used up its quota is skipped until it resets.
+- **All quotas at a glance** — one refresh reads every saved account, and the Duty Desk shows which account and which exact model each running specialist uses.
+
+---
+
 ## ✨ What Makes Artoria Different
 
 <table>
@@ -32,8 +40,10 @@
 <td width="44%" valign="middle">
 
 ### 1. Three-Bay Workbench & Dual-Mode Custom Team Workshop
+
 Switch seamlessly across **Research (`科研`)**, **Engineering (`工程`)**, and **Custom (`自定义 ▾`)** bays directly from the top SkyBar (up to **24** custom multi-AI teams):
-- **✨ Conversational Team Architect**: Describe any team in plain language (e.g. *molecular biology research*, *quant research*, *full-stack shipping*) — chat on the left while a live team blueprint updates on the right with highlighted diffs.
+
+- **✨ Conversational Team Architect**: Describe any team in plain language (e.g. _molecular biology research_, _quant research_, _full-stack shipping_) — chat on the left while a live team blueprint updates on the right with highlighted diffs.
 - **🛠️ Manual Team Studio**: Clone from presets or start blank, configure every specialist's model, thinking effort, Ultracode, permission scope, and fallback — plus one-click **AI route & instruction completion**.
 
 </td>
@@ -48,7 +58,9 @@ Switch seamlessly across **Research (`科研`)**, **Engineering (`工程`)**, an
 <td width="44%" valign="middle">
 
 ### 2. Duty Desk `✨ AI 调分工` — One Sentence, Live Diff, Instant Undo
+
 Editing multi-agent routing rules, trigger conditions (`when`), and role instructions by hand is tedious. Inside the right-sidebar **Duty Desk** (and Settings):
+
 - Type one sentence to add, refine, or delete specialist routes in any bay;
 - Review the compact **`+ Added` / `~ Modified` / `- Removed`** Diff preview before anything touches disk;
 - Click **Apply** to hot-reload the active session's protocol immediately via SHA-256 hash tracking — with **1-click Toast Snapshot Undo**.
@@ -89,23 +101,25 @@ AI-assisted team building and route editing are **physically isolated** from you
   <img src="docs/assets/artoria/architecture-sandbox.svg" alt="Artoria Multi-Agent Division of Labor & 5-Layer Zero-Tool Sandbox Architecture" width="100%" />
 </p>
 
-| Capability | Traditional Single-Agent Chat | Artoria Workbench |
-|---|---|---|
-| **Multi-AI Division of Labor** | Copy-paste manually across tabs | One Front-Desk coordinator dispatches isolated background workers (`Antigravity`, `Claude Code`, `Codex`) |
-| **Role & Model Isolation** | One model does everything | Per-route sub-model, thinking effort, Ultracode, permission fence (`read-only` / `plot-and-preview` / `workspace-write`) |
-| **Long-Run Supervision** | Forget background tasks or stall silently | Automated **Supervisor Watchdog** wakes the Front-Desk every N minutes + instant `worker_done` push |
-| **Team Customization** | Hand-edit brittle prompt files | **✨ AI 对话共建** + **🛠️ 手动编排** + inline **✨ AI 调分工** inside a **5-layer `toolFree` sandbox** |
-| **Multi-Account Quotas** | Hit rate limits and manually relogin | Automatic **Quota Auto-Dispatch** balances saved OAuth accounts by remaining capacity |
+| Capability                     | Traditional Single-Agent Chat             | Artoria Workbench                                                                                                        |
+| ------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Multi-AI Division of Labor** | Copy-paste manually across tabs           | One Front-Desk coordinator dispatches isolated background workers (`Antigravity`, `Claude Code`, `Codex`)                |
+| **Role & Model Isolation**     | One model does everything                 | Per-route sub-model, thinking effort, Ultracode, permission fence (`read-only` / `plot-and-preview` / `workspace-write`) |
+| **Long-Run Supervision**       | Forget background tasks or stall silently | Automated **Supervisor Watchdog** wakes the Front-Desk every N minutes + instant `worker_done` push                      |
+| **Team Customization**         | Hand-edit brittle prompt files            | **✨ AI 对话共建** + **🛠️ 手动编排** + inline **✨ AI 调分工** inside a **5-layer `toolFree` sandbox**                   |
+| **Multi-Account Quotas**       | Hit rate limits and manually relogin      | Automatic **Quota Auto-Dispatch** balances saved OAuth accounts by remaining capacity                                    |
 
 ---
 
 ## 🚀 Quick Start
 
 ### Option A · One-Click Windows Installer (Recommended)
-1. Download **[artoria-windows-setup.exe (v0.1.0, Windows x64)](https://github.com/ZhengGao-30/Artoria/releases/download/v0.1.0/artoria-windows-setup.exe)**.
+
+1. Download **[artoria-windows-setup.exe (latest, Windows x64)](https://github.com/ZhengGao-30/Artoria/releases/latest/download/artoria-windows-setup.exe)**.
 2. Double-click to install — sign in to your local agent CLIs (`claude`, `agy` / Antigravity, `codex`, `gemini`) and start orchestrating immediately.
 
 ### Option B · Build from Source
+
 **Prerequisites**: Node.js 22+, `pnpm` 10+, and your preferred local agent CLIs.
 
 ```bash

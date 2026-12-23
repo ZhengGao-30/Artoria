@@ -139,6 +139,8 @@ export async function createStructuredWorkerSession(args: {
   dispatchId: string
   /** The dispatch's model, effort and inherited chat permission seeds. */
   options?: Readonly<Record<string, string>>
+  /** `--account`; absent follows the host's auto-dispatch setting. */
+  account?: string
   person: NewChatTabPerson
 }): Promise<{
   identity: StructuredWorkerIdentity
@@ -184,6 +186,7 @@ export async function createStructuredWorkerSession(args: {
       ...(args.options ? { options: args.options } : {}),
       // A named model replaces the saved selection so another model's options cannot ride along.
       ...(args.options?.model ? { optionsMode: 'replace-model-selection' as const } : {}),
+      ...(args.account ? { account: args.account } : {}),
       // Dispatching a worker is background work; it must not pull the surface away from the user.
       atRest: true,
       activate: false

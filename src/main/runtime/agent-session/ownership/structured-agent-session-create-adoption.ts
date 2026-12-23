@@ -38,6 +38,8 @@ export type StructuredAgentSessionCreateIntentInput = {
   forkFrom?: { sessionId: string; throughItemId: string }
   resumeFrom?: StructuredAgentSessionResumeSource
   structuredAgentCliSourceEvidence?: StructuredAgentCliSourceEvidence
+  /** `auto`, a saved account id or email; absent follows the host's auto-dispatch setting. */
+  account?: string
 }
 
 export function resolveCommittedStructuredAgentSessionAdoptionIntent(input: {

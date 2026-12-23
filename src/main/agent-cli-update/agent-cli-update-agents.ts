@@ -208,6 +208,11 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
       }
       return { runnable: false, command: 'npm install -g @deepseek-ai/dsh@latest' }
     }
+  },
+  // Gemini CLI ships on npm with no self-update, so the user reinstalls its latest release.
+  gemini: {
+    latest: () => npm('@google/gemini-cli'),
+    plan: () => ({ runnable: false, command: 'npm install -g @google/gemini-cli@latest' })
   }
 }
 

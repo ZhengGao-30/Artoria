@@ -12,6 +12,7 @@ import {
   createOpenCodeGoCredentialsApi,
   createMiniMaxCredentialsApi
 } from './preload-api/agents/web-agent-accounts-api'
+import { createWebAgentModesApi } from './preload-api/agents/web-agent-modes-api'
 import { createWebAgentStatusApi } from './preload-api/agents/web-agent-status-api'
 import { createWebAiVaultApi } from './preload-api/agents/web-ai-vault-api'
 import { createRuntimeUsageProviderApi } from '../runtime/usage-analytics/runtime-usage-provider-api'
@@ -94,6 +95,7 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
     runtime: createWebRuntimeApi(),
     nativeChat: createWebNativeChatApi(),
     speech: createWebSpeechApi(),
+    agentModes: createWebAgentModesApi(),
     runtimeEnvironments: createRuntimeEnvironmentsApi(),
     repos: createReposApi(),
     worktrees: createWorktreesApi(),

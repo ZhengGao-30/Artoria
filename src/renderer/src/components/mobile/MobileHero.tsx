@@ -138,7 +138,7 @@ export function HeroFlow({
               <p className="mp-lead-sm">
                 {t(
                   'auto.components.mobile.MobileHero.e75647ace0',
-                  "Scan this download QR with your phone's camera. Already have Orca Mobile? Continue to step 2 for the pairing QR."
+                  "Scan the Web Pairing QR with your phone's camera to open Artoria directly in your browser."
                 )}
               </p>
               <div className="mp-tab-toggle">

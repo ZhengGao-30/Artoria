@@ -16,8 +16,10 @@ import {
   wsFallbackPortLadder,
   writeWsFallbackPort
 } from '../transports/websocket/ws-fallback-port-store'
+import { hasConnectedOverNetwork } from './pairing/device-entry'
 import type { DeviceRegistry } from './pairing/device-registry'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
+import { pairingNoticeSource, type PublicTunnelReader } from './pairing/pairing-notice-source'
 import { UnpairedDeviceAuthThrottle } from '../mobile/unpaired-device-auth-throttle'
 import { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
 import { createServeNetworkSourceGuard } from './serve-network-source-policy'
@@ -44,6 +46,13 @@ import {
 } from '../../hosts/platform-probe/host-descriptor'
 
 export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
+  // Stays null on a headless host, which never starts a public tunnel.
+  private readPublicTunnel: PublicTunnelReader | null = null
+
+  setPublicTunnelReader(read: PublicTunnelReader): void {
+    this.readPublicTunnel = read
+  }
+
   async start(): Promise<void> {
     if (this.activeTransports.length > 0) {
       return
@@ -184,9 +193,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       return WS_BIND_HOST_ALL_INTERFACES
     }
     const hasConnectedNetworkDevice =
-      this.deviceRegistry
-        ?.listDevices()
-        .some((device) => device.lastSeenAt > 0 && device.pairingReach === 'network') ?? false
+      this.deviceRegistry?.listDevices().some(hasConnectedOverNetwork) ?? false
     return hasConnectedNetworkDevice ? WS_BIND_HOST_ALL_INTERFACES : WS_BIND_HOST_LOOPBACK
   }
 
@@ -277,10 +284,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
             deviceId: firstPairedDevice.deviceId,
             deviceName: firstPairedDevice.name,
             scope: firstPairedDevice.scope,
-            source:
-              socket.transport.transport === 'relay'
-                ? 'relay'
-                : (socket.transport.sourceClass ?? 'private'),
+            source: pairingNoticeSource(socket.transport, this.readPublicTunnel?.() ?? null),
             pairedAt: Date.now()
           })
         }

@@ -1,9 +1,8 @@
+import './web-connect.css'
 import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { Cable, Loader2, Server, ShieldAlert, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Cable, Loader2, Lock, ShieldAlert, Trash2 } from 'lucide-react'
+import { ArtoriaStarlightCrest } from '@/components/mobile/ArtoriaStarlightCrest'
 import {
   clearStoredWebRuntimeEnvironment,
   createStoredWebRuntimeEnvironment,
@@ -13,14 +12,13 @@ import {
 } from './web-runtime-environment'
 import { parseWebPairingInput } from './web-pairing'
 import { WebRuntimeClient } from '../runtime/client/web-runtime-client'
-import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { useTranslate } from '@/i18n/use-translate'
 import { readWebDeviceKeySupport } from '../runtime/security/web-device-key-support'
 import { webSessionPairingGuidance } from './web-pairing-security-guidance'
 
 type WebConnectProps = {
   initialPairingInput: string | null
-  /** The link points at a different server than the saved one; wait for the user to connect. */
+  /** The link points at a different workbench than the saved one; wait for the user to connect. */
   confirmReplacingSavedServer?: boolean
   onConnected: () => void
 }
@@ -33,7 +31,7 @@ export default function WebConnect({
   const t = useTranslate()
   const existingEnvironment = readStoredWebRuntimeEnvironment()
   const [name, setName] = useState(
-    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'Orca Server'
+    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'Artoria Workbench'
   )
   const [pairingCode, setPairingCode] = useState(initialPairingInput ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -49,16 +47,7 @@ export default function WebConnect({
       setError(
         t(
           'auto.web.WebConnect.invalidPairingInput',
-          'Enter a valid Orca pairing URL or pairing code.'
-        )
-      )
-      return
-    }
-    if (parsedOffer.scope === 'mobile') {
-      setError(
-        t(
-          'auto.web.WebConnect.mobileScopeRejected',
-          'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
+          'Enter a valid Artoria pairing URL or pairing code.'
         )
       )
       return
@@ -67,7 +56,7 @@ export default function WebConnect({
       setError(
         t(
           'auto.web.WebConnect.mixedContentWebSocket',
-          'This HTTPS page cannot connect to a plain ws:// Orca server. Open the web client over HTTP or pair with a wss:// endpoint.'
+          'This HTTPS page cannot connect to a plain ws:// Artoria workbench. Open the web client over HTTP or pair with a wss:// endpoint.'
         )
       )
       return
@@ -84,17 +73,6 @@ export default function WebConnect({
       if (!response.ok) {
         throw new Error(response.error.message)
       }
-      // Why: older pairing offers may not carry scope metadata. The server
-      // stamps it onto status.get so those links still fail before app entry.
-      if ((response.result as RuntimeStatus | null)?.deviceScope === 'mobile') {
-        setError(
-          t(
-            'auto.web.WebConnect.mobileScopeRejected',
-            'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
-          )
-        )
-        return
-      }
       saveStoredWebRuntimeEnvironment({
         ...environment,
         runtimeId: response._meta.runtimeId,
@@ -109,8 +87,6 @@ export default function WebConnect({
     }
   }
 
-  // Why: a deep-linked offer that reaches this screen either has mobile scope
-  // or unknown legacy scope; run the same connect path to reject/probe it.
   const autoConnect = useEffectEvent(() => void connect())
   useEffect(() => {
     if (
@@ -132,58 +108,64 @@ export default function WebConnect({
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-6 text-foreground">
-      <div className="flex w-full max-w-[520px] flex-col gap-5 rounded-lg border border-border bg-card p-5 shadow-sm">
-        <div className="flex items-start gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted">
-            <Server size={18} aria-hidden />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-base font-semibold leading-6">
-              {t('auto.web.WebConnect.e3bcd082ac', 'Connect to Orca')}
-            </h1>
-            <p className="mt-1 text-sm leading-5 text-muted-foreground">
+    <div className="art-web-connect-root">
+      <div className="art-web-connect-card">
+        <div className="art-web-connect-head">
+          <ArtoriaStarlightCrest size={38} />
+          <div className="art-web-connect-head-text">
+            <div className="art-web-connect-title-row">
+              <h1 className="art-web-connect-title">
+                {t('auto.web.WebConnect.e3bcd082ac', 'Connect to Artoria')}
+              </h1>
+              <span className="art-web-connect-badge">
+                <i className="art-web-connect-dot" aria-hidden />
+                X25519 E2EE
+              </span>
+            </div>
+            <p className="art-web-connect-subtitle">
               {t(
                 'auto.web.WebConnect.3affe7de3a',
-                'Paste a pairing URL from an Orca server that this browser can reach.'
+                'Paste a pairing URL or code from an Artoria desktop that this browser can reach.'
               )}
             </p>
           </div>
         </div>
 
-        <div className="grid gap-2">
-          <Label htmlFor="web-runtime-name">
-            {t('auto.web.WebConnect.cb4d287238', 'Server name')}
-          </Label>
-          <Input
+        <div className="art-web-connect-field">
+          <label htmlFor="web-runtime-name" className="art-web-connect-label">
+            {t('auto.web.WebConnect.cb4d287238', 'Workbench name')}
+          </label>
+          <input
             id="web-runtime-name"
+            className="art-web-connect-input"
             value={name}
             onChange={(event) => setName(event.target.value)}
             autoComplete="off"
           />
         </div>
 
-        <div className="grid gap-2">
-          <Label htmlFor="web-runtime-pairing-code">
+        <div className="art-web-connect-field">
+          <label htmlFor="web-runtime-pairing-code" className="art-web-connect-label">
             {t('auto.web.WebConnect.7a566540de', 'Pairing URL or code')}
-          </Label>
-          <Input
+          </label>
+          <input
             id="web-runtime-pairing-code"
+            className="art-web-connect-input is-mono"
             value={pairingCode}
             onChange={(event) => setPairingCode(event.target.value)}
-            placeholder={t('auto.web.WebConnect.27393856e4', 'orca://pair?code=...')}
+            placeholder={t('auto.web.WebConnect.27393856e4', 'artoria://pair?code=...')}
             autoComplete="off"
             spellCheck={false}
           />
         </div>
 
-        {replacedEnvironment && (
-          <div className="flex items-start gap-2 rounded-md border border-border bg-muted px-3 py-2 text-xs leading-5 text-foreground">
+        {replacedEnvironment ? (
+          <div className="art-web-connect-notice is-gold">
             <ShieldAlert size={15} className="mt-0.5 shrink-0" aria-hidden />
-            <p className="min-w-0 break-words">
+            <p className="m-0 min-w-0 break-words">
               {t(
                 'auto.web.WebConnect.replaceSavedServer',
-                'This link connects to a different server than "{{name}}" ({{endpoint}}). Connect only if you trust the endpoint below.',
+                'This link connects to a different workbench than "{{name}}" ({{endpoint}}). Connect only if you trust the endpoint below.',
                 {
                   name: replacedEnvironment.name,
                   endpoint: replacedEnvironment.endpoints[0]?.endpoint ?? ''
@@ -191,51 +173,50 @@ export default function WebConnect({
               )}
             </p>
           </div>
-        )}
+        ) : null}
 
-        {sessionGuidance && (
-          <div className="rounded-md border border-border bg-muted px-3 py-2 text-xs leading-5 text-muted-foreground">
-            {sessionGuidance}
+        {sessionGuidance ? <div className="art-web-connect-notice">{sessionGuidance}</div> : null}
+
+        {parsedOffer ? (
+          <div className="art-web-connect-notice">
+            <Lock size={14} className="mt-0.5 shrink-0" aria-hidden />
+            <div className="min-w-0">
+              <span>{t('auto.web.WebConnect.4a4c017be1', 'Endpoint:')} </span>
+              <span className="art-web-connect-endpoint">{parsedOffer.endpoint}</span>
+            </div>
           </div>
-        )}
+        ) : null}
 
-        {parsedOffer && (
-          <div className="rounded-md border border-border bg-muted px-3 py-2 text-xs text-muted-foreground">
-            {t('auto.web.WebConnect.4a4c017be1', 'Endpoint:')}{' '}
-            <span className="break-all font-mono text-foreground">{parsedOffer.endpoint}</span>
-          </div>
-        )}
-
-        {error && (
-          <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        {error ? (
+          <div className="art-web-connect-notice is-error" role="alert">
             {error}
           </div>
-        )}
+        ) : null}
 
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+        <div className="art-web-connect-actions">
           {replacedEnvironment ? (
-            <Button type="button" variant="outline" onClick={onConnected}>
-              {t('auto.web.WebConnect.keepSavedServer', 'Keep saved server')}
-            </Button>
+            <button type="button" className="art-web-connect-btn" onClick={onConnected}>
+              {t('auto.web.WebConnect.keepSavedServer', 'Keep saved workbench')}
+            </button>
           ) : (
-            <Button type="button" variant="outline" onClick={clear} className="gap-2">
+            <button type="button" className="art-web-connect-btn" onClick={clear}>
               <Trash2 size={15} aria-hidden />
-              {t('auto.web.WebConnect.2cf9e5a294', 'Clear saved server')}
-            </Button>
+              {t('auto.web.WebConnect.2cf9e5a294', 'Clear saved workbench')}
+            </button>
           )}
-          <Button
+          <button
             type="button"
+            className="art-web-connect-btn is-cta"
             onClick={() => void connect()}
             disabled={connecting || !parsedOffer}
-            className="gap-2"
           >
             {connecting ? (
               <Loader2 size={15} className="animate-spin" aria-hidden />
             ) : (
               <Cable size={15} aria-hidden />
             )}
-            {t('auto.web.WebConnect.b411ec0069', 'Connect')}
-          </Button>
+            {t('auto.web.WebConnect.b411ec0069', 'Connect to Artoria')}
+          </button>
         </div>
       </div>
     </div>

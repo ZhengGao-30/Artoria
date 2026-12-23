@@ -36,9 +36,82 @@ describe('web pairing input', () => {
     expect(readPairingInputFromLocation(location)).toBeNull()
   })
 
-  it('rejects orca URLs outside the exact pairing route', () => {
+  it('rejects orca and artoria URLs outside the exact pairing route', () => {
     expect(parseWebPairingInput(`orca://pairing?code=${encodeOffer()}`)).toBeNull()
     expect(parseWebPairingInput(`orca://pair-extra?code=${encodeOffer()}`)).toBeNull()
+    expect(parseWebPairingInput(`artoria://pairing?code=${encodeOffer()}`)).toBeNull()
+    expect(parseWebPairingInput(`artoria://pair-extra?code=${encodeOffer()}`)).toBeNull()
+    expect(parseWebPairingInput(`artoria://pair/extra?code=${encodeOffer()}`)).toBeNull()
+  })
+
+  it('parses artoria://pair?code=... and orca://pair?code=... deep links seamlessly', () => {
+    const code = encodeOffer({
+      endpoint: 'https://starlight-crown.trycloudflare.com',
+      scope: 'runtime'
+    })
+    const expected: WebPairingOffer = {
+      ...offer,
+      endpoint: 'wss://starlight-crown.trycloudflare.com',
+      scope: 'runtime'
+    }
+
+    expect(parseWebPairingInput(`artoria://pair?code=${code}`)).toEqual(expected)
+    expect(parseWebPairingInput(`ARTORIA://pair?code=${code}`)).toEqual(expected)
+    expect(parseWebPairingInput(`artoria://pair#${code}`)).toEqual(expected)
+    expect(parseWebPairingInput(`orca://pair?code=${code}`)).toEqual(expected)
+  })
+
+  it('reads #artoria://pair... and #pairing=... fragments from window location', () => {
+    const code = encodeOffer({
+      endpoint: 'https://celestial-link.trycloudflare.com',
+      scope: 'runtime'
+    })
+    const artoriaUrl = `artoria://pair?code=${code}`
+
+    const fromRawHash = readPairingInputFromLocation({
+      search: '',
+      hash: `#${artoriaUrl}`
+    })
+    expect(fromRawHash).toBe(artoriaUrl)
+    expect(parseWebPairingInput(fromRawHash!)).toMatchObject({
+      endpoint: 'wss://celestial-link.trycloudflare.com',
+      scope: 'runtime'
+    })
+
+    const fromPairingHash = readPairingInputFromLocation({
+      search: '',
+      hash: `#pairing=${encodeURIComponent(artoriaUrl)}`
+    })
+    expect(fromPairingHash).toBe(artoriaUrl)
+    expect(parseWebPairingInput(fromPairingHash!)).toMatchObject({
+      endpoint: 'wss://celestial-link.trycloudflare.com',
+      scope: 'runtime'
+    })
+  })
+
+  it('parses full pasted https://*.trycloudflare.com/web-index.html#pairing=... URLs', () => {
+    const tunnelOrigin = 'https://astral-bridge-77.trycloudflare.com'
+    const code = encodeOffer({
+      endpoint: tunnelOrigin,
+      scope: 'runtime',
+      deviceToken: 'tunnel-token'
+    })
+
+    const pastedWithArtoriaScheme = `${tunnelOrigin}/web-index.html#pairing=${encodeURIComponent(`artoria://pair?code=${code}`)}`
+    const pastedWithOrcaScheme = `${tunnelOrigin}/web-index.html#pairing=${encodeURIComponent(`orca://pair?code=${code}`)}`
+    const pastedWithRawCode = `${tunnelOrigin}/web-index.html#pairing=${code}`
+
+    for (const candidate of [pastedWithArtoriaScheme, pastedWithOrcaScheme, pastedWithRawCode]) {
+      expect(parseWebPairingInput(candidate)).toEqual({
+        v: 2,
+        endpoint: 'wss://astral-bridge-77.trycloudflare.com',
+        deviceToken: 'tunnel-token',
+        publicKeyB64: 'public-key',
+        scope: 'runtime'
+      })
+    }
+
+    expect(parseWebPairingInput(`${tunnelOrigin}/web-index.html`)).toBeNull()
   })
 
   it('auto-saves a runtime link only when it targets the saved server', () => {

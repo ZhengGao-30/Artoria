@@ -1,8 +1,10 @@
 import { claudeBotSessionOptions } from './claude-bot-session-options'
 import { withSessionMcpToolsEnv } from '../../../mcp-servers/session-mcp-tools'
 import {
+  claudeLaunchKeepsRecordAccount,
   followsDesktopClaudeSelection,
   prepareClaudeLaunchAccount,
+  refuseRemovedClaudeWorkerAccount,
   withClaudeLaunchAccountPin
 } from './claude-launch-account'
 import { assertStructuredAgentResolutionCurrent } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
@@ -148,6 +150,19 @@ export function claudeStructuredLaunchPart(
     const sources = await resolveClaudeChildEnvSources(envDeps)
     const followDesktopSelection =
       !keptAccountHome && (await followsDesktopClaudeSelection(sources.overlay))
+    const keepRecordAccount = claudeLaunchKeepsRecordAccount({
+      router,
+      record,
+      keptHome: keptAccountHome?.path ?? null,
+      overlay: sources.overlay
+    })
+    const refuseRemovedAccount = (): void => {
+      // An agent still running from before keeps the login it started with.
+      if (keepRecordAccount && !keptAccountHome) {
+        refuseRemovedClaudeWorkerAccount(router, record, accountHome.path)
+      }
+    }
+    refuseRemovedAccount()
     // Overlap the version probe with remaining launch preparation.
     const probeEnv = await claudeProbeEnvAsync(sources)
     const probeLaunch = {
@@ -158,7 +173,8 @@ export function claudeStructuredLaunchPart(
         router,
         probeEnv,
         accountHome.path,
-        followDesktopSelection
+        followDesktopSelection,
+        keepRecordAccount
       )
     }
     const launchFlags = resolveClaudeLaunchFlags(
@@ -226,11 +242,14 @@ export function claudeStructuredLaunchPart(
       sources,
       { runtimeOnPath: false }
     )
+    // The account may have been removed while the launch was prepared.
+    refuseRemovedAccount()
     const accountRecipe = await prepareClaudeLaunchAccount(
       router,
       baseEnv,
       accountHome.path,
-      followDesktopSelection
+      followDesktopSelection,
+      keepRecordAccount
     )
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.

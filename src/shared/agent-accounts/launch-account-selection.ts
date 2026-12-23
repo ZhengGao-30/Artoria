@@ -27,6 +27,8 @@ export type LaunchAccountCandidate = {
   unusable?: LaunchAccountUnusableReason
   usage: LaunchAccountUsage | null
   inFlight: number
+  /** How many of those launches are workers; absent means none. */
+  workers?: number
 }
 
 export type LaunchAccountSelectionInput = {
@@ -35,6 +37,8 @@ export type LaunchAccountSelectionInput = {
   /** `auto`, an account id or an email. Absent follows `autoDispatch`. */
   requested?: string
   autoDispatch: boolean
+  /** A worker goes where the fewest workers are, however busy the person's own agents keep it. */
+  forWorker?: boolean
   preferredAccountId?: string | null
   now: number
   staleAfterMs?: number
@@ -56,9 +60,7 @@ export type LaunchAccountSelection =
   | { kind: 'refused'; message: string }
 
 export const LAUNCH_ACCOUNT_STALE_AFTER_MS = 15 * 60 * 1000
-/** Headroom points one running launch costs, so concurrent launches spread across accounts. */
-export const IN_FLIGHT_HEADROOM_COST = 20
-/** A preferred account keeps winning until it is this close to a limit. */
+/** An account this close to a limit loses its preference and ranks behind every other one. */
 export const PREFERRED_MIN_HEADROOM = 10
 const UNKNOWN_HEADROOM = 50
 
@@ -107,21 +109,19 @@ function pickRequested(
       message: `Several saved accounts use ${requested}; pass one of their ids instead: ${matches.map((entry) => entry.id).join(', ')}.`
     }
   }
+  // Named as the caller named it, so a pick by id never puts the account's email in a reply.
   if (match.unusable === 'needs-sign-in' || match.unusable === 'signed-out') {
-    return {
-      kind: 'refused',
-      message: `Account ${match.email ?? match.id} needs to sign in again.`
-    }
+    return { kind: 'refused', message: `Account ${requested} needs to sign in again.` }
   }
   if (match.unusable === 'unknown-credentials') {
-    return { kind: 'refused', message: `Account ${match.email ?? match.id} has no usable login.` }
+    return { kind: 'refused', message: `Account ${requested} has no usable login.` }
   }
   return {
     kind: 'account',
     accountId: match.id,
     reason: 'requested',
     ...(match.unusable === 'limited' || match.unusable === 'paused'
-      ? { warning: `Account ${match.email ?? match.id} is ${match.unusable}; launching anyway.` }
+      ? { warning: `Account ${requested} is ${match.unusable}; launching anyway.` }
       : {})
   }
 }
@@ -152,9 +152,12 @@ export function selectAccountForLaunch(input: LaunchAccountSelectionInput): Laun
       candidate,
       order,
       ...headroom,
-      score: headroom.primary - candidate.inFlight * IN_FLIGHT_HEADROOM_COST
+      workers: input.forWorker ? (candidate.workers ?? 0) : 0,
+      healthy: !headroom.fresh || headroom.primary > PREFERRED_MIN_HEADROOM
     }
   })
+  const byLoad = (a: (typeof ranked)[number], b: (typeof ranked)[number]): number =>
+    a.workers - b.workers || a.candidate.inFlight - b.candidate.inFlight
   const preferred = ranked.find((entry) => entry.candidate.id === input.preferredAccountId)
   if (
     preferred &&
@@ -167,16 +170,16 @@ export function selectAccountForLaunch(input: LaunchAccountSelectionInput): Laun
     // No usage to go on: least-loaded first, rotating ties so repeated launches take turns.
     const start = Math.abs(input.roundRobinCursor ?? 0) % ranked.length
     const rotated = [...ranked.slice(start), ...ranked.slice(0, start)]
-    const least = rotated.reduce((best, entry) =>
-      entry.candidate.inFlight < best.candidate.inFlight ? entry : best
-    )
+    const least = rotated.reduce((best, entry) => (byLoad(entry, best) < 0 ? entry : best))
     return { kind: 'account', accountId: least.candidate.id, reason: 'least-loaded' }
   }
+  // Load outranks headroom, so concurrent launches each take their own account before any repeats.
   const best = [...ranked].sort(
     (a, b) =>
-      b.score - a.score ||
+      Number(b.healthy) - Number(a.healthy) ||
+      byLoad(a, b) ||
+      b.primary - a.primary ||
       b.weekly - a.weekly ||
-      a.candidate.inFlight - b.candidate.inFlight ||
       a.order - b.order
   )[0]
   return { kind: 'account', accountId: best.candidate.id, reason: 'headroom' }

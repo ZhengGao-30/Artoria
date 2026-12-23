@@ -1,5 +1,6 @@
 /** Chained mobile pairing offers minted on behalf of an already-paired caller (a relayed phone or
  *  a paired desktop). Never widens the listener (STA-2370); revoking the caller revokes the offer. */
+import { brandAppName } from '../../../../../shared/brand/brand-config'
 import type {
   DelegatedPhoneServerOfferParams,
   DelegatedPhoneServerOfferResult
@@ -22,14 +23,11 @@ import type { RuntimeRpcMobilePairing } from '../runtime-rpc-mobile-pairing'
 // Unscanned chained offers expire quickly so a leaked QR stops working on its own.
 const DELEGATED_OFFER_TTL_MS = 10 * 60 * 1000
 
-const NO_LAN_ROUTE_GUIDANCE =
-  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with Orca Relay on your computer, or open this server to your network.'
+const NO_LAN_ROUTE_GUIDANCE = `This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with ${brandAppName()} Relay on your computer, or open this server to your network.`
 
-const DESKTOP_NO_LAN_ROUTE_GUIDANCE =
-  'This host only listens on itself, so your phone can’t reach it on your local network. Use Orca Relay instead.'
+const DESKTOP_NO_LAN_ROUTE_GUIDANCE = `This host only listens on itself, so your phone can’t reach it on your local network. Use ${brandAppName()} Relay instead.`
 
-const NO_ROUTE_GUIDANCE =
-  'Sign this server in to Orca so your phone can reach it through Orca Relay while your computer sleeps.'
+const NO_ROUTE_GUIDANCE = `Sign this server in to ${brandAppName()} so your phone can reach it through ${brandAppName()} Relay while your computer sleeps.`
 
 type ChainedOfferServer = Pick<
   RuntimeRpcMobilePairing,
@@ -199,9 +197,9 @@ function phoneGuidance(offer: PairingOfferUnavailable): string {
     case 'relay_signed_out':
       return NO_ROUTE_GUIDANCE
     case 'relay_not_entitled':
-      return 'Orca Relay isn’t included with the Orca account this server is signed in to.'
+      return `${brandAppName()} Relay isn’t included with the ${brandAppName()} account this server is signed in to.`
     default:
-      return 'Orca Relay could not create a pairing invite for this server. Try again.'
+      return `${brandAppName()} Relay could not create a pairing invite for this server. Try again.`
   }
 }
 

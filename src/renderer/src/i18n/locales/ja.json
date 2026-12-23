@@ -27841,7 +27841,14 @@
       "signInHold": "使用量を読み取るには、このアカウントに再度サインインしてください",
       "unsupportedSignIn": "使用量は Google サインインの場合のみ表示されます",
       "oldAgy": "このアカウントの使用量を読み取るには agy を更新してください",
-      "notReadInactive": "このアカウントがアクティブなときに更新されます"
+      "notReadInactive": "このアカウントがアクティブなときに更新されます",
+      "waitingRun": "次回実行時に更新",
+      "waitingRunDetail": "このアカウントは待機中です。次にこのアカウントで Claude を実行すると使用量が更新されます。"
+    },
+    "usageSlot": {
+      "reading": "読み取り中…",
+      "waitingRun": "更新待ち",
+      "signIn": "サインイン"
     }
   },
   "osDocumentOpen": {
@@ -34399,6 +34406,7 @@
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
     "dshProduct": "DeepSeek Harness",
+    "geminiProduct": "Gemini CLI",
     "commandCopied": "コマンドをコピーしました",
     "commandNotCopied": "コマンドをコピーできませんでした",
     "copyCommand": "コピー",

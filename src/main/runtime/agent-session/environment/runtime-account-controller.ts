@@ -1,6 +1,5 @@
 import type { ClaudeAccountSwitchRunningSessions } from '../../../../shared/agent-accounts/claude/claude-account-switch-settings'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
 import { signInNewGeminiAccount } from '../../../gemini/gemini-account-oauth-login'
 import {
@@ -17,7 +16,6 @@ import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
 } from '../../../../shared/agent-accounts/managed-account-types'
-import type { CodexResetCreditRejectedBeforeProviderReason } from '../../../codex-accounts/account-management/codex-account-service-types'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import type {
@@ -25,10 +23,7 @@ import type {
   HostAccountSignInProvider,
   HostAccountSignInStatus
 } from '../../../../shared/agent-accounts/host-account-sign-in-types'
-import type {
-  CodexRateLimitResetOutcome,
-  RuntimeTargetUsageProvider
-} from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { RuntimeTargetUsageProvider } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { CodexResetCreditExpectedScope } from '../../../../shared/agent-accounts/codex/codex-reset-credit-scope'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../../text-generation/execution/commit-message-agent-environment'
 import {
@@ -51,20 +46,17 @@ import {
   type RuntimeAccountsStreamSnapshot
 } from './runtime-account-snapshot'
 import type { ManagedAccountNameProvider } from '../../../../shared/agent-accounts/managed-account-display-names'
-import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-services'
-import { withCodexUsageRetry } from '../../../rate-limits/providers/codex/codex-usage-refresh-retry'
+import type {
+  AccountsSnapshot,
+  CodexRateLimitResetRpcResult,
+  RuntimeAccountServices
+} from './runtime-account-services'
+import {
+  refreshAccountsForMobile,
+  refreshAccountsForMobileSubscriber
+} from './runtime-account-mobile-refresh'
 
-export type CodexRateLimitResetRpcResult = {
-  scope: CodexResetCreditExpectedScope
-  snapshot: AccountsSnapshot
-} & (
-  | { outcome: CodexRateLimitResetOutcome }
-  | {
-      status: 'rejectedBeforeProvider'
-      retryDisposition: 'discardAttempt'
-      reason: CodexResetCreditRejectedBeforeProviderReason
-    }
-)
+export type { CodexRateLimitResetRpcResult }
 
 export class RuntimeAccountController {
   private services: RuntimeAccountServices | null = null
@@ -198,27 +190,12 @@ export class RuntimeAccountController {
     return getManagedDataAccountService().remove(provider, accountId)
   }
 
-  async refreshForMobile(displayedAccounts?: readonly RuntimeTargetUsageProvider[]): Promise<void> {
-    const { rateLimits } = this.requireServices()
-    const refresh = () =>
-      Promise.allSettled([
-        rateLimits.refresh(displayedAccounts),
-        // Keep the RPC within the mobile 30s timeout while the forced pass finishes and streams results.
-        withTimeout(rateLimits.fetchInactiveClaudeAccountsOnOpen(false, true), 10_000, undefined),
-        rateLimits.fetchInactiveCodexAccountsOnOpen()
-      ])
-    // Only the phone's Refresh names its displayed accounts; the stream's fallback refresh does not.
-    await (displayedAccounts ? withCodexUsageRetry(refresh) : refresh())
-    void rateLimits.fetchInactiveAntigravityAccountsOnOpen().catch(() => {})
+  refreshForMobile(displayedAccounts?: readonly RuntimeTargetUsageProvider[]): Promise<void> {
+    return refreshAccountsForMobile(this.requireServices().rateLimits, displayedAccounts)
   }
 
-  async refreshForMobileSubscriber(): Promise<void> {
-    const { rateLimits } = this.requireServices()
-    await Promise.allSettled([
-      rateLimits.refreshIfStale(),
-      rateLimits.fetchInactiveClaudeAccountsOnOpen(),
-      rateLimits.fetchInactiveCodexAccountsOnOpen()
-    ])
+  refreshForMobileSubscriber(): Promise<void> {
+    return refreshAccountsForMobileSubscriber(this.requireServices().rateLimits)
   }
 
   /** Desktop switches go through IPC and handle their own sessions; this path moves the others. */

@@ -46,41 +46,42 @@ export type InactiveClaudeFetchHost = {
       isAborted: () => boolean
     } | null
   ) => void
-  takeQueuedForce: () => {
-    nativeChatPreview: boolean
-    deferred: PromiseWithResolvers<void>
-  } | null
-  setQueuedForce: (
-    queued: {
-      nativeChatPreview: boolean
-      deferred: PromiseWithResolvers<void>
-    } | null
-  ) => void
+  takeQueuedPass: () => QueuedInactiveClaudePass | null
+  setQueuedPass: (queued: QueuedInactiveClaudePass | null) => void
+}
+
+export type QueuedInactiveClaudePass = {
+  nativeChatPreview: boolean
+  /** Reads past Retry-After and the rejected-token hold. */
+  forced: boolean
+  deferred: PromiseWithResolvers<void>
 }
 
 export async function runInactiveClaudeAccountsCoordinator(
   host: InactiveClaudeFetchHost,
   nativeChatPreview: boolean,
-  force: boolean
+  force: boolean,
+  skipDebounce = force
 ): Promise<void> {
   if (!host.isEnabled(nativeChatPreview) || host.isStopped()) {
     return
   }
   const active = host.getActivePass()
   if (active) {
-    if (!force) {
+    if (!skipDebounce) {
       return
     }
-    const existingQueued = host.takeQueuedForce()
+    const existingQueued = host.takeQueuedPass()
     if (existingQueued) {
       existingQueued.nativeChatPreview = existingQueued.nativeChatPreview && nativeChatPreview
-      host.setQueuedForce(existingQueued)
+      existingQueued.forced ||= force
+      host.setQueuedPass(existingQueued)
       await existingQueued.deferred.promise
       return
     }
-    // Coalesce onto an already-forced pass only if its generation, preview scope, and signal are still live.
+    // Coalesce onto a pass that reads as much only if its generation, preview scope, and signal are still live.
     if (
-      active.forced &&
+      (active.forced || !force) &&
       !active.isAborted() &&
       active.generation === host.getGeneration() &&
       (!active.nativeChatPreview || nativeChatPreview)
@@ -88,9 +89,12 @@ export async function runInactiveClaudeAccountsCoordinator(
       await active.promise
       return
     }
-    const next = { nativeChatPreview, deferred: Promise.withResolvers<void>() }
-    host.setQueuedForce(next)
+    const next = { nativeChatPreview, forced: force, deferred: Promise.withResolvers<void>() }
+    host.setQueuedPass(next)
     await next.deferred.promise
+    return
+  }
+  if (!skipDebounce && Date.now() - host.getLastFetchAt() < INACTIVE_FETCH_DEBOUNCE_MS) {
     return
   }
   const initialDeferred = Promise.withResolvers<void>()
@@ -127,18 +131,18 @@ async function runInactiveClaudeFetchLoop(
       } finally {
         currentDeferred.resolve()
       }
-      const queued = host.takeQueuedForce()
+      const queued = host.takeQueuedPass()
       if (!queued || host.isStopped()) {
         queued?.deferred.resolve()
         host.setActivePass(null)
         return
       }
       nextPreview = queued.nativeChatPreview
-      nextForce = true
+      nextForce = queued.forced
       currentDeferred = queued.deferred
       host.setActivePass({
         promise: currentDeferred.promise,
-        forced: true,
+        forced: nextForce,
         generation: host.getGeneration(),
         nativeChatPreview: nextPreview,
         isAborted: () => activeSignalRef.signal?.aborted === true
@@ -148,20 +152,17 @@ async function runInactiveClaudeFetchLoop(
     console.warn('[rate-limits] Inactive Claude accounts coordinator failed:', error)
     currentDeferred.resolve()
     host.setActivePass(null)
-    host.takeQueuedForce()?.deferred.resolve()
+    host.takeQueuedPass()?.deferred.resolve()
   }
 }
 
-export async function runInactiveClaudeAccountsPass(
+async function runInactiveClaudeAccountsPass(
   host: InactiveClaudeFetchHost,
   nativeChatPreview: boolean,
   force: boolean,
   activeSignalRef?: { signal: AbortSignal | null }
 ): Promise<void> {
   if (!host.isEnabled(nativeChatPreview) || host.isStopped()) {
-    return
-  }
-  if (!force && Date.now() - host.getLastFetchAt() < INACTIVE_FETCH_DEBOUNCE_MS) {
     return
   }
   host.pruneState()

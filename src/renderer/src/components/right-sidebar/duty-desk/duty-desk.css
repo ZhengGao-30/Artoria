@@ -681,6 +681,46 @@
   color: var(--astral-tx-1);
 }
 
+.duty-desk-live-model-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--astral-accent) 48%, transparent);
+  background: color-mix(in srgb, var(--astral-accent) 14%, transparent);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--astral-tx-1);
+  white-space: nowrap;
+}
+
+/* Starlight Gold keeps "which account" apart from the accent-tinted "which model". */
+.duty-desk-live-account-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--astral-champagne, #f2d29b) 48%, transparent);
+  background: color-mix(in srgb, var(--astral-champagne, #f2d29b) 16%, transparent);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  color: var(--astral-tx-1);
+  white-space: nowrap;
+}
+
+.duty-desk-live-row-top .duty-desk-mode-badge {
+  flex: 0 1 auto;
+  max-width: 108px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .duty-desk-live-state {
   margin-left: auto;
   display: inline-flex;

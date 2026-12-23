@@ -11,6 +11,7 @@ import {
 } from '../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { isAgentSessionCreateAdmissionRefusal } from '../../../../../../shared/agent-session/failures/agent-session-definitive-refusal'
 import { AgentConversationCopyError } from '../../../../../native-chat/conversation-adoption/agent-conversation-copy-error'
+import { LaunchAccountRefusedError } from '../../../../../providers/accounts/launch-account-dispatch'
 import { tuiAgentDisplayName } from '../../../../../../shared/agent-launch/catalog/tui-agent-display-names'
 
 export type StructuredCreateRefused = { refusal: AgentSessionWireRefusal }
@@ -54,6 +55,10 @@ function precommitRefusal(error: unknown, agent?: string): AgentSessionWireRefus
   const code = wireRefusalCode(error)
   if (code) {
     return refuseUnclassified(code, PRECOMMIT_REFUSAL_MESSAGE)
+  }
+  // A named account that cannot run says why, so the caller can pick another.
+  if (error instanceof LaunchAccountRefusedError) {
+    return refuseUnclassified(UNCODED_PRECOMMIT_REFUSAL_CODE, error.message)
   }
   // Log code-less faults while returning compatibility refusal; no structured situation means no reason field.
   console.warn('[agent-session] create refused before it committed anything', error)

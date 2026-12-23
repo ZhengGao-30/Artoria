@@ -411,7 +411,7 @@
     "recoverableError": {
       "rootTitle": "Orca hit a renderer error.",
       "rootDescription": "The app shell could not finish rendering. Retry to remount it, or relaunch Orca if the error persists.",
-      "webTitle": "Orca web hit a renderer error.",
+      "webTitle": "Artoria Web hit a renderer error.",
       "webDescription": "Retry the web client or reconnect to the paired runtime."
     }
   },
@@ -2589,7 +2589,7 @@
       "signInFailedDetail": "Your browser opened it anyway. Sign in there to continue."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay is turned off by your team. Use LAN."
+      "teamDisabledRelay": "Cloud Relay is turned off by your team. Use LAN."
     },
     "computerUse": {
       "teamDisabled": "Computer Use is turned off by your team."
@@ -3327,7 +3327,7 @@
         "newLabel": "Custom Specialist Route",
         "toggleAria": "Toggle {{label}}",
         "labelPlaceholder": "Route label",
-        "modelPlaceholder": "default / neon / opus / deepseek...",
+        "modelPlaceholder": "e.g. gemini-4-neon / claude-opus-5-6 / gpt-6.3-astra",
         "whenPlaceholder": "Describe the scenario or condition...",
         "instructionsPlaceholder": "Specify output artifacts, checks, or restrictions...",
         "noFallback": "No fallback",
@@ -3351,7 +3351,7 @@
       "frontDesk": {
         "model": "Model ID (optional)",
         "effort": "Thinking effort",
-        "modelPlaceholder": "e.g. gemini-2.5-pro / neon / carbon"
+        "modelPlaceholder": "e.g. gemini-4-neon / claude-opus-5-6 / gpt-6.3-astra"
       },
       "motionPreview": {
         "title": "Frontend motion & interaction sampler",
@@ -3418,7 +3418,7 @@
     "showStatusBar": "Show Status Bar",
     "showTasksButton": "Show Tasks Button",
     "showAutomationsButton": "Show Automations Button",
-    "showMobileButton": "Show Orca Mobile Button",
+    "showMobileButton": "Show Artoria Remote Button",
     "showTitlebarAppName": "Show Titlebar App Name",
     "view": "View",
     "reload": "Reload",
@@ -3562,27 +3562,27 @@
     },
     "web": {
       "WebConnect": {
-        "b411ec0069": "Connect",
-        "2cf9e5a294": "Clear saved server",
+        "b411ec0069": "Connect to Artoria",
+        "2cf9e5a294": "Clear saved workbench",
         "4a4c017be1": "Endpoint:",
-        "27393856e4": "orca://pair?code=...",
+        "27393856e4": "artoria://pair?code=...",
         "7a566540de": "Pairing URL or code",
-        "cb4d287238": "Server name",
-        "3affe7de3a": "Paste a pairing URL from an Orca server that this browser can reach.",
-        "e3bcd082ac": "Connect to Orca",
-        "mobileScopeRejected": "This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.",
-        "replaceSavedServer": "This link connects to a different server than \"{{name}}\" ({{endpoint}}). Connect only if you trust the endpoint below.",
-        "keepSavedServer": "Keep saved server",
-        "invalidPairingInput": "Enter a valid Orca pairing URL or pairing code.",
-        "mixedContentWebSocket": "This HTTPS page cannot connect to a plain ws:// Orca server. Open the web client over HTTP or pair with a wss:// endpoint."
+        "cb4d287238": "Workbench name",
+        "3affe7de3a": "Paste a pairing URL or code from an Artoria desktop that this browser can reach.",
+        "e3bcd082ac": "Connect to Artoria",
+        "mobileScopeRejected": "Open the direct browser link from Artoria Remote Hub to connect.",
+        "replaceSavedServer": "This link connects to a different workbench than \"{{name}}\" ({{endpoint}}). Connect only if you trust the endpoint below.",
+        "keepSavedServer": "Keep saved workbench",
+        "invalidPairingInput": "Enter a valid Artoria pairing URL or pairing code.",
+        "mixedContentWebSocket": "This HTTPS page cannot connect to a plain ws:// Artoria workbench. Open the web client over HTTP or pair with a wss:// endpoint."
       },
       "webPreloadApi": {
         "aiVaultUnavailableForHost": "Agent Session History is not available for this execution host.",
         "runtimeEnvironmentManuallyDisconnected": "Runtime environment is manually disconnected.",
         "loopbackPairingBlocked": "This access link points back to this device.",
-        "remotePairingUnreachable": "Cannot reach Orca at {{endpoint}}.",
+        "remotePairingUnreachable": "Cannot reach Artoria at {{endpoint}}.",
         "remotePairingInvalidDetails": "This access link contains invalid connection details.",
-        "remotePairingSaveFailed": "Orca verified the host but could not save it. Check browser storage and try again.",
+        "remotePairingSaveFailed": "Artoria verified the host but could not save it. Check browser storage and try again.",
         "remotePairingRepairUnavailable": "Re-pairing is not available in the browser. Pair this browser with the server again."
       },
       "web": {
@@ -9186,7 +9186,7 @@
         },
         "SidebarNav": {
           "c86d83b5c3": "New",
-          "1b5c41caee": "Orca Mobile",
+          "1b5c41caee": "Artoria Remote",
           "f323383e9a": "Automations",
           "e7ad3c540d": "Open Jira tasks",
           "c39ab10000": "Open Linear tasks",
@@ -11336,15 +11336,15 @@
           "5f539ff331": "Paired devices"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "Install Orca Mobile from the",
-          "installOutro": ", then pair below.",
-          "androidApkLabel": "Android APK",
-          "e7a3ae8c4e": "Mobile",
-          "174f4a3c6d": "Control terminals and agents from your phone.",
-          "682293cadf": "Show the Orca Mobile button at the top of the left sidebar.",
-          "d4f2b65f30": "Show the Orca Mobile shortcut in the sidebar.",
-          "49089c92b3": "Show Orca Mobile button"
+          "b5a2ed83ff": "Browser Direct",
+          "installIntro": "Scan from",
+          "installOutro": " to pair below.",
+          "androidApkLabel": "Mobile Browser",
+          "e7a3ae8c4e": "Artoria Remote",
+          "174f4a3c6d": "Connect your phone or remote browser directly via QR scan with X25519 end-to-end encryption.",
+          "682293cadf": "Show the Artoria Remote button at the top of the left sidebar.",
+          "d4f2b65f30": "Show the Artoria Remote shortcut in the sidebar.",
+          "49089c92b3": "Show Artoria Remote Button"
         },
         "NotificationsPane": {
           "2772d2f257": "Skip notifications when the triggering worktree is already visible.",
@@ -13628,7 +13628,7 @@
               "6cf5f54ce1": "button",
               "648eeada79": "hide",
               "ac79fe4a04": "show",
-              "b305668a18": "Show Orca Mobile button"
+              "b305668a18": "Show Artoria Remote Button"
             }
           }
         },
@@ -18911,7 +18911,11 @@
           "defaultDeviceName": "A device",
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} connected over Tailnet.",
-          "okay": "Okay"
+          "okay": "Okay",
+          "tunnelBadge": "Public tunnel",
+          "unknownOriginBadge": "Origin unclear",
+          "pairedTunnelBody": "{{deviceName}} connected through the public tunnel. Revoke access if you did not expect this.",
+          "pairedUnknownOriginBody": "{{deviceName}} connected while the public tunnel was running. Artoria cannot tell whether it came through the tunnel or from this computer. Revoke access if you did not expect this."
         }
       },
       "gitlab": {
@@ -28224,15 +28228,22 @@
     },
     "usageRead": {
       "reading": "Reading usage…",
-      "failed": "Orca couldn't read this account's usage",
+      "failed": "Artoria couldn't read this account's usage",
       "signInHold": "Sign in to this account again to read its usage",
       "unsupportedSignIn": "Usage shows only for Google sign-ins",
       "oldAgy": "Update agy to read this account's usage",
-      "notReadInactive": "Updates when this account is active"
+      "notReadInactive": "Updates when this account is active",
+      "waitingRun": "Updates on next run",
+      "waitingRunDetail": "This account is idle. Its usage updates the next time Claude runs with it."
+    },
+    "usageSlot": {
+      "reading": "Reading…",
+      "waitingRun": "Pending",
+      "signIn": "Sign in"
     },
     "dispatch": {
       "title": "Dispatch launches by quota",
-      "description": "New parallel chats, terminals, orchestration workers and automations run on each provider's saved account with the most quota left. Limited, paused and signed-out accounts are skipped, and concurrent launches spread across accounts automatically.",
+      "description": "New orchestration workers, agent terminals and automations that run in a terminal use each provider's saved account with the most quota left, and workers running at the same time spread across accounts. Limited, paused and signed-out accounts are skipped. Chats use the account you selected.",
       "providerDescription": "Quota left per account. Star an account to keep using it while it has quota.",
       "prefer": "Prefer this account",
       "unprefer": "Stop preferring this account",
@@ -34643,6 +34654,7 @@
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
     "dshProduct": "DeepSeek Harness",
+    "geminiProduct": "Gemini CLI",
     "commandCopied": "Command copied",
     "commandNotCopied": "Could not copy the command",
     "copyCommand": "Copy",
@@ -35016,7 +35028,7 @@
   },
   "web": {
     "runtime": {
-      "pairServerFirst": "Pair this web client with an Orca server first."
+      "pairServerFirst": "Pair this web client with an Artoria workbench first."
     }
   },
   "agShell": {
@@ -35084,6 +35096,164 @@
     }
   },
   "artoria": {
+    "brand": {
+      "name": "Artoria"
+    },
+    "remote": {
+      "skyButton": "Artoria Remote · 星穹远程",
+      "hubTitle": "Artoria Remote Hub",
+      "hubSubtitle": "Carry your command deck anywhere with one scan",
+      "openHubFromSettings": "Open Artoria Remote Hub",
+      "settingsOverviewBody": "No App Store or APK installation required. Scan a pairing QR from Safari or Chrome over Public HTTPS Tunnel, LAN, or Tailscale.",
+      "tunnelError": {
+        "localPort": "Artoria is not listening on a local port, so there is nothing to share. Restart Artoria, then try again.",
+        "unsupportedPlatform": "Artoria can’t download cloudflared for this system. Install cloudflared yourself, then try again.",
+        "downloadFailed": "cloudflared could not be downloaded. Check your network or proxy, then try again.",
+        "downloadMismatch": "The downloaded cloudflared did not match the expected file, so Artoria did not install or run it.",
+        "installFailed": "cloudflared could not be saved on this computer. Check the free disk space, then try again.",
+        "extractFailed": "The cloudflared archive could not be unpacked. Run “brew install cloudflared”, then try again.",
+        "launchFailed": "cloudflared could not be started.",
+        "startupTimeout": "Cloudflare did not give the tunnel an address in time. Try again.",
+        "rateLimited": "Cloudflare is limiting new tunnels right now. Wait a few minutes, then try again.",
+        "edgeUnreachable": "cloudflared could not reach Cloudflare. Check your network or proxy, then try again.",
+        "exited": "cloudflared closed unexpectedly, so the tunnel is no longer running.",
+        "stopFailed": "The tunnel could not be stopped. It may still be running, and links already handed out may still work. Try again, or end cloudflared in your system’s process manager."
+      },
+      "linkError": {
+        "noWebClient": "This copy of Artoria has no web client, so no link was created.",
+        "tunnelNotRunning": "The public tunnel is not running, so no link was created.",
+        "portNotOpened": "Artoria could not open the port to your network, so no link was created.",
+        "invalidAddress": "This address can’t be used for a link. Check it, then try again.",
+        "notSaved": "Artoria could not save the link on this computer. Check that its data folder is writable.",
+        "failed": "The link could not be created. Check the address or the tunnel, then try again.",
+        "refreshFailed": "{{reason}} The link was not refreshed, and the earlier one may still work."
+      },
+      "linkReplaced": "New link created. Links made here earlier that no device used stopped working. A device that already connected keeps its access until you revoke it below.",
+      "tunnelStartFailed": "The public tunnel could not be started.",
+      "tunnelStopFailed": "Artoria could not confirm that the tunnel stopped. It may still be running.",
+      "devicesOutdated": "The device list could not be updated. This is the last list Artoria could read, so a device may be missing.",
+      "devicesUnreadable": "The device list could not be read. Devices may still have access.",
+      "devicesPartlyUnread": "Part of the device list could not be read, so it could not be updated. Devices missing here may still have access.",
+      "retryDevicesBtn": "Try again",
+      "devicesLoading": "Reading the device list…",
+      "networkConsent": {
+        "port": "This opens Artoria’s port on all network interfaces of this computer, not only the address you chose, until you quit Artoria. If a device pairs this way, the port also opens each time Artoria starts, until you have revoked every device in the list below that paired this way.",
+        "control": "Anyone who has the link gets full control of this computer.",
+        "button": "Open the port and create a link"
+      },
+      "useAddressBtn": "Use this address",
+      "linkAddress": "The link will use {{address}}",
+      "noLinkShown": "No link shown",
+      "statusTunnelMayRun": "Tunnel may still be running",
+      "statusTunnelStopping": "Closing the tunnel",
+      "tunnelStopFailedPrompt": "The tunnel could not be closed. Try closing it again first.",
+      "tunnelStoppingHeading": "Closing the public tunnel…",
+      "refreshLinkPrompt": "Refresh to get a new link.",
+      "createLinkPrompt": "Choose an address, then create a link above.",
+      "linkInUse": "In use, revoke to disable",
+      "linkUnused": "Not used yet",
+      "linkExpired": "Expired. A device that already connected keeps its access until you revoke it below.",
+      "linkEnded": "This link no longer works",
+      "tunnelMayRunHeading": "The public tunnel may still be running",
+      "retryStopTunnelBtn": "Try closing again",
+      "authorizedCount": "{{count}} authorized",
+      "authorizedDevicesTitle": "Authorized devices and active sessions",
+      "awaitingFirstConnect": "Not connected yet",
+      "awaitingTunnelUrl": "Waiting for the public HTTPS tunnel to start…",
+      "closeHub": "Close Artoria Remote Hub",
+      "configureInSettingsToast": "You can show the sidebar button again at any time in Settings › Artoria Remote.",
+      "connectionModesLabel": "Remote connection methods",
+      "copyArtoriaCode": "Copy pairing code (artoria://)",
+      "copyFailed": "Could not copy. Copy the link by hand.",
+      "copyWebLink": "Copy web link",
+      "customDomainLabel": "Custom domain or private network IP",
+      "customDomainPlaceholder": "Enter https://artoria.example.com or 100.x.y.z…",
+      "desktopCap": "Desktop connection hub",
+      "desktopSubcap": "No app to install · Scan with a phone browser to open your Artoria workspace",
+      "deviceRevokeFailed": "Could not revoke the device. Try again.",
+      "deviceRevoked": "Disconnected {{name}} and revoked its access",
+      "directPortalTitle": "Direct web link · No app needed",
+      "downloadingPctBtn": "Downloading {{pct}}%",
+      "downloadingTunnel": "Downloading the tunnel component {{pct}}%…",
+      "firstDownloadNote": "First use: downloading the official cloudflared tunnel client ({{pct}}%)…",
+      "generatingQr": "Creating the link…",
+      "hideSidebarBtn": "Hide from sidebar",
+      "keyTtl": "Valid for",
+      "lanDesc": "Fastest when the phone and this computer are on the same local network (about 2–5 ms). Nothing passes through an outside server.",
+      "lanHeading": "Choose a local network adapter (Wi‑Fi / Ethernet)",
+      "lastSeenLabel": "Last active",
+      "legacyE2ee": "Older encryption",
+      "noAuthorizedDevices": "No paired phones or remote browsers yet · Devices appear here after they scan the code, and you can revoke them at any time",
+      "noLanInterfaces": "No local network adapter found. Check your Wi‑Fi or network connection.",
+      "pairedAtLabel": "Paired",
+      "pairingCodeCopied": "Pairing code (artoria://) copied",
+      "preview": {
+        "aiMsg": "Got it. Claude has updated the config, and Gemini is checking the baseline table. Please confirm before I run it:",
+        "approveBtn": "Approve",
+        "approvedBtn": "Approved ✓",
+        "approvedTitle": "Approved · Running",
+        "ariaLabel": "Artoria mobile command deck preview",
+        "badge": "Interactive mobile web preview",
+        "bayCustom": "Custom bay · The Starlight Review Board specialists are standing by",
+        "bayEngineering": "Engineering bay · The front-desk AI is ready and watching the main branch",
+        "bayGroup": "Switch between the three bays",
+        "bayResearch": "Research bay · The front-desk AI is ready and following the experiment reproduction",
+        "bottomNav": "Mobile command deck navigation",
+        "customBay": "Custom",
+        "dutyHeader": "Duty Desk · 2 specialists on duty now",
+        "subtitle": "Artoria mobile command deck",
+        "userMsg": "Rerun ablation group 3 with a learning rate of 3e-4.",
+        "viewDutyBtn": "View Duty Desk",
+        "waitApproval": "Waiting for your remote approval",
+        "wsNote": "Projects and worktrees · Tap to switch"
+      },
+      "pwaAndroidHint": "Scan QR with Chrome · Add to Home Screen",
+      "pwaIosHint": "Scan QR with Safari · Add to Home Screen",
+      "qrAlt": "Artoria Remote pairing QR code",
+      "refreshNics": "Refresh adapters",
+      "refreshQr": "Refresh QR code",
+      "revokeDeviceBtn": "Disconnect and revoke",
+      "scanInstruction": "Scan with your phone camera, Safari or Chrome · X25519 end-to-end encryption · Add to the home screen to use it full screen",
+      "showSidebarBtn": "Pin to sidebar",
+      "sidebarPinHint": "Show or hide the shortcut in the left sidebar (also in Settings › Artoria Remote)",
+      "startTunnelBtn": "Start HTTPS tunnel",
+      "startTunnelCta": "Start public tunnel",
+      "startingBtn": "Starting the tunnel…",
+      "startingTunnel": "Setting up the HTTPS tunnel…",
+      "statusLanReady": "Local network link ready",
+      "statusTailscaleReady": "Private network / custom domain",
+      "statusTunnelDownloading": "Downloading the tunnel component",
+      "statusTunnelIdle": "Public tunnel not running",
+      "statusTunnelLive": "HTTPS tunnel connected",
+      "statusTunnelStarting": "Connecting to Cloudflare",
+      "stopTunnelBtn": "Close tunnel",
+      "tabLan": "📶 Local network",
+      "tabTailscale": "🛡️ Tailscale / custom domain",
+      "tabTunnel": "🌐 Anywhere (HTTPS tunnel)",
+      "tailscaleDesc": "Finds 100.x.y.z and WireGuard adapters by itself. You can also enter a custom HTTPS domain or a public IP.",
+      "tailscaleHeading": "Tailscale address or custom reverse proxy domain",
+      "tunnelActiveHeading": "Public HTTPS tunnel is running",
+      "tunnelDesc": "Opens an encrypted HTTPS address through Cloudflare Quick Tunnel. Your data is protected end to end with X25519 keys.",
+      "tunnelPrompt": "Start the public tunnel to get a QR code for direct access",
+      "tunnelTitle": "No public IP needed · Connect over 4G/5G or any Wi‑Fi",
+      "webUrlCopied": "Web link copied to the clipboard",
+      "linkUsedUp": "Already used. Refresh to get a new link.",
+      "plainHttpBadge": "Not https",
+      "plainHttpWarning": "This address uses plain http, so someone on the same network could change the page and take over the link. Use the link only on a network you trust. For other networks, use the public tunnel, which is https."
+    },
+    "mobileDeck": {
+      "navLabel": "Artoria mobile command deck navigation",
+      "keyCopiedFallback": "No active terminal, so the {{key}} control sequence was copied",
+      "terminalKeysLabel": "Terminal shortcut keys",
+      "newTerminalBtn": "New Terminal",
+      "selectWorkspace": "Select workspace",
+      "tabChat": "Chat",
+      "tabDuty": "Duty Desk",
+      "tabTerminal": "Terminal",
+      "tabWorkspaces": "Workspaces",
+      "switchDesktop": "Switch to full desktop 3-pane view",
+      "returnMobile": "Return to Mobile Command Deck"
+    },
     "wp4": {
       "appearance": {
         "anime": "Anime & motion",
@@ -35405,6 +35575,7 @@
       "agent": "Agent",
       "model": "Sub-model",
       "defaultModel": "Default sub-model (Auto)",
+      "customModelPlaceholder": "e.g. claude-opus-5-6 / gemini-4-neon",
       "effort": "Thinking effort"
     },
     "manual": {
@@ -35436,6 +35607,20 @@
     }
   },
   "dutyDesk": {
+    "liveCrew": {
+      "title": "Live crew",
+      "empty": "No agents are running right now. Ask in a chat or dispatch a bay role below to see live progress here.",
+      "working": "Working",
+      "waiting": "Needs you",
+      "idle": "Standing by",
+      "childRunning": "Running",
+      "childDone": "Done",
+      "worker": "Specialist",
+      "frontDesk": "Front-Desk",
+      "session": "Session",
+      "standbyDetail": "Standing by for new instructions",
+      "parallelAccounts": "{{n}} accts parallel"
+    },
     "modeFormation": {
       "aiAssist": "Tune with AI",
       "editInWorkshop": "Edit in workshop",

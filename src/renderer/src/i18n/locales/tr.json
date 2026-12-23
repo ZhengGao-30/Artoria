@@ -28038,11 +28038,18 @@
     },
     "usageRead": {
       "reading": "Kullanım okunuyor…",
-      "failed": "Orca bu hesabın kullanımını okuyamadı",
+      "failed": "Artoria bu hesabın kullanımını okuyamadı",
       "signInHold": "Kullanımını okumak için bu hesapta yeniden oturum açın",
       "unsupportedSignIn": "Kullanım yalnızca Google oturum açmalarında gösterilir",
       "oldAgy": "Bu hesabın kullanımını okumak için agy'yi güncelleyin",
-      "notReadInactive": "Bu hesap etkinken güncellenir"
+      "notReadInactive": "Bu hesap etkinken güncellenir",
+      "waitingRun": "Sonraki çalıştırmada güncellenir",
+      "waitingRunDetail": "Bu hesap boşta. Kullanımı, Claude bu hesapla bir sonraki çalıştığında güncellenir."
+    },
+    "usageSlot": {
+      "reading": "Okunuyor…",
+      "waitingRun": "Bekliyor",
+      "signIn": "Oturum aç"
     }
   },
   "fileSearch": {
@@ -34423,6 +34430,7 @@
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
     "dshProduct": "DeepSeek Harness",
+    "geminiProduct": "Gemini CLI",
     "commandCopied": "Komut kopyalandı",
     "commandNotCopied": "Komut kopyalanamadı",
     "copyCommand": "Kopyala",

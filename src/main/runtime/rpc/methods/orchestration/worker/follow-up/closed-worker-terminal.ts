@@ -6,6 +6,7 @@ import type { OrchestrationPartyLocation } from '../../../../../../../shared/orc
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { readWorkerResumeSession } from '../../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
+import { resumedTerminalWorker } from '../../../../../orchestration/db/dispatch-context/resumed-terminal-worker'
 import { userTabHoldingSession } from './worker-follow-up-choice'
 import { reopenWorkerTerminal } from './worker-follow-up-placement'
 
@@ -39,7 +40,15 @@ export async function openClosedWorkerTerminal(
     uncertain.delete(resource.id)
     return { kind: 'terminal', handle: held }
   }
-  const reopened = await reopenWorkerTerminal(runtime, resource.worktree_id, session, mutationId)
+  const owesWork = resumedTerminalWorker(db, null, session.agent, session.providerSession)?.owesWork
+  const reopened = await reopenWorkerTerminal(
+    runtime,
+    resource.worktree_id,
+    session,
+    mutationId,
+    undefined,
+    owesWork ? 'refuse' : 'follow-selection'
+  )
   uncertain.delete(resource.id)
   return reopened ? { kind: 'terminal', handle: reopened.handle } : null
 }

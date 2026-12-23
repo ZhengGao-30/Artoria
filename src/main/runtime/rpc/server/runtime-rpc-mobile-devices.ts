@@ -24,6 +24,7 @@ import type {
 } from '../../../../shared/remote-runtime/pairing/pairing-device-admin-contract'
 import { RuntimeRpcRequestAdmission } from './runtime-rpc-request-admission'
 import { droppedDelegatedPhones, mayMintDelegatedDevices } from './pairing/delegated-mobile-devices'
+import { planLinkRevocation } from './pairing/link-revocation'
 import { hostsRuntimeChildren } from './pairing/wsl-orcad-runtime-children'
 import { settleRemovedPairedClient } from '../../orchestration/federation/client-asks/client-ask-queue'
 import { sharedHostPhoneGrants } from '../../../ipc/runtime-environments/requests/runtime-environment-shared-hosts'
@@ -158,6 +159,9 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
         expandRevocations()
       }
     }
+    const links = planLinkRevocation(allDevices, revokedIds)
+    remaining.push(...links.removed)
+    expandRevocations()
     // Keep cleanup facts in the registry if the Relay outbox cannot accept the revoke.
     for (const device of plan) {
       // Any device Relay admits (a phone, or a computer paired over Relay) loses its credential there.
@@ -171,8 +175,8 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
         void sharedHostPhoneGrants().then((phones) => phones?.forgetPhone(deviceId))
       }
     }
-    registry.removeDevices(revokedIds)
-    for (const deviceId of revokedIds) {
+    registry.removeDevices(revokedIds, links.spent)
+    for (const deviceId of [...revokedIds, ...links.spent.map((link) => link.deviceId)]) {
       this.mobileSocketWiring?.terminateDeviceConnections(deviceId)
     }
     for (const device of plan) {

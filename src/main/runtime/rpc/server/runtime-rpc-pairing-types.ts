@@ -1,3 +1,4 @@
+import { brandAppName } from '../../../../shared/brand/brand-config'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcAnyMethodDeclaration } from '../core'
 import type { DeviceRegistry } from './pairing/device-registry'
@@ -115,10 +116,8 @@ export function pairingUnavailable(
   return { available: false, reason, guidance }
 }
 
-export const DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE =
-  'The pairing registry is unavailable. Verify that the Orca data directory is writable.'
-export const E2EE_KEY_UNAVAILABLE_GUIDANCE =
-  'The E2EE identity is unavailable. Verify that the Orca data directory is writable.'
+export const DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE = `The pairing registry is unavailable. Verify that the ${brandAppName()} data directory is writable.`
+export const E2EE_KEY_UNAVAILABLE_GUIDANCE = `The E2EE identity is unavailable. Verify that the ${brandAppName()} data directory is writable.`
 
 export type MobileRelayPairingProvider = {
   createPairingRelay(
