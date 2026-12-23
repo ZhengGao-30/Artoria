@@ -6,9 +6,13 @@
 <title>Artoria：一张圆桌，坐齐你的 AI</title>
 <meta name="description" content="Artoria 是开源的 Windows 桌面软件。你只跟阿尔托莉雅说话，她把活拆开，派给 Claude、GPT、Gemini、Grok、DeepSeek 和 Kimi，做完用人话告诉你。">
 <link rel="canonical" href="https://zhenggao-30.github.io/Artoria/">
+<link rel="alternate" hreflang="zh-CN" href="https://zhenggao-30.github.io/Artoria/">
+<link rel="alternate" hreflang="en" href="https://zhenggao-30.github.io/Artoria/en/">
+<link rel="alternate" hreflang="x-default" href="https://zhenggao-30.github.io/Artoria/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Artoria">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Artoria：一张圆桌，坐齐你的 AI">
 <meta property="og:description" content="开源的 Windows 桌面软件。你只跟阿尔托莉雅说话，她把活派给六位骑士，做完用人话告诉你。">
 <meta property="og:url" content="https://zhenggao-30.github.io/Artoria/">
@@ -44,14 +48,15 @@ if(ok&&!calm)setTimeout(function(){if(!d.classList.contains('ready'))d.classList
 <header class="bar">
   <a class="mark" href="#top"><img src="assets/img/icon.webp" width="40" height="40" alt="">Artoria</a>
   <nav aria-label="本页">
-    <a href="#say">派活</a><a href="#knights">骑士</a><a href="#accounts">多账号</a><a href="#phone">手机</a>
+    <a href="#say">派活</a><a href="#knights">骑士</a><a href="#app">界面</a><a href="#accounts">多账号</a><a href="#phone">手机</a>
   </nav>
   <a class="src" href="https://github.com/ZhengGao-30/Artoria">源码</a>
 </header>
+<a class="lang" data-lang href="en/" hreflang="en" lang="en" aria-label="English version">EN</a>
 
 <main>
-<section id="top" class="s-hero" data-ch="0">
-  <picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/hero-m.webp"><img src="assets/still/hero.webp" alt="圆桌上立着七块亚克力立牌：阿尔托莉雅居中，两侧是 Kimi、DeepSeek、Grok、Gemini、GPT 和 Claude。" loading="lazy"></picture>
+<section id="top" class="s-hero">
+  <picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/hero-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/hero-t.webp"><img src="assets/still/hero.webp" alt="圆桌上立着七块亚克力立牌：阿尔托莉雅居中，两侧是 Kimi、DeepSeek、Grok、Gemini、GPT 和 Claude。" loading="lazy"></picture>
   <div class="pin in">
     <div class="pitch t">
       <p class="say-big">一张圆桌，<br class="m">坐齐你的 AI</p>
@@ -64,12 +69,12 @@ if(ok&&!calm)setTimeout(function(){if(!d.classList.contains('ready'))d.classList
   </div>
 </section>
 
-<section id="say" class="s-say" data-ch="1">
-  <picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/say-m.webp"><img src="assets/still/say.webp" alt="" loading="lazy"></picture>
+<section id="say" class="s-say">
+  <picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/say-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/say-t.webp"><img src="assets/still/say.webp" alt="" loading="lazy"></picture>
   <div class="pin">
     <div class="say-text t">
       <h2>你说一句，<br>她来分工</h2>
-      <p>写下要做的事，她把单子撕开，推给合适的骑士，写明职责和权限。网页演示，不调用 AI。</p>
+      <p><span class="wide">写下要做的事，她把单子撕开，推给合适的骑士，写明职责和权限。网页演示，不调用 AI。</span><span class="tall">写下要做的事，她撕开单子，分给骑士，写明职责和权限。网页演示，不调用 AI。</span></p>
       <p class="herline" id="herline" role="status" aria-live="polite">「圆桌已就位。」</p>
     </div>
     <form id="order" class="paper order" autocomplete="off">
@@ -88,38 +93,52 @@ if(ok&&!calm)setTimeout(function(){if(!d.classList.contains('ready'))d.classList
   </div>
 </section>
 
-<section id="knights" class="s-knights" data-ch="2" aria-labelledby="kh">
+<section id="knights" class="s-knights" aria-labelledby="kh">
   <h2 id="kh" class="sr">六位骑士，各有一席</h2>
   <div class="pin">
-    <article class="page" data-k="claude"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/claude-m.webp"><img src="assets/still/claude.webp" alt="Claude 的立牌：橙色长发，戴百合，抱着一本书。" loading="lazy"></picture>
+    <article class="page" id="claude"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/claude-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/claude-t.webp"><img src="assets/still/claude.webp" alt="Claude 的立牌：橙色长发，戴百合，抱着一本书。" loading="lazy"></picture>
       <div class="words"><h3><span class="nm">Claude</span>出场最多的一位</h3>
       <p>调研、构思、画图、做样板、写代码。自带的两支团队里，这五个岗位默认都先派给她。</p>
       <dl><div><dt>命令行</dt><dd>Claude Code</dd></div><div><dt>模型</dt><dd>查文献用 Opus，出点子用 Fable</dd></div><div><dt>权限</dt><dd>查资料时只读，写代码时才能改</dd></div></dl></div></article>
-    <article class="page" data-k="gemini"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/gemini-m.webp"><img src="assets/still/gemini.webp" alt="Gemini 的立牌：紫色猫娘，异色瞳，比着剪刀手。" loading="lazy"></picture>
+    <article class="page" id="gemini"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/gemini-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/gemini-t.webp"><img src="assets/still/gemini.webp" alt="Gemini 的立牌：紫色猫娘，异色瞳，比着剪刀手。" loading="lazy"></picture>
       <div class="words"><h3><span class="nm">Gemini</span>先跑小样，再报真数</h3>
       <p>科研团队的实验代码归她写。照你点过头的方案动手，先跑一次小规模验证，报上来的都是真实指标。</p>
       <dl><div><dt>命令行</dt><dd>Antigravity</dd></div><div><dt>岗位</dt><dd>实验代码，也是前台的默认模型</dd></div><div><dt>权限</dt><dd>可以改代码</dd></div></dl></div></article>
-    <article class="page" data-k="grok"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/grok-m.webp"><img src="assets/still/grok.webp" alt="Grok 的立牌：金发，蝙蝠发饰，手持 X 形战斧。" loading="lazy"></picture>
+    <article class="page" id="grok"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/grok-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/grok-t.webp"><img src="assets/still/grok.webp" alt="Grok 的立牌：金发，蝙蝠发饰，手持 X 形战斧。" loading="lazy"></picture>
       <div class="words"><h3><span class="nm">Grok</span>她的岗位，由你来写</h3>
       <p>自带的团队不够用，就自己组，最多 24 支。用一句话说清楚要干什么，AI 起草分工，你确认之后才生效。</p>
       <dl><div><dt>命令行</dt><dd>Grok</dd></div><div><dt>岗位</dt><dd>你定</dd></div><div><dt>权限</dt><dd>三选一：只读、只画图、可改代码</dd></div></dl></div></article>
-    <article class="page" data-k="deepseek"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/deepseek-m.webp"><img src="assets/still/deepseek.webp" alt="DeepSeek 的立牌：蓝色鲸鱼女仆，端着一碗米饭。" loading="lazy"></picture>
+    <article class="page" id="deepseek"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/deepseek-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/deepseek-t.webp"><img src="assets/still/deepseek.webp" alt="DeepSeek 的立牌：蓝色鲸鱼女仆，端着一碗米饭。" loading="lazy"></picture>
       <div class="words"><h3><span class="nm">DeepSeek</span>做完了，自己来报</h3>
       <p>每位助手做完都会自动向前台汇报，前台再用人话转告你。还没动静的，前台每 5 分钟过去看一眼。</p>
       <dl><div><dt>命令行</dt><dd>dsh</dd></div><div><dt>岗位</dt><dd>你定</dd></div><div><dt>巡检</dt><dd>默认 5 分钟一次，间隔可以改</dd></div></dl></div></article>
-    <article class="page" data-k="kimi"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/kimi-m.webp"><img src="assets/still/kimi.webp" alt="Kimi 的立牌：银色长发，新月，正在拉小提琴。" loading="lazy"></picture>
+    <article class="page" id="kimi"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/kimi-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/kimi-t.webp"><img src="assets/still/kimi.webp" alt="Kimi 的立牌：银色长发，新月，正在拉小提琴。" loading="lazy"></picture>
       <div class="words"><h3><span class="nm">Kimi</span>六席之外，还能加座</h3>
       <p>Claude Code、Codex、Gemini、Grok、Kimi、OpenCode、Cursor、Copilot，四十多种命令行 AI 都坐得上来，用的是你自己的账号。</p>
       <dl><div><dt>命令行</dt><dd>Kimi</dd></div><div><dt>岗位</dt><dd>你定</dd></div><div><dt>账号</dt><dd>你自己的，想用哪个用哪个</dd></div></dl></div></article>
-    <article class="page" data-k="gpt"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/gpt-m.webp"><img src="assets/still/gpt.webp" alt="GPT 的立牌：白色龙娘，蕾丝长裙。" loading="lazy"></picture>
+    <article class="page" id="gpt"><picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/gpt-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/gpt-t.webp"><img src="assets/still/gpt.webp" alt="GPT 的立牌：白色龙娘，蕾丝长裙。" loading="lazy"></picture>
       <div class="words"><h3><span class="nm">GPT</span>最后一关，她来审</h3>
       <p>代码写完，都要过她这一关。她在另起的干净会话里看改动，指出哪个文件、哪一行有坑。</p>
       <dl><div><dt>命令行</dt><dd>Codex</dd></div><div><dt>岗位</dt><dd>独立审计，独立审查</dd></div><div><dt>权限</dt><dd>只读，一个字也不会动</dd></div></dl></div></article>
   </div>
 </section>
 
-<section id="accounts" class="s-acc" data-ch="3">
-  <picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/accounts-m.webp"><img src="assets/still/accounts.webp" alt="四块同样的 Claude 立牌并排站着，底座颜色各不相同：两块在干活，一块做完了，一块额度用完在打瞌睡。" loading="lazy"></picture>
+<section id="app" class="s-app">
+  <picture class="shot a"><source media="(max-width: 760px)" srcset="assets/still/app-zh-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/app-zh-t.webp"><img src="assets/still/app-zh.webp" alt="Artoria 的主窗口：左边是项目，中间在跟前台的 Claude 对话，她把任务拆成四个岗位；右边是值班台，列出每位助手的账号、岗位和正在做的事。" loading="lazy"></picture>
+  <picture class="shot b"><source media="(max-width: 760px)" srcset="assets/still/team-zh-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/team-zh-t.webp"><img src="assets/still/team-zh.webp" alt="团队工坊：左边用一句话描述需要的团队，右边是 AI 起草的四个岗位和各自的权限，等你确认。" loading="lazy"></picture>
+  <div class="pin">
+    <div class="app-text t">
+      <h2>打开软件，<br>就是这样</h2>
+      <div class="sides"><p class="side-a"><span class="wide">中间跟前台说话，右边</span><span class="tall">这</span>是值班台：谁在干活、用哪个账号、在看哪个文件，都写着。</p>
+      <p class="side-b" hidden>背面是团队工坊：说一句要干什么，AI 起草分工，你点了确认才生效。</p></div>
+      <div class="turns"><button id="turn" type="button">转过来看背面</button><a id="full" href="assets/screen/desk-zh.webp">看大图</a></div>
+      <p class="fine">v0.2.0 真实截图，内容是演示数据。</p>
+    </div>
+  </div>
+</section>
+
+<section id="accounts" class="s-acc">
+  <picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/accounts-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/accounts-t.webp"><img src="assets/still/accounts.webp" alt="四块同样的 Claude 立牌并排站着，底座颜色各不相同：两块在干活，一块做完了，一块额度用完在打瞌睡。" loading="lazy"></picture>
   <div class="pin">
     <div class="acc-ui" id="acc" data-ui>
       <div class="tag" style="--c:#F08A24"><b>账号一</b><span class="st">干活中</span><i>前沿调研</i><span class="m"><u style="--p:.38"></u></span><em>5 小时已用 <q>38</q>%</em></div>
@@ -133,8 +152,8 @@ if(ok&&!calm)setTimeout(function(){if(!d.classList.contains('ready'))d.classList
   </div>
 </section>
 
-<section id="phone" class="s-phone" data-ch="4">
-  <picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/phone-m.webp"><img src="assets/still/phone.webp" alt="" loading="lazy"></picture>
+<section id="phone" class="s-phone">
+  <picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/phone-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/phone-t.webp"><img src="assets/still/phone.webp" alt="" loading="lazy"></picture>
   <div class="pin">
     <div class="handset" id="handset"><div class="screen" data-ui>
       <div class="p-top"><img src="assets/img/icon.webp" alt="" width="26" height="26"><b>Artoria</b><span>E2EE</span><button type="button" tabindex="-1" aria-hidden="true">paper-repro · main</button></div>
@@ -158,8 +177,8 @@ if(ok&&!calm)setTimeout(function(){if(!d.classList.contains('ready'))d.classList
   </div>
 </section>
 
-<section id="get" class="s-get" data-ch="5">
-  <picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/get-m.webp"><img src="assets/still/get.webp" alt="俯看圆桌：六位骑士回到各自的座位，六盏灯都亮着，最下面空着一个位置。" loading="lazy"></picture>
+<section id="get" class="s-get">
+  <picture class="shot"><source media="(max-width: 760px)" srcset="assets/still/get-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="assets/still/get-t.webp"><img src="assets/still/get.webp" alt="俯看圆桌：六位骑士回到各自的座位，六盏灯都亮着，最下面空着一个位置。" loading="lazy"></picture>
   <div class="pin">
     <div class="centre t"><h2>圆桌已就位</h2>
     <p>最下面那个位置，是你的。</p>
@@ -172,7 +191,7 @@ if(ok&&!calm)setTimeout(function(){if(!d.classList.contains('ready'))d.classList
 <footer>
   <div class="pet"><video muted loop playsinline preload="none" poster="assets/img/pet-idle.webp" width="256" height="320" aria-label="桌宠阿尔托莉雅"><source src="assets/img/pet-look.webm" type="video/webm"></video><noscript><img src="assets/img/pet-idle.webp" alt="桌宠阿尔托莉雅" width="176" height="220"></noscript>
   <p>装好之后，她会站在你的桌面上。十三段动画，看任务状态换表情。</p></div>
-  <div class="fnav"><a href="https://github.com/ZhengGao-30/Artoria">在 GitHub 看源码</a><a href="https://github.com/ZhengGao-30/Artoria/releases/latest/download/artoria-windows-setup.exe">下载安装包</a><a href="#top">回到桌边</a></div>
+  <div class="fnav"><a href="https://github.com/ZhengGao-30/Artoria">在 GitHub 看源码</a><a href="https://github.com/ZhengGao-30/Artoria/releases/latest/download/artoria-windows-setup.exe">下载安装包</a><a href="#top">回到桌边</a><a data-lang href="en/" hreflang="en" lang="en">English</a></div>
   <p class="legal">开源，MIT 许可证，不收集使用数据 · 基于 Lovecast Inc. 的 <a href="https://github.com/stablyai/orca">stablyai/orca</a> · 角色为 Artoria 的原创拟人形象，与 Anthropic、OpenAI、Google、xAI、DeepSeek、月之暗面无关；Claude 等名称是各自公司的商标。字体：未来荧黑（SIL OFL 1.1）。</p>
 </footer>
 </body>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Artoria: one table, all your AIs</title>
+<meta name="description" content="Artoria is an open-source desktop app for Windows. You talk to Artoria. She splits the work, hands it to Claude, GPT, Gemini, Grok, DeepSeek and Kimi, and tells you in plain words how it went.">
+<link rel="canonical" href="https://zhenggao-30.github.io/Artoria/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://zhenggao-30.github.io/Artoria/">
+<link rel="alternate" hreflang="en" href="https://zhenggao-30.github.io/Artoria/en/">
+<link rel="alternate" hreflang="x-default" href="https://zhenggao-30.github.io/Artoria/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Artoria">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Artoria: one table, all your AIs">
+<meta property="og:description" content="An open-source desktop app for Windows. You talk to Artoria, she hands the work to six knights and tells you in plain words how it went.">
+<meta property="og:url" content="https://zhenggao-30.github.io/Artoria/en/">
+<meta property="og:image" content="https://zhenggao-30.github.io/Artoria/assets/share-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#A5DBC0">
+<link rel="icon" href="../assets/img/icon.webp" type="image/webp">
+<link rel="preload" href="../assets/fonts/latin-ext-heavy.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/latin-text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/style.css">
+<script>
+// Decide before the first paint: the live table, or the photographs of it.
+(function(){var d=document.documentElement,q=location.search;d.classList.add('js');
+try{var c=document.createElement('canvas');var ok=!!c.getContext('webgl2');var calm=matchMedia('(prefers-reduced-motion: reduce)').matches||/still/.test(q);
+d.classList.add(ok&&!calm?'live':'still');
+if(ok&&!calm)setTimeout(function(){if(!d.classList.contains('ready'))d.classList.replace('live','still')},12000)}catch(e){d.classList.add('still')}})();
+</script>
+<script type="module" src="../js/app.js" onerror="document.documentElement.classList.replace('live','still')"></script>
+</head>
+<body>
+<a class="skip" href="#say">Skip to the content</a>
+
+<div id="behind">
+  <img class="window" src="../assets/img/window.webp" alt="" width="900" height="570">
+  <h1 id="name"><span>Artoria</span></h1>
+  <div id="names" aria-hidden="true"><b>Claude</b><b>Gemini</b><b>Grok</b><b>DeepSeek</b><b>Kimi</b><b>GPT</b></div>
+</div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="hits" role="group" aria-label="Seven acrylic standees on the table. Give one a push."></div>
+
+<header class="bar">
+  <a class="mark" href="#top"><img src="../assets/img/icon.webp" width="40" height="40" alt="">Artoria</a>
+  <nav aria-label="On this page">
+    <a href="#say">Assign</a><a href="#knights">Knights</a><a href="#app">The app</a><a href="#accounts">Accounts</a><a href="#phone">Phone</a>
+  </nav>
+  <a class="src" href="https://github.com/ZhengGao-30/Artoria">Source</a>
+</header>
+<a class="lang" data-lang href="../" hreflang="zh-CN" lang="zh-CN" aria-label="中文版">中文</a>
+
+<main>
+<section id="top" class="s-hero">
+  <picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/hero-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/hero-t.webp"><img src="../assets/still/hero.webp" alt="Seven acrylic standees on a round table: Artoria in the middle, with Kimi, DeepSeek, Grok, Gemini, GPT and Claude on either side." loading="lazy"></picture>
+  <div class="pin in">
+    <div class="pitch t">
+      <p class="say-big">One table, <br class="m">all your AIs</p>
+      <div class="pitch-side">
+        <p>An open-source desktop app for Windows. You talk to Artoria. She puts six knights to work and tells you how it went<span class="wide">, in plain words</span>.</p>
+        <p class="act"><a class="btn" href="https://github.com/ZhengGao-30/Artoria/releases/latest/download/artoria-windows-setup.exe">Download for Windows</a>
+        <span class="fine">v0.2.0, about 210 MB<span class="tall">, </span><br class="wide">Windows 10/11, 64-bit</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="say" class="s-say">
+  <picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/say-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/say-t.webp"><img src="../assets/still/say.webp" alt="" loading="lazy"></picture>
+  <div class="pin">
+    <div class="say-text t">
+      <h2><span class="wide">Ask once. <br></span>She splits <br>the work.</h2>
+      <p><span class="wide">She tears your order into slips and slides each one to the right knight, with the role and what that knight may touch. This is a web demo and calls no AI.</span><span class="tall">One slip per knight, with a role and limits. This web demo calls no AI.</span></p>
+      <p class="herline" id="herline" role="status" aria-live="polite">“The table is set.”</p>
+    </div>
+    <form id="order" class="paper order" autocomplete="off">
+      <label for="task">What needs doing?</label>
+      <textarea id="task" rows="3" maxlength="120">Reproduce a paper, with figures</textarea>
+      <fieldset><legend>Or take one of these</legend>
+        <button type="button" data-task="Reproduce a paper, with figures">Reproduce a paper, with figures</button>
+        <button type="button" data-task="Build a moving hero for our site">Build a moving hero for our site</button>
+        <button type="button" data-task="Check everything before launch">Check everything before launch</button>
+      </fieldset>
+      <button class="btn go" type="submit">Hand it to her</button>
+    </form>
+    <ol id="slips" aria-label="The torn-off work slips"></ol>
+    <noscript><ol id="slips" aria-label="Example work slips for: Reproduce a paper, with figures"><li class="set" style="--c:#F08A24"><div class="bk"><b>Literature</b><span>Claude Opus in Claude Code</span><span><em>Read only</em></span></div></li><li class="set" style="--c:#8B5CF6"><div class="bk"><b>Experiments</b><span>Gemini in Antigravity</span><span><em>May edit code</em></span></div></li><li class="set" style="--c:#F08A24"><div class="bk"><b>Figures</b><span>Claude in Claude Code</span><span><em>May plot and preview</em></span></div></li><li class="set" style="--c:#C9B6F2"><div class="bk"><b>Audit</b><span>GPT in Codex</span><span><em>Read only</em></span></div></li></ol></noscript> <!-- taste-skill-ignore: #8B5CF6 is Gemini's colour in the product -->
+    <button id="again" type="button" class="again" hidden>Write another</button>
+  </div>
+</section>
+
+<section id="knights" class="s-knights" aria-labelledby="kh">
+  <h2 id="kh" class="sr">Six knights, each with a seat</h2>
+  <div class="pin">
+    <article class="page" id="claude"><picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/claude-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/claude-t.webp"><img src="../assets/still/claude.webp" alt="Claude’s standee: long orange hair with a lily in it, holding a book." loading="lazy"></picture>
+      <div class="words"><h3><span class="nm">Claude</span>Called up <br>most often</h3>
+      <p>Literature, ideas, figures, motion studies, code. In the two teams that come with the app, all five of these roles go to her by default.</p>
+      <dl><div><dt>CLI</dt><dd>Claude Code</dd></div><div><dt>Model</dt><dd>Opus for literature, Fable for ideas</dd></div><div><dt>Access</dt><dd>Read only for research, edits only for code</dd></div></dl></div></article>
+    <article class="page" id="gemini"><picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/gemini-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/gemini-t.webp"><img src="../assets/still/gemini.webp" alt="Gemini’s standee: a purple-haired cat girl with mismatched eyes, making a V sign." loading="lazy"></picture>
+      <div class="words"><h3><span class="nm">Gemini</span>Small run first, <br>then real numbers</h3>
+      <p>She writes the experiment code on the research team. She works from the plan you approved, tries it at small scale first, and reports only what was measured.</p>
+      <dl><div><dt>CLI</dt><dd>Antigravity</dd></div><div><dt>Role</dt><dd>Experiment code, and the default front desk</dd></div><div><dt>Access</dt><dd>May edit code</dd></div></dl></div></article>
+    <article class="page" id="grok"><picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/grok-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/grok-t.webp"><img src="../assets/still/grok.webp" alt="Grok’s standee: blonde, with bat hair clips and an X-shaped battle axe." loading="lazy"></picture>
+      <div class="words"><h3><span class="nm">Grok</span>You write <br>her role</h3>
+      <p>If the built-in teams don’t fit, make your own, up to 24 of them. Say in one sentence what the team is for. An AI drafts the roles, and nothing takes effect until you confirm.</p>
+      <dl><div><dt>CLI</dt><dd>Grok</dd></div><div><dt>Role</dt><dd>Up to you</dd></div><div><dt>Access</dt><dd>One of three: read only, plot only, edit code</dd></div></dl></div></article>
+    <article class="page" id="deepseek"><picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/deepseek-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/deepseek-t.webp"><img src="../assets/still/deepseek.webp" alt="DeepSeek’s standee: a blue whale maid carrying a bowl of rice." loading="lazy"></picture>
+      <div class="words"><h3><span class="nm">DeepSeek</span>Reports in <br>when it’s done</h3>
+      <p>Every helper reports to the front desk when its work is finished, and the front desk tells you in plain words. If one has gone quiet, the front desk looks in on it every 5 minutes.</p>
+      <dl><div><dt>CLI</dt><dd>dsh</dd></div><div><dt>Role</dt><dd>Up to you</dd></div><div><dt>Check-ins</dt><dd>Every 5 minutes by default, and you can change it</dd></div></dl></div></article>
+    <article class="page" id="kimi"><picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/kimi-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/kimi-t.webp"><img src="../assets/still/kimi.webp" alt="Kimi’s standee: long silver hair and a crescent moon, playing the violin." loading="lazy"></picture>
+      <div class="words"><h3><span class="nm">Kimi</span>Room for <br>more chairs</h3>
+      <p>Claude Code, Codex, Gemini, Grok, Kimi, OpenCode, Cursor, Copilot: more than forty command-line AIs can take a seat, each on your own account.</p>
+      <dl><div><dt>CLI</dt><dd>Kimi</dd></div><div><dt>Role</dt><dd>Up to you</dd></div><div><dt>Account</dt><dd>Your own, whichever you want to use</dd></div></dl></div></article>
+    <article class="page" id="gpt"><picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/gpt-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/gpt-t.webp"><img src="../assets/still/gpt.webp" alt="GPT’s standee: a white dragon girl in a long lace dress." loading="lazy"></picture>
+      <div class="words"><h3><span class="nm">GPT</span>The last check <br>is hers</h3>
+      <p>Finished code has to get past her. She reads the changes in a separate, clean session and names the file and the line where the trouble is.</p>
+      <dl><div><dt>CLI</dt><dd>Codex</dd></div><div><dt>Role</dt><dd>Independent audit and code review</dd></div><div><dt>Access</dt><dd>Read only. She changes nothing.</dd></div></dl></div></article>
+  </div>
+</section>
+
+<section id="app" class="s-app">
+  <picture class="shot a"><source media="(max-width: 760px)" srcset="../assets/still/app-en-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/app-en-t.webp"><img src="../assets/still/app-en.webp" alt="Artoria’s main window. Projects are on the left. In the middle is a chat with Claude at the front desk, who has split the task into four roles. The duty desk on the right lists each helper’s account, role and current step." loading="lazy"></picture>
+  <picture class="shot b"><source media="(max-width: 760px)" srcset="../assets/still/team-en-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/team-en-t.webp"><img src="../assets/still/team-en.webp" alt="The team workshop. On the left, one message describes the team. On the right are the four roles an AI drafted, each with its access, waiting for you to confirm." loading="lazy"></picture>
+  <div class="pin">
+    <div class="app-text t">
+      <h2>This is <br>the app</h2>
+      <div class="sides"><p class="side-a"><span class="wide">You talk to the front desk in the middle. The duty desk on the right shows who is working, on which account, and which file they have open.</span><span class="tall">The duty desk shows who is working, on which account and which file.</span></p>
+      <p class="side-b" hidden><span class="wide">The other side is the team workshop. Say what the team is for, an AI drafts the roles, and nothing takes effect until you confirm.</span><span class="tall">An AI drafts the team here. Nothing takes effect until you confirm.</span></p></div>
+      <div class="turns"><button id="turn" type="button">Turn it around</button><a id="full" href="../assets/screen/desk-en.webp">See it full size</a></div>
+      <p class="fine">Real screenshots of v0.2.0, filled with demo data.</p>
+    </div>
+  </div>
+</section>
+
+<section id="accounts" class="s-acc">
+  <picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/accounts-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/accounts-t.webp"><img src="../assets/still/accounts.webp" alt="Four Claude standees side by side on bases of different colours: two are working, one has finished, and one has used up its limit and is dozing." loading="lazy"></picture>
+  <div class="pin">
+    <div class="acc-ui" id="acc" data-ui>
+      <div class="tag" style="--c:#F08A24"><b>Account 1</b><span class="st">Working</span><i>Literature</i><span class="m"><u style="--p:.38"></u></span><em><q>38</q>% of 5 hours used</em></div>
+      <div class="tag" style="--c:#2F6BFF"><b>Account 2</b><span class="st">Working</span><i>Figures</i><span class="m"><u style="--p:.61"></u></span><em><q>61</q>% of 5 hours used</em></div>
+      <div class="tag" style="--c:#0E9A68"><b>Account 3</b><span class="st">Done</span><i>Motion study</i><span class="m"><u style="--p:.22"></u></span><em><q>22</q>% of 5 hours used</em></div>
+      <div class="tag off" style="--c:#D8335C"><b>Account 4</b><span class="st">Limit hit</span><i>Waiting for reset</i><span class="m"><u style="--p:1"></u></span><em><q>100</q>% of 5 hours used</em></div>
+    </div>
+    <div class="acc-head t"><h2>Four <span class="wide">accounts, <br>all </span>at work</h2>
+    <div class="acc-side"><p>Helpers that start together get different saved accounts. One that hits its limit is skipped until it resets.</p>
+    <button class="refresh" id="refresh" type="button">Refresh all limits</button></div></div>
+  </div>
+</section>
+
+<section id="phone" class="s-phone">
+  <picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/phone-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/phone-t.webp"><img src="../assets/still/phone.webp" alt="" loading="lazy"></picture>
+  <div class="pin">
+    <div class="handset" id="handset"><div class="screen" data-ui>
+      <div class="p-top"><img src="../assets/img/icon.webp" alt="" width="26" height="26"><b>Artoria</b><span>E2EE</span><button type="button" tabindex="-1" aria-hidden="true">paper-repro · main</button></div>
+      <div class="p-bays"><span class="on">Research</span><span>Engineering</span><span>Custom</span></div>
+      <div class="p-body" id="pchat">
+        <p class="me">Run ablation group 3 again, with the learning rate at 3e-4.</p>
+        <p class="she">On it. Claude has updated the config and Gemini is checking the baseline table. Please confirm before I run this:</p>
+        <div class="ask"><b>Waiting for your approval</b><code>python train.py --group 3 --lr 3e-4</code><button type="button" id="approve">Approve</button></div>
+      </div>
+      <div class="p-body duty" id="pduty" hidden>
+        <p class="dh">Live crew</p>
+        <ul><li><img src="../assets/img/f-gemini.webp" alt=""><b>Experiments</b><span>Running</span><i>Checking the baseline table</i></li><li><img src="../assets/img/f-claude.webp" alt=""><b>Figures</b><span>Running</span><i>Redrawing the ablation figure</i></li><li><img src="../assets/img/f-gpt.webp" alt=""><b>Audit</b><span class="ok">Done</span><i>No data leakage found</i></li></ul>
+        <p class="dn">Checks in every 5 minutes</p>
+      </div>
+      <div class="p-in">Message Artoria</div>
+      <div class="p-nav"><button type="button" aria-pressed="true" data-tab="chat">Chat</button><button type="button" aria-pressed="false" data-tab="duty">Duty desk</button><span>Terminal</span><span>Files</span></div>
+    </div></div>
+    <div class="ph-text t"><h2>Take <span class="long">the table</span><span class="short">it</span> <br>with you</h2>
+    <p><span class="wide">Scan a code and the workbench opens in your phone’s browser. There is no app to install. It connects over your local network, Tailscale or a Cloudflare tunnel, and you can revoke any device at any time.</span><span class="tall">Scan a code to open the workbench in your browser. No app to install, and you can revoke a phone at any time.</span></p>
+    <p class="hint"><span class="wide">The phone on the table works. Approve the run, then look in on the duty desk.</span><span class="tall">Try it: tap Approve, then Duty desk.</span></p></div>
+  </div>
+</section>
+
+<section id="get" class="s-get">
+  <picture class="shot"><source media="(max-width: 760px)" srcset="../assets/still/get-m.webp"><source media="(max-aspect-ratio: 19/20)" srcset="../assets/still/get-t.webp"><img src="../assets/still/get.webp" alt="The round table from above: all six knights are back at their seats with their lamps lit, and the place nearest you is empty." loading="lazy"></picture>
+  <div class="pin">
+    <div class="centre t"><h2>The table is set</h2>
+    <p>The empty seat <span class="wide">at the front </span>is yours.</p>
+    <a class="btn" href="https://github.com/ZhengGao-30/Artoria/releases/latest/download/artoria-windows-setup.exe">Download for Windows</a>
+    <p class="fine">v0.2.0, about 210 MB, Windows 10/11, 64-bit</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="pet"><video muted loop playsinline preload="none" poster="../assets/img/pet-idle.webp" width="256" height="320" aria-label="Artoria, the desktop pet"><source src="../assets/img/pet-look.webm" type="video/webm"></video><noscript><img src="../assets/img/pet-idle.webp" alt="Artoria, the desktop pet" width="176" height="220"></noscript>
+  <p>Once she’s installed, she stands on your desktop. She has thirteen animations, and her face follows how the work is going.</p></div>
+  <div class="fnav"><a href="https://github.com/ZhengGao-30/Artoria">Source on GitHub</a><a href="https://github.com/ZhengGao-30/Artoria/releases/latest/download/artoria-windows-setup.exe">Download the installer</a><a href="#top">Back to the table</a><a data-lang href="../" hreflang="zh-CN" lang="zh-CN">中文</a></div>
+  <p class="legal">Open source under the MIT License. No usage data is collected. Based on <a href="https://github.com/stablyai/orca">stablyai/orca</a> by Lovecast Inc. The characters are Artoria’s own original designs and have no connection with Anthropic, OpenAI, Google, xAI, DeepSeek or Moonshot AI. Claude and the other names are trademarks of their owners. Typeface: Glow Sans (SIL OFL 1.1).</p>
+</footer>
+</body>
+</html>
