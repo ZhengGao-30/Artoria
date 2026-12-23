@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> &nbsp;·&nbsp; <a href="docs/readme/README.zh-CN.md"><strong>简体中文</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ZhengGao-30/Artoria/releases/latest/download/artoria-windows-setup.exe"><strong>⬇ Download Windows Installer (.exe)</strong></a> &nbsp;·&nbsp; <a href="https://zhenggao-30.github.io/Artoria/"><strong>🌐 Official Launch Site</strong></a>
+  <strong>English</strong> &nbsp;·&nbsp; <a href="docs/readme/README.zh-CN.md"><strong>简体中文</strong></a> &nbsp;·&nbsp; <a href="https://github.com/ZhengGao-30/Artoria/releases/latest/download/artoria-windows-setup.exe"><strong>⬇ Download Windows Installer (.exe)</strong></a> &nbsp;·&nbsp; <a href="https://zhenggao-30.github.io/Artoria/en/"><strong>🌐 Official Launch Site</strong></a>
 </p>
 
 <br />
